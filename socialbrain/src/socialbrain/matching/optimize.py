@@ -38,7 +38,7 @@ def greedy_introductions(scores: dict[frozenset[str], float], capacity: int | di
             used[a] += 1
             used[b] += 1
             chosen.append((a, b, s))
-    return Selection(chosen, sum(s for *_, s in chosen), len(used), "greedy")
+    return Selection(chosen, sum(s for *_, s in chosen), sum(1 for n in used.values() if n), "greedy")
 
 
 def optimize_introductions(

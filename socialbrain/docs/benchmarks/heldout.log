@@ -1,6 +1,6 @@
-seed 21: 25.3s  hybrid mv@k=0.5439  jaccard mv@k=0.1709
-seed 22: 24.1s  hybrid mv@k=0.5518  jaccard mv@k=0.1764
-seed 23: 25.3s  hybrid mv@k=0.5578  jaccard mv@k=0.1897
+seed 21: 25.5s  hybrid mv@k=0.5474  jaccard mv@k=0.1709
+seed 22: 26.3s  hybrid mv@k=0.5601  jaccard mv@k=0.1764
+seed 23: 24.7s  hybrid mv@k=0.5654  jaccard mv@k=0.1897
 
 Population 200 synthetic members x 3 seeds, top-5
 
@@ -9,16 +9,15 @@ random                 0.159       0.204       0.127       0.993       0.248
 popularity             0.158       0.215       0.129       0.040       0.974
 jaccard                0.179       0.230       0.152       0.955       0.393
 embedding              0.189       0.242       0.141       0.923       0.430
-hybrid_one_way         0.537       0.708       0.065       0.908       0.451
-hybrid                 0.551       0.723       0.063       0.922       0.415
+hybrid_one_way         0.546       0.718       0.065       0.918       0.444
+hybrid                 0.558       0.731       0.064       0.925       0.413
 
 Selecting introductions under a per-member attention budget:
 strategy                 introductions  expected_successes   mean_mutual_value  members_with_intro       members_total
 jaccard_greedy                  282.67               51.85                0.18              197.00              200.00
-hybrid_greedy                   280.67              153.40                0.55              197.67              200.00
-hybrid_optimized                300.00              159.56                0.53              200.00              200.00
+hybrid_greedy                   285.33              156.61                0.55              198.67              200.00
+hybrid_optimized                300.00              161.04                0.54              200.00              200.00
 
-Outcome learning (train on one population, test on another): mv@k 0.535 -> 0.561
+Outcome learning (train on one population, test on another): mv@k 0.540 -> 0.554
 
 saved docs/benchmarks/latest.json
-done

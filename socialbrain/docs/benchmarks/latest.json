@@ -90,46 +90,46 @@
     },
     "hybrid_one_way": {
       "mv@k": {
-        "mean": 0.5374,
-        "std": 0.0043
+        "mean": 0.5459,
+        "std": 0.0039
       },
       "ndcg@k": {
-        "mean": 0.708,
-        "std": 0.0046
+        "mean": 0.7179,
+        "std": 0.0032
       },
       "onesided": {
-        "mean": 0.0646,
-        "std": 0.0036
+        "mean": 0.0647,
+        "std": 0.0039
       },
       "coverage": {
-        "mean": 0.9083,
-        "std": 0.0184
+        "mean": 0.9183,
+        "std": 0.0125
       },
       "gini": {
-        "mean": 0.4511,
-        "std": 0.0149
+        "mean": 0.4444,
+        "std": 0.0115
       }
     },
     "hybrid": {
       "mv@k": {
-        "mean": 0.5512,
-        "std": 0.0057
-      },
-      "ndcg@k": {
-        "mean": 0.7233,
+        "mean": 0.5576,
         "std": 0.0076
       },
+      "ndcg@k": {
+        "mean": 0.7309,
+        "std": 0.0081
+      },
       "onesided": {
-        "mean": 0.0629,
-        "std": 0.0038
+        "mean": 0.0639,
+        "std": 0.0047
       },
       "coverage": {
-        "mean": 0.9217,
-        "std": 0.0085
+        "mean": 0.925,
+        "std": 0.0
       },
       "gini": {
-        "mean": 0.4147,
-        "std": 0.0145
+        "mean": 0.4129,
+        "std": 0.0112
       }
     }
   },
@@ -142,16 +142,16 @@
       "members_total": 200.0
     },
     "hybrid_greedy": {
-      "introductions": 280.667,
-      "expected_successes": 153.4,
-      "mean_mutual_value": 0.547,
-      "members_with_intro": 197.667,
+      "introductions": 285.333,
+      "expected_successes": 156.607,
+      "mean_mutual_value": 0.549,
+      "members_with_intro": 198.667,
       "members_total": 200.0
     },
     "hybrid_optimized": {
       "introductions": 300.0,
-      "expected_successes": 159.563,
-      "mean_mutual_value": 0.532,
+      "expected_successes": 161.037,
+      "mean_mutual_value": 0.537,
       "members_with_intro": 200.0,
       "members_total": 200.0
     }
@@ -165,87 +165,87 @@
   "k": 5,
   "learning": {
     "trained": true,
-    "train_examples": 1258,
-    "train_positive_rate": 0.395,
+    "train_examples": 1253,
+    "train_positive_rate": 0.406,
     "engine": {
-      "mv@k": 0.5353,
-      "ndcg@k": 0.7065,
-      "onesided": 0.0638,
+      "mv@k": 0.5403,
+      "ndcg@k": 0.7117,
+      "onesided": 0.064,
       "coverage": 0.93,
-      "gini": 0.4396
+      "gini": 0.4418
     },
     "engine_plus_learned": {
-      "mv@k": 0.5614,
-      "ndcg@k": 0.7433,
-      "onesided": 0.0605,
-      "coverage": 0.93,
-      "gini": 0.4227
+      "mv@k": 0.5542,
+      "ndcg@k": 0.7355,
+      "onesided": 0.0623,
+      "coverage": 0.925,
+      "gini": 0.4324
     },
-    "corr_learned_vs_truth": 0.671,
-    "corr_engine_vs_truth": 0.612,
+    "corr_learned_vs_truth": 0.675,
+    "corr_engine_vs_truth": 0.604,
     "model": {
-      "examples": 1258,
-      "positive_rate": 0.395,
+      "examples": 1253,
+      "positive_rate": 0.406,
       "coefficients": [
         {
           "feature": "intent",
-          "weight": 0.635
+          "weight": 0.606
         },
         {
           "feature": "geo",
-          "weight": 0.488
+          "weight": 0.433
         },
         {
           "feature": "experience",
-          "weight": 0.285
-        },
-        {
-          "feature": "weaker_side",
-          "weight": 0.22
+          "weight": 0.334
         },
         {
           "feature": "skill_complement",
-          "weight": 0.176
+          "weight": 0.214
+        },
+        {
+          "feature": "weaker_side",
+          "weight": 0.159
         },
         {
           "feature": "score",
-          "weight": 0.164
-        },
-        {
-          "feature": "skill_affinity",
-          "weight": 0.145
-        },
-        {
-          "feature": "path",
-          "weight": 0.117
-        },
-        {
-          "feature": "stronger_side",
-          "weight": -0.091
-        },
-        {
-          "feature": "availability",
-          "weight": -0.087
-        },
-        {
-          "feature": "project_fit",
-          "weight": -0.085
-        },
-        {
-          "feature": "interest",
-          "weight": 0.026
-        },
-        {
-          "feature": "ambition",
-          "weight": -0.017
+          "weight": 0.158
         },
         {
           "feature": "trust",
-          "weight": -0.009
+          "weight": 0.067
+        },
+        {
+          "feature": "project_fit",
+          "weight": -0.066
+        },
+        {
+          "feature": "interest",
+          "weight": 0.051
+        },
+        {
+          "feature": "availability",
+          "weight": -0.041
+        },
+        {
+          "feature": "ambition",
+          "weight": 0.035
+        },
+        {
+          "feature": "stronger_side",
+          "weight": 0.019
+        },
+        {
+          "feature": "skill_affinity",
+          "weight": 0.007
         },
         {
           "feature": "music",
-          "weight": -0.006
+          "weight": -0.005
+        },
+        {
+          "feature": "path",
+          "weight": 0.004
         }
       ],
       "note": "Standardised logistic-regression weights; positive means the feature made a mutual acceptance more likely."
@@ -253,86 +253,5 @@
     "n": 200,
     "train_seed": 121,
     "test_seed": 122
-  },
-  "resilience": {
-    "n": 200,
-    "seed": 21,
-    "k": 5,
-    "scenarios": {
-      "all sources available": {
-        "accounts_removed": 0,
-        "mv@k": 0.5439,
-        "ndcg@k": 0.7197,
-        "coverage": 0.925,
-        "jaccard_mv@k": 0.1709,
-        "retained": 1.0
-      },
-      "without github": {
-        "accounts_removed": 64,
-        "mv@k": 0.5419,
-        "ndcg@k": 0.7189,
-        "coverage": 0.92,
-        "jaccard_mv@k": 0.173,
-        "retained": 0.996
-      },
-      "without linkedin": {
-        "accounts_removed": 125,
-        "mv@k": 0.5449,
-        "ndcg@k": 0.7197,
-        "coverage": 0.92,
-        "jaccard_mv@k": 0.1819,
-        "retained": 1.002
-      },
-      "without spotify": {
-        "accounts_removed": 98,
-        "mv@k": 0.5403,
-        "ndcg@k": 0.7139,
-        "coverage": 0.93,
-        "jaccard_mv@k": 0.1759,
-        "retained": 0.993
-      },
-      "without instagram": {
-        "accounts_removed": 96,
-        "mv@k": 0.5421,
-        "ndcg@k": 0.717,
-        "coverage": 0.925,
-        "jaccard_mv@k": 0.1779,
-        "retained": 0.997
-      },
-      "without reddit": {
-        "accounts_removed": 31,
-        "mv@k": 0.5444,
-        "ndcg@k": 0.7197,
-        "coverage": 0.93,
-        "jaccard_mv@k": 0.1719,
-        "retained": 1.001
-      },
-      "no external source at all": {
-        "accounts_removed": 414,
-        "mv@k": 0.5388,
-        "ndcg@k": 0.7106,
-        "coverage": 0.925,
-        "jaccard_mv@k": 0.1907,
-        "retained": 0.991
-      }
-    },
-    "sparse_native_profiles": {
-      "all sources available": {
-        "accounts_removed": 0,
-        "mv@k": 0.5253,
-        "ndcg@k": 0.6928,
-        "coverage": 0.945,
-        "jaccard_mv@k": 0.1757,
-        "retained": 1.0
-      },
-      "no external source at all": {
-        "accounts_removed": 420,
-        "mv@k": 0.5101,
-        "ndcg@k": 0.6684,
-        "coverage": 0.93,
-        "jaccard_mv@k": 0.1731,
-        "retained": 0.971
-      }
-    }
   }
 }

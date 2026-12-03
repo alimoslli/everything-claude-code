@@ -140,6 +140,9 @@ def propose_inference(
             existing.status = Epistemic.INFERRED.value if existing.confidence >= 0.5 else Epistemic.UNCERTAIN.value
         db.flush()
         return existing
+    # "Not me" holds whatever the source: once rejected, a concept is not proposed again.
+    if db.scalar(select(Attribute.id).where(Attribute.user_id == user_id, Attribute.concept == concept, Attribute.review == "rejected")):
+        return None
     # If the user already stated this, the inference only adds corroboration, not a new fact.
     stated = db.scalar(
         select(Attribute.id).where(

@@ -31,8 +31,10 @@ class LocalKMS:
             self._state = json.loads(self._path.read_text())
         if not self._state["keys"]:
             self.create_key(crypto.WRAP_AES256GCM)
-        if not self._state.get("pepper"):
-            self._state["pepper"] = base64.b64encode(os.urandom(32)).decode()
+        if not self._state.get("pepper") or not self._state.get("issuer_seed"):
+            self._state.setdefault("pepper", "")
+            self._state["pepper"] = self._state["pepper"] or base64.b64encode(os.urandom(32)).decode()
+            self._state["issuer_seed"] = self._state.get("issuer_seed") or base64.b64encode(os.urandom(32)).decode()
             self._save()
 
     def _save(self) -> None:
