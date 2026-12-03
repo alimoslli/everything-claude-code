@@ -63,6 +63,7 @@ INTENT_GATE_FLOOR = 0.2  # share of value kept when the other person's intents d
 UNKNOWN_ANSWER = 0.3  # the other person stated no intent
 OPEN_ANSWER = 0.5  # the receiver stated no intent
 CORE_PRIOR = 0.35  # share of value granted before any evidence of fit
+MISSION_FLOOR = 0.2  # share kept by a candidate who lacks what a mission explicitly asks for
 FEAS_FLOOR = 0.35  # an infeasible in-person match keeps at most this share of its value
 TRUST_SPAN = 0.3
 PATH_BONUS = 0.25
@@ -262,7 +263,7 @@ class Engine:
     # ---- one direction ------------------------------------------------------------------------
     def _direction(
         self, a: PersonProfile, b: PersonProfile, a_intents: list[IntentView], b_intents: list[IntentView],
-        shared: dict, focus: list[str] | None = None,
+        shared: dict, focus: list[str] | None = None, explicit: bool = False,
     ) -> Direction:
         """Value b offers a. Each of a's intents is judged on its own terms and the best one wins:
         a person looking for both a cofounder and a climbing partner should see a great climbing
@@ -329,6 +330,14 @@ class Engine:
             # Profiles are partial: a person who answers the intent keeps a prior share of the
             # value even where evidence of fit is missing. Absence of evidence is not a "no".
             fit = CORE_PRIOR + (1.0 - CORE_PRIOR) * core
+            if explicit:
+                # A mission names what it is about. People who do not have the requested skill
+                # or share the named interest are not what was asked for, whatever else fits.
+                if ia is not None and ia.seeking:
+                    fit *= MISSION_FLOOR + (1.0 - MISSION_FLOOR) * f.get("skill_complement", 0.0)
+                if focus:
+                    on_topic = max(f.get("interest", 0.0), f.get("music", 0.0))
+                    fit *= MISSION_FLOOR + (1.0 - MISSION_FLOOR) * on_topic
             gate = INTENT_GATE_FLOOR + (1.0 - INTENT_GATE_FLOOR) * answer
             fw = w["geo"] + w["availability"]
             feas = (w["geo"] * f["geo"] + w["availability"] * f["availability"]) / fw if fw > 0 else 1.0
@@ -361,7 +370,7 @@ class Engine:
         mutuals = self.graph.mutuals(a_id, b_id)
         aa = self.graph.adamic_adar(a_id, b_id) if mutuals else 0.0
         shared = {"geo": geo, "availability": avail, "slots": slots, "path": 1.0 - math.exp(-0.9 * aa)}
-        ab = self._direction(a, b, a_intents, b.intents, shared, mission.focus if mission else None)
+        ab = self._direction(a, b, a_intents, b.intents, shared, mission.focus if mission else None, explicit=mission is not None)
         ba = self._direction(b, a, b.intents, a_intents, shared)
         s = reciprocal(ab.value, ba.value, self.aggregate)
         return Match(a_id, b_id, round(s, 5), ab, ba, dist, in_person, mutuals)

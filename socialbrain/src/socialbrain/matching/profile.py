@@ -27,8 +27,8 @@ MATCH_DIMS = ("interest", "music", "skill", "goal", "project", "profession", "av
 @dataclass
 class IntentView:
     kind: str
-    seeking: list[str]
-    offering: list[str]
+    seeking: list[str] = field(default_factory=list)
+    offering: list[str] = field(default_factory=list)
     description: str = ""
 
 
