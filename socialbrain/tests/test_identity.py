@@ -128,3 +128,15 @@ def test_not_discoverable_or_matching_off_removes_from_pool(db, make_user):
     p = load_profiles(db)
     assert p[u.id].matchable and not p[v.id].matchable and not p[w.id].matchable
     assert db.scalar(select(Attribute.id).limit(1)) is None
+
+
+def test_sensitive_categories_are_never_derived(db, make_user):
+    tax = get_taxonomy()
+    assert tax.is_sensitive("interest:politics") and tax.is_sensitive("interest:~x", "Mental Health Support")
+    assert not tax.is_sensitive("interest:climbing", "Climbing") and not tax.is_sensitive("skill:python")
+    u = make_user()
+    for concept, label in (("interest:politics", None), ("interest:~depression_support", "depression support")):
+        assert identity.propose_inference(db, u.id, "interest", concept, label=label, confidence=0.9, source="reddit", evidence={}) is None
+    # The member can still say it themselves.
+    a = identity.add_attribute(db, u.id, "interest", "politics")
+    assert a.status == "user_provided"

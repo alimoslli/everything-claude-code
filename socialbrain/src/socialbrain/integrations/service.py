@@ -326,6 +326,8 @@ class IntegrationService:
             concept = tax.get(cid)
             dim = concept.dimension if concept and sig.dimension in ("interest", "music", "skill") else sig.dimension
             report.signals += 1
+            if sig.status != "user_provided" and tax.is_sensitive(cid, label):
+                continue  # special categories are never derived from a source, verified or not
             if sig.status == "verified":
                 identity.record_verified(self.db, user.id, dim, cid, source=provider, evidence=sig.evidence, label=label, weight=sig.weight, observed_at=sig.observed_at)
             elif sig.status == "user_provided":

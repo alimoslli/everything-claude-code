@@ -150,6 +150,14 @@ def _slug(label: str) -> str:
     return re.sub(r"[^a-z0-9+&#]+", "_", label.lower()).strip("_")
 
 
+_SENSITIVE_IDS = frozenset({"interest:politics"})
+_SENSITIVE_RE = re.compile(
+    r"politic|religio|christian|muslim|islam|jewish|judaism|hindu|buddhis|atheis|lgbt|\bgay\b|lesbian|queer|"
+    r"transgender|sexual|ethnic|disab|depress|anxiety|\badhd\b|autis|cancer|diabet|\bhiv\b|mental health|"
+    r"pregnan|addict|immigra|asylum"
+)
+
+
 class Taxonomy:
     def __init__(self) -> None:
         self.concepts: dict[str, Concept] = {}
@@ -196,6 +204,12 @@ class Taxonomy:
     def label(self, cid: str) -> str:
         c = self.concepts.get(cid)
         return c.label if c else cid.split(":", 1)[-1].lstrip("~").replace("_", " ")
+
+    def is_sensitive(self, cid: str, label: str = "") -> bool:
+        """Special categories (political opinion, religion, health, sexuality, ethnicity). A member
+        may state these about themselves; the system never derives them from behaviour or
+        imported data. The pattern is a coarse net over labels, not a guarantee."""
+        return cid in _SENSITIVE_IDS or bool(_SENSITIVE_RE.search(f"{cid} {label}".lower()))
 
     def resolve(self, text: str, dimension: str | None = None) -> str | None:
         """Map a single phrase to a concept id, or None when unknown."""

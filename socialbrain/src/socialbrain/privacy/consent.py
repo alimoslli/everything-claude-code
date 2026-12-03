@@ -23,7 +23,9 @@ from sqlalchemy.orm import Session
 from ..models import ConsentGrant, Dimension
 from . import audit
 
-# Defaults applied at signup. Anything that exposes information to other people is opt-in.
+# Defaults applied at signup. Matching is on, and a match may be told which interests, music,
+# skills and projects you share. Everything else that exposes information to other people
+# (other categories, paths through your connections, learning, network statistics) is opt-in.
 DEFAULTS: dict[str, bool] = {
     "feature:matching": True,
     "feature:path_discovery": False,

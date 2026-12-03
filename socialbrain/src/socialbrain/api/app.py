@@ -58,6 +58,7 @@ class EngineCache:
     def __init__(self) -> None:
         self._engine: Engine | None = None
         self._model: learning.OutcomeModel | None = None
+        self._community: dict | None = None
         self._dirty = True
         self._lock = threading.Lock()
 
@@ -69,8 +70,47 @@ class EngineCache:
             if self._engine is None or self._dirty:
                 self._engine = Engine(db)
                 self._model = learning.train(db, self._engine)
+                self._community = self._release_community(db, self._engine)
                 self._dirty = False
             return self._engine
+
+    @staticmethod
+    def _release_community(db: Session, engine: Engine) -> dict | None:
+        """Noisy counts of the most common interests among members who opted in. Computed once
+        per rebuild and reused, so reloading a page cannot average the noise away."""
+        opted = consent.users_allowing(db, "feature:network_stats")
+        if len(opted) < 20:  # never publish aggregates over a small group
+            return None
+        tax = get_taxonomy()
+        leaves = {c.id: c for c in tax.leaves("interest")}
+        # Individual interests are only meaningful under the noise for a large group; below that,
+        # release the broad categories. Either way the label list is fixed in advance, so free
+        # text never appears and which labels show does not depend on anyone's data.
+        fine = len(opted) >= 500
+        bucket_of = {cid: (cid if fine else c.parent) for cid, c in leaves.items()}
+        buckets = sorted(set(bucket_of.values()))
+        per_person = []
+        for uid in sorted(opted):
+            p = engine.profiles.get(uid)
+            items = [it for it in (p.dim("interest").values() if p else []) if not it.pending and it.concept in bucket_of]
+            per_person.append([bucket_of[it.concept] for it in sorted(items, key=lambda it: (-it.weight, it.concept))])
+        noisy = dp.bounded_histogram(per_person, buckets, epsilon=1.0, max_per_person=3, min_count=10)
+        top = sorted(noisy.items(), key=lambda t: (-t[1], t[0]))[:12]
+        return {
+            "epsilon": 1.0,
+            "max_counted_per_member": 3,
+            "members": len(opted) // 10 * 10,  # rounded down; the exact number is not published
+            "granularity": "interest" if fine else "category",
+            "top": [[tax.label(cid), v] for cid, v in top],
+            "note": "Approximate counts with random noise added (differential privacy), among members who "
+                    "opted in to network statistics. Each member counts toward at most three entries, "
+                    "free-text interests are never shown, and the figures change only when the network's "
+                    "data changes.",
+        }
+
+    def community(self, db: Session) -> dict | None:
+        self.get(db)
+        return self._community
 
     @property
     def model(self) -> learning.OutcomeModel | None:
@@ -537,16 +577,9 @@ def create_app() -> FastAPI:
             if p is not None:
                 n["label"] = p.name
         out = {"ego": ego, "path_discovery": consent.allowed(db, user.id, "feature:path_discovery")}
-        opted = consent.users_allowing(db, "feature:network_stats")
-        if len(opted) >= 20:  # never publish aggregates over a small group
-            counts: dict[str, int] = {}
-            for uid in opted:
-                p = engine.profiles.get(uid)
-                for it in (p.dim("interest").values() if p else []):
-                    counts[it.label] = counts.get(it.label, 0) + 1
-            noisy = dp.private_histogram(counts, epsilon=1.0, min_count=5)
-            out["community_interests"] = {"epsilon": 1.0, "members": len(opted), "top": sorted(noisy.items(), key=lambda t: -t[1])[:12],
-                                          "note": "Counts carry calibrated random noise (differential privacy) and small groups are suppressed."}
+        stats = cache.community(db)
+        if stats is not None:
+            out["community_interests"] = stats
         return out
 
     @app.get("/api/search")

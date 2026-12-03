@@ -60,6 +60,11 @@ def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
     identity.set_intent(db, me.id, "activity_partner", "Find people to climb with at the weekend", [], [])
     identity.add_attribute(db, me.id, "goal", "Build a climate-data product with a commercial cofounder")
     consent.set_scope(db, me.id, "feature:path_discovery", True)
+    # Most synthetic members opt in to aggregate statistics, so the noised "popular in the
+    # network" panel has a group large enough to publish. The demo member starts opted out.
+    for u in db.scalars(select(User).where(User.is_synthetic.is_(True)).order_by(User.id)):
+        if int(hashlib.sha256(f"stats|{u.id}".encode()).hexdigest()[:8], 16) % 10 < 7:
+            consent.set_scope(db, u.id, "feature:network_stats", True)
 
     # A handful of first-party connections in the same city, so path discovery has something to show.
     berlin = [u for u in db.scalars(select(User).where(User.city == "Berlin", User.is_synthetic.is_(True)).order_by(User.id))][:6]

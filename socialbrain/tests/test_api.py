@@ -158,3 +158,13 @@ def test_selective_disclosure_credential(client):
     assert v["trusted_issuer"] and list(v["claims"]) == cred["claims"][:1] and v["undisclosed"] == len(ids) - 1
     tampered = pres.replace(pres.split(".")[1][:12], "A" * 12, 1)
     assert client.post("/api/credentials/verify", json={"presentation": tampered}).status_code == 400
+
+
+def test_network_statistics_are_noised_category_level_and_stable(client):
+    h = login(client)
+    first = client.get("/api/graph", headers=h).json()["community_interests"]
+    assert first["granularity"] == "category" and first["members"] % 10 == 0 and first["members"] >= 20
+    labels = {label for label, _ in first["top"]}
+    assert labels and labels <= {"Arts", "Food", "Games", "Ideas", "Making", "Outdoors", "Sports"}
+    # Reloading returns the same release: the noise cannot be averaged away by asking again.
+    assert client.get("/api/graph", headers=h).json()["community_interests"] == first

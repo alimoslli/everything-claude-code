@@ -123,6 +123,8 @@ def propose_inference(
     if not consent.allowed(db, user_id, "feature:inference"):
         return None
     tax = get_taxonomy()
+    if tax.is_sensitive(concept, label or ""):
+        return None  # special categories are only ever stated by the member, never derived
     existing = db.scalar(
         select(Attribute).where(
             Attribute.user_id == user_id, Attribute.dimension == dimension,

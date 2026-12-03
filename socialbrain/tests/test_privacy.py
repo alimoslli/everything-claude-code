@@ -198,3 +198,17 @@ def test_account_deletion_removes_rows_and_destroys_keys(db, make_user):
     assert all(k.wrapped is None for k in db.scalars(select(KeyRecord).where(KeyRecord.user_id == uid)))
     assert db.get(User, other.id) is not None
     assert audit.verify_chain(db)[0]  # the chain survives; it holds ids and counts, not content
+
+
+def test_bounded_histogram_limits_each_person_and_fixes_the_label_set():
+    buckets = ["a", "b", "c", "d"]
+    # One person listing every bucket plus an unknown label adds to only two known buckets.
+    people = [["zzz-free-text", "a", "b", "c", "d"]] + [["a"]] * 300
+    out = dp.bounded_histogram(people, buckets, epsilon=50.0, max_per_person=2, min_count=1, rng=np.random.default_rng(1))
+    assert "zzz-free-text" not in out
+    assert abs(out["a"] - 301) <= 2 and abs(out.get("b", 0) - 1) <= 2
+    assert out.get("c", 0) <= 1 and out.get("d", 0) <= 1  # beyond the per-person bound: not counted
+    # Noise is scaled to the per-person bound.
+    rng = np.random.default_rng(2)
+    spread = [dp.bounded_histogram([["a"]] * 500, ["a"], 1.0, max_per_person=4, min_count=0, rng=rng).get("a", 0) for _ in range(400)]
+    assert 4.0 < float(np.std(spread)) < 7.5  # Laplace(scale 4) has standard deviation about 5.7
