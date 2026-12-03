@@ -72,7 +72,7 @@ _KIND_RULES: list[tuple[str, str]] = [
     (r"\b(new )?(job|role|position)\b|work for|join a (team|startup)", "job"),
     (r"study|learn .* (together|with others)|reading group|study group", "study_group"),
     (r"\bmusic\b|gigs?|concerts?|listen(s|ing)? to|bands?|playlist|festival", "music_buddy"),
-    (r"play|sport|team to|group to|climb|run with|hike with|cycle with|train with|activity|activities|workout|match(es)? with", "activity_partner"),
+    (r"play|sport|team to|group to|climb|boulder|run with|hike with|cycle with|train with|activity|activities|workout|match(es)? with|this weekend|tonight|game of", "activity_partner"),
     (r"help (me )?with|can help|advice|expert in|expertise|someone who knows|consult", "advice"),
     (r"collaborat|side project|build .* with|work on .* (together|with)|partner (on|for)", "collaborator"),
     (r"friend|hang out|meet (new )?people|social", "friend"),
@@ -97,12 +97,17 @@ class OfflineLLM:
         if kind in ("friend", "activity_partner", "music_buddy"):
             seeking = []
         m = re.search(r"\b(\d+|two|three|four|five|six)\s+(people|others|players|friends|person)", t)
+        total = re.search(r"\b(?:group|team|crew|squad) of (\d+|two|three|four|five|six)\b", t)
         size = None
-        if m:
+        if total:
+            size = _NUM.get(total.group(1)) or int(total.group(1))  # "a group of 4" counts the user
+        elif m:
             n = _NUM.get(m.group(1)) or int(m.group(1))
             size = n + 1
         elif _GROUP.search(t) and kind in ("activity_partner", "study_group", "music_buddy", "friend", "collaborator"):
             size = 4
+        if size is not None:
+            size = max(2, min(size, 8))
         in_person = bool(re.search(r"in person|near me|nearby|local|in my city|face to face", t)) or kind == "activity_partner"
         return {"kind": kind, "seeking": seeking, "focus": focus, "in_person": in_person, "group_size": size}
 

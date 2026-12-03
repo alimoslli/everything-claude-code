@@ -46,7 +46,7 @@ from ..privacy.keys import KeyService, get_kms
 from ..search.service import search as run_search
 from ..simulation import demo
 
-WEB_DIST = Path(__file__).resolve().parents[3] / "web" / "dist"
+WEB_DIST = Path(__file__).resolve().parents[3] / "web"  # plain ES modules; no build step
 BENCH_FILE = Path(__file__).resolve().parents[3] / "docs" / "benchmarks" / "latest.json"
 
 
@@ -694,9 +694,11 @@ def create_app() -> FastAPI:
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str):
             target = (WEB_DIST / path).resolve()
+            if path.startswith("api/"):
+                raise HTTPException(404, "not found")
             if path and target.is_file() and WEB_DIST.resolve() in target.parents:
-                return FileResponse(target)
-            return FileResponse(WEB_DIST / "index.html")
+                return FileResponse(target, headers={"cache-control": "no-cache"})
+            return FileResponse(WEB_DIST / "index.html", headers={"cache-control": "no-cache"})
 
     return app
 

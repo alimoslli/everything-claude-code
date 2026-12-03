@@ -113,13 +113,16 @@ class GroupResult:
 def form_group(
     seed: str, candidates: list[str], size: int, pair_score, *, skills: dict[str, set[str]] | None = None,
     required_skills: list[str] | None = None, availability: dict[str, set[str]] | None = None,
-    require_common_slot: bool = False, skill_bonus: float = 0.5, time_limit: float = 10.0,
+    require_common_slot: bool = False, prefer_common_slot: bool = False, slot_bonus: float = 0.3, skill_bonus: float = 0.5,
+    time_limit: float = 10.0,
 ) -> GroupResult:
     """Pick `size` people including `seed` who work as a group, not just as pairs with the seed.
 
     maximise   sum of pairwise compatibility inside the group  (every pair, not only seed pairs)
                + skill_bonus * number of required skills someone in the group has
-    subject to exactly `size` members, seed included; optionally a time slot everyone shares.
+               + slot_bonus if everyone shares a free time slot (with prefer_common_slot)
+    subject to exactly `size` members, seed included; optionally a time slot everyone shares
+               as a hard rule (require_common_slot).
 
     This is the hyperedge problem: a group that is pairwise-fine with the organiser can still
     be a bad group if its members have nothing for each other.
@@ -154,7 +157,7 @@ def form_group(
         covered_vars[sk] = c
         terms.append(int(round(skill_bonus * SCALE)) * c)
     slot_vars = {}
-    if require_common_slot and availability:
+    if (require_common_slot or prefer_common_slot) and availability:
         slots = sorted(set().union(*availability.values())) if availability else []
         for t in slots:
             s = model.NewBoolVar(f"s_{t}")
@@ -162,8 +165,12 @@ def form_group(
                 if t not in availability.get(people[i], set()):
                     model.Add(x[i] + s <= 1)
             slot_vars[t] = s
-        if slot_vars:
+        if slot_vars and require_common_slot:
             model.Add(sum(slot_vars.values()) >= 1)
+        elif slot_vars:
+            shared = model.NewBoolVar("shared_slot")
+            model.Add(shared <= sum(slot_vars.values()))
+            terms.append(int(round(slot_bonus * SCALE)) * shared)
     model.Maximize(sum(terms))
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit
@@ -173,7 +180,8 @@ def form_group(
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         if require_common_slot:  # relax and report honestly that no shared slot exists
             res = form_group(seed, candidates, size, pair_score, skills=skills, required_skills=required_skills,
-                             availability=availability, require_common_slot=False, skill_bonus=skill_bonus, time_limit=time_limit)
+                             availability=availability, require_common_slot=False, prefer_common_slot=False,
+                             skill_bonus=skill_bonus, time_limit=time_limit)
             res.status = "no_common_slot"
             return res
         return GroupResult([seed], 0.0, 0.0, [], [], "infeasible")
@@ -181,7 +189,7 @@ def form_group(
     members = [people[i] for i in chosen]
     pv = sum(v for (i, j), v in pair_vals.items() if i in chosen and j in chosen)
     common = sorted(set.intersection(*(availability.get(m, set()) for m in members))) if availability else []
-    return GroupResult(
-        members, solver.ObjectiveValue() / SCALE, pv, [sk for sk, c in covered_vars.items() if solver.Value(c)], common,
-        "optimal" if status == cp_model.OPTIMAL else "feasible",
-    )
+    state = "optimal" if status == cp_model.OPTIMAL else "feasible"
+    if prefer_common_slot and availability and not common:
+        state = "no_common_slot"
+    return GroupResult(members, solver.ObjectiveValue() / SCALE, pv, [sk for sk, c in covered_vars.items() if solver.Value(c)], common, state)

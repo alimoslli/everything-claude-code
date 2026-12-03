@@ -51,7 +51,7 @@ def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
         bio="", city="Berlin", lat=52.52, lon=13.405, remote_ok=True, max_distance_km=40.0, email_verified=True,
     )
     for dim, text in (
-        ("skill", "python"), ("skill", "data engineering"), ("skill", "backend development"),
+        ("skill", "python"), ("skill", "data engineering"), ("skill", "backend engineering"),
         ("interest", "climbing"), ("interest", "climate tech"), ("interest", "coffee"), ("music", "jazz"),
         ("availability", "weekday_evening"), ("availability", "weekend_morning"),
     ):

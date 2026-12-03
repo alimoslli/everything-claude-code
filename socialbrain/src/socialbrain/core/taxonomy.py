@@ -195,7 +195,7 @@ class Taxonomy:
 
     def label(self, cid: str) -> str:
         c = self.concepts.get(cid)
-        return c.label if c else cid.split(":", 1)[-1].replace("_", " ")
+        return c.label if c else cid.split(":", 1)[-1].lstrip("~").replace("_", " ")
 
     def resolve(self, text: str, dimension: str | None = None) -> str | None:
         """Map a single phrase to a concept id, or None when unknown."""

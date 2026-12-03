@@ -290,11 +290,11 @@ def resilience_experiment(n: int = 200, seed: int = 21, *, k: int = K) -> dict:
     from ..integrations.service import CONNECTORS, IntegrationService
     from ..models import ConnectorAccount, User
 
-    def measure(purge: list[str]) -> dict:
+    def measure(purge: list[str], native_share: float = 1.0) -> dict:
         _fresh_db()
         s = dbmod.new_session()
         try:
-            world = generate(s, n=n, seed=seed)
+            world = generate(s, n=n, seed=seed, native_share=native_share)
             svc = IntegrationService(s)
             accounts = 0
             for provider in purge:
@@ -323,4 +323,9 @@ def resilience_experiment(n: int = 200, seed: int = 21, *, k: int = K) -> dict:
     base = rows["all sources available"]["mv@k"]
     for r in rows.values():
         r["retained"] = round(r["mv@k"] / base, 3) if base else None
-    return {"n": n, "seed": seed, "k": k, "scenarios": rows}
+    # The same question for members who state little about themselves (a third of the default).
+    sparse = {"all sources available": measure([], 0.35), "no external source at all": measure(providers, 0.35)}
+    sb = sparse["all sources available"]["mv@k"]
+    for r in sparse.values():
+        r["retained"] = round(r["mv@k"] / sb, 3) if sb else None
+    return {"n": n, "seed": seed, "k": k, "scenarios": rows, "sparse_native_profiles": sparse}

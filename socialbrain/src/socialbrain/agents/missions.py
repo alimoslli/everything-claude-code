@@ -59,6 +59,10 @@ CAPABILITY_FOR_KIND = {
 }
 
 
+RELEVANCE_FLOOR = 0.12  # below this a mission result is noise
+RELEVANCE_SHARE = 0.4  # ... and so is anything far behind the best answer
+
+
 def _person(u: User | None) -> dict:
     if u is None:
         return {}
@@ -140,6 +144,8 @@ class MissionRunner:
 
         def group(spec: MissionSpec, matches: list[Match], size: int):
             cands = [m.b for m in matches[:14]]
+            if len(cands) < size - 1:
+                size = len(cands) + 1
             seed_score = {m.b: m.score for m in matches}
 
             def pair(a: str, b: str) -> float:
@@ -154,7 +160,7 @@ class MissionRunner:
             return form_group(
                 user.id, cands, size, pair, skills={c: set(prof[c].dim("skill")) for c in [user.id, *cands]},
                 required_skills=list(spec.seeking), availability={c: prof[c].availability for c in [user.id, *cands]},
-                require_common_slot=spec.in_person, time_limit=6.0,
+                prefer_common_slot=spec.in_person, time_limit=6.0,
             )
 
         def draft(match: Match) -> dict:
@@ -269,6 +275,14 @@ class MissionRunner:
             notes.append("The search failed and was stopped. Nothing was sent to anyone.")
             return finish("failed")
         screened = o.call("trust", "trust.screen", matches=search.value).value or []
+        # Keep only people who are a real answer to this request. A mission that names a skill
+        # or a topic should return fewer people rather than pad the list with weak ones.
+        if screened:
+            bar = max(RELEVANCE_FLOOR, RELEVANCE_SHARE * screened[0].score)
+            relevant = [m for m in screened if m.score >= bar]
+            if len(relevant) < len(screened) and len(relevant) < (spec.group_size or k):
+                notes.append(f"Only {len(relevant)} {'person fits' if len(relevant) == 1 else 'people fit'} this request well right now, so the list is short on purpose.")
+            screened = relevant
         if not screened:
             notes.append("No suitable people found yet for this mission. It will find more as the network grows.")
             o.call("memory", "memory.store", kind="mission", text=f"Mission '{text[:120]}': no matches yet.")
@@ -286,7 +300,9 @@ class MissionRunner:
                 "members": [_person(db.get(User, m)) for m in members],
             }
             if g.status == "no_common_slot":
-                notes.append("No time slot suits everyone in the best group; the group was chosen on fit alone.")
+                notes.append("No free time slot on record suits everyone in the best group, so you will need to agree a time.")
+            if len(g.members) < spec.group_size:
+                notes.append(f"You asked for a group of {spec.group_size}; a group of {len(g.members)} is the best available now.")
         else:
             chosen = o.call("optimization", "optimize.select", matches=screened, k=k).value or []
 

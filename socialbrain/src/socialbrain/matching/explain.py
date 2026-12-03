@@ -167,6 +167,8 @@ def explain(engine: Engine, m: Match, viewer: str) -> dict:
     if m.distance_km is not None and m.in_person:
         where = f"both in {me.city}" if me.city and me.city == other.city else "near each other"
         context.append({"feature": "geo", "title": TITLES["geo"], "detail": f"You are {where}, about {max(1, round(m.distance_km))} km apart."})
+    elif mine.intent_pair[0] == "activity_partner":
+        caveats.append("This is about doing something together in person, and you are too far apart for that.")
     elif me.remote_ok and other.remote_ok:
         context.append({"feature": "geo", "title": "Remote", "detail": "You are in different places; both of you are open to meeting remotely."})
     else:

@@ -175,9 +175,12 @@ def _tie_pairs(rng: np.random.Generator, lat: list[dict]) -> list[tuple[int, int
 
 def generate(
     db: Session, n: int = 200, seed: int = 7, *, connectors: bool = True, password_hash: str = "",
-    email_domain: str = "synthetic.socialbrain.test", review_inferences: bool = True,
+    email_domain: str = "synthetic.socialbrain.test", review_inferences: bool = True, native_share: float = 1.0,
 ) -> World:
-    """Create `n` synthetic members and return their hidden truth."""
+    """Create `n` synthetic members and return their hidden truth.
+
+    `native_share` scales how much of themselves members state natively (1.0 = the default
+    population; lower values model people who sign up and fill in very little)."""
     rng = np.random.default_rng(seed)
     tax = get_taxonomy()
     lat = _latent(rng, n)
@@ -209,13 +212,13 @@ def generate(
             consent.set_scope(db, u.id, "feature:outcome_learning", True)
         # --- native statements: a partial view of the truth
         for s in sorted(p["skills"]):
-            if rng.random() < 0.7:
+            if rng.random() < 0.7 * native_share:
                 identity.add_attribute(db, u.id, "skill", s, weight=float(rng.choice([0.6, 0.8, 1.0])))
         for it in sorted(p["interests"]):
-            if rng.random() < 0.55:
+            if rng.random() < 0.55 * native_share:
                 identity.add_attribute(db, u.id, "interest", it)
         for g in sorted(p["genres"]):
-            if rng.random() < 0.45:
+            if rng.random() < 0.45 * native_share:
                 identity.add_attribute(db, u.id, "music", g)
         for slot in sorted(p["slots"]):
             identity.add_attribute(db, u.id, "availability", slot)

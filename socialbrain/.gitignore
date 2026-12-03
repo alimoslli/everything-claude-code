@@ -9,5 +9,5 @@ htmlcov/
 data/
 *.db
 web/node_modules/
-web/dist/
+
 .env

@@ -52,6 +52,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("resilience")
     p.add_argument("--members", type=int, default=200)
     p.add_argument("--seed", type=int, default=21)
+    p.add_argument("--save", action="store_true", help="merge into docs/benchmarks/latest.json")
     sub.add_parser("retention")
     p = sub.add_parser("rewrap")
     p.add_argument("--hybrid-pq", action="store_true", help="wrap under the hybrid X25519 + ML-KEM-768 suite")
@@ -86,7 +87,14 @@ def main(argv: list[str] | None = None) -> None:
     elif args.cmd == "resilience":
         from .simulation import benchmark
 
-        print(json.dumps(benchmark.resilience_experiment(n=args.members, seed=args.seed), indent=2))
+        res = benchmark.resilience_experiment(n=args.members, seed=args.seed)
+        print(json.dumps(res, indent=2))
+        if args.save:
+            out = Path("docs/benchmarks/latest.json")
+            data = json.loads(out.read_text()) if out.exists() else {}
+            data["resilience"] = res
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(data, indent=2) + "\n")
     elif args.cmd == "retention":
         from .integrations.service import IntegrationService
 

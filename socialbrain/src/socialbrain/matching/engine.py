@@ -67,6 +67,7 @@ MISSION_FLOOR = 0.2  # share kept by a candidate who lacks what a mission explic
 FEAS_FLOOR = 0.35  # an infeasible in-person match keeps at most this share of its value
 TRUST_SPAN = 0.3
 PATH_BONUS = 0.25
+OUT_OF_REACH = 0.3  # doing an activity together needs both people within reach of each other
 
 
 @dataclass
@@ -344,6 +345,8 @@ class Engine:
             importance = min(1.0, emphasis.get("geo", 1.0))
             floor = 1.0 - (1.0 - FEAS_FLOOR) * importance
             feasibility = floor + (1.0 - floor) * feas
+            if kind == "activity_partner" and not shared.get("in_person", True):
+                feasibility *= OUT_OF_REACH  # an activity cannot be done remotely
             value = min(1.0, gate * fit * feasibility * adjust)
             if best is None or value > best.value:
                 best = Direction(
@@ -369,7 +372,7 @@ class Engine:
         avail, slots = availability_overlap(a.availability, b.availability)
         mutuals = self.graph.mutuals(a_id, b_id)
         aa = self.graph.adamic_adar(a_id, b_id) if mutuals else 0.0
-        shared = {"geo": geo, "availability": avail, "slots": slots, "path": 1.0 - math.exp(-0.9 * aa)}
+        shared = {"geo": geo, "availability": avail, "slots": slots, "path": 1.0 - math.exp(-0.9 * aa), "in_person": in_person}
         ab = self._direction(a, b, a_intents, b.intents, shared, mission.focus if mission else None, explicit=mission is not None)
         ba = self._direction(b, a, b.intents, a_intents, shared)
         s = reciprocal(ab.value, ba.value, self.aggregate)
