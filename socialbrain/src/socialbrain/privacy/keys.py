@@ -68,6 +68,13 @@ class LocalKMS:
     def pepper(self) -> bytes:
         return base64.b64decode(self._state["pepper"])
 
+    def issuer_signer(self) -> crypto.Ed25519Signer:
+        """Signing key for credentials issued by this SocialBrain instance."""
+        if not self._state.get("issuer_seed"):
+            self._state["issuer_seed"] = base64.b64encode(os.urandom(32)).decode()
+            self._save()
+        return crypto.Ed25519Signer.from_seed(base64.b64decode(self._state["issuer_seed"]))
+
     def wrapper(self, key_id: str | None = None) -> KeyWrapper:
         key_id = key_id or self._state["current"]
         entry = self._state["keys"].get(key_id)

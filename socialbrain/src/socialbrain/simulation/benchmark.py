@@ -205,3 +205,122 @@ if __name__ == "__main__":  # pragma: no cover
     r = run(verbose=True)
     print(format_table(r))
     print(json.dumps(r)[:200])
+
+
+def learning_experiment(n: int = 200, train_seed: int = 31, test_seed: int = 32, *, per_user: int = 6, explore: int = 2, k: int = K) -> dict:
+    """Does learning from simulated introduction outcomes improve ranking on an unseen population?
+
+    Train world: every member is shown their top `per_user` engine picks plus `explore` random
+    eligible people; each pair becomes mutual with probability equal to its hidden mutual value.
+    A logistic model is fitted on those outcomes, then used to re-rank on a different world.
+    """
+    from ..learning import outcomes
+
+    def world_for(seed: int):
+        _fresh_db()
+        s = dbmod.new_session()
+        w = generate(s, n=n, seed=seed)
+        s.commit()
+        return s, w, Engine(s)
+
+    s, world, engine = world_for(train_seed)
+    try:
+        truth = TruthCache.build(world)
+        rng = np.random.default_rng(train_seed)
+        ids = [u for u in engine.ids if engine.profiles[u].matchable]
+        seen: set[frozenset[str]] = set()
+        rows, labels = [], []
+        for a in ids:
+            picks = [m.b for m in engine.recommend(a, k=per_user)]
+            pool = [b for b in ids if b != a and engine.eligible(engine.profiles[a], engine.profiles[b])]
+            if pool and explore:
+                picks += [str(x) for x in rng.choice(pool, size=min(explore, len(pool)), replace=False)]
+            for b in picks:
+                key = frozenset((a, b))
+                if key in seen:
+                    continue
+                seen.add(key)
+                rows.append(outcomes.features_of(engine.score_pair(a, b)))
+                labels.append(int(rng.random() < truth.mutual(a, b)))
+        model = outcomes.fit(rows, labels)
+    finally:
+        s.close()
+    if model is None:
+        return {"trained": False}
+
+    s, world, engine = world_for(test_seed)
+    try:
+        truth = TruthCache.build(world)
+        ids = [u for u in engine.ids if engine.profiles[u].matchable]
+        eligible = {a: [b for b in ids if engine.eligible(engine.profiles[a], engine.profiles[b])] for a in ids}
+        base, learned = {}, {}
+        pairs, y = [], []
+        for a in ids:
+            scored = engine.recommend(a, k=40)
+            if not scored:
+                continue
+            base[a] = [m.b for m in scored]
+            learned[a] = [m.b for m in outcomes.rerank(scored, model)]
+            pairs += [outcomes.features_of(m) for m in scored[:10]]
+            y += [truth.mutual(a, m.b) for m in scored[:10]]
+        pred = model.predict(pairs)
+        res = {
+            "trained": True, "train_examples": model.n, "train_positive_rate": round(model.positives / model.n, 3),
+            "engine": _metrics(base, truth, eligible, k), "engine_plus_learned": _metrics(learned, truth, eligible, k),
+            "corr_learned_vs_truth": round(float(np.corrcoef(pred, np.array(y))[0, 1]), 3),
+            "corr_engine_vs_truth": round(float(np.corrcoef(np.array([r[0] for r in pairs]), np.array(y))[0, 1]), 3),
+            "model": model.describe(), "n": n, "train_seed": train_seed, "test_seed": test_seed,
+        }
+    finally:
+        s.close()
+    return res
+
+
+
+def resilience_experiment(n: int = 200, seed: int = 21, *, k: int = K) -> dict:
+    """Platform independence, measured: how much matching quality is left when sources vanish?
+
+    Worst case for each provider: it shuts down AND everything derived from it has to be purged
+    (the strictest reading of a provider's termination terms). Items a member had personally
+    confirmed stay, because by then they are the member's own statements. The last row removes
+    every external source at once, leaving only native identity and first-party connections.
+    """
+    from sqlalchemy import select
+
+    from ..integrations.service import CONNECTORS, IntegrationService
+    from ..models import ConnectorAccount, User
+
+    def measure(purge: list[str]) -> dict:
+        _fresh_db()
+        s = dbmod.new_session()
+        try:
+            world = generate(s, n=n, seed=seed)
+            svc = IntegrationService(s)
+            accounts = 0
+            for provider in purge:
+                svc.provider_shutdown(provider, "resilience experiment")
+                for acc in list(s.scalars(select(ConnectorAccount).where(ConnectorAccount.provider == provider))):
+                    svc.disconnect(s.get(User, acc.user_id), provider, delete_data=True)
+                    accounts += 1
+            s.commit()
+            engine = Engine(s)
+            truth = TruthCache.build(world)
+            ids = [u for u in engine.ids if engine.profiles[u].matchable]
+            eligible = {a: [b for b in ids if engine.eligible(engine.profiles[a], engine.profiles[b])] for a in ids}
+            ranks = {a: [m.b for m in engine.recommend(a, k=25)] for a in ids if eligible[a]}
+            sets = baselines._sets(engine)
+            jac = {a: [c for c, _ in baselines.rank_jaccard(engine, a, eligible[a], sets)] for a in ids if eligible[a]}
+            m, j = _metrics(ranks, truth, eligible, k), _metrics(jac, truth, eligible, k)
+            return {"accounts_removed": accounts, "mv@k": m["mv@k"], "ndcg@k": m["ndcg@k"], "coverage": m["coverage"], "jaccard_mv@k": j["mv@k"]}
+        finally:
+            s.close()
+
+    providers = [p for p in CONNECTORS if p != "manual"]
+    rows = {"all sources available": measure([])}
+    for p in providers:
+        rows[f"without {p}"] = measure([p])
+    rows["no external source at all"] = measure(providers)
+    base = rows["all sources available"]["mv@k"]
+    for r in rows.values():
+        r["retained"] = round(r["mv@k"] / base, 3) if base else None
+    return {"n": n, "seed": seed, "k": k, "scenarios": rows}
