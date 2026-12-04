@@ -334,5 +334,423 @@
         "retained": 0.969
       }
     }
+  },
+  "timing": {
+    "attempts_1": {
+      "n": 200,
+      "seeds": [
+        41,
+        42,
+        43
+      ],
+      "replicates": 3,
+      "horizon_weeks": 16,
+      "attempts_per_member": 1,
+      "policies": {
+        "static": {
+          "members": 200.0,
+          "needs_met": 0.4178,
+          "value_per_member": 0.4123,
+          "introductions": 96.0,
+          "success_rate": 0.4354,
+          "wasted_introductions": 17.0,
+          "mean_weeks_to_met": 0.1389,
+          "dated_needs_met_in_time": 0.4311,
+          "value_per_member_sd": 0.0362,
+          "vs_static": 1.0
+        },
+        "ready_only": {
+          "members": 200.0,
+          "needs_met": 0.4456,
+          "value_per_member": 0.4355,
+          "introductions": 93.3333,
+          "success_rate": 0.4776,
+          "wasted_introductions": 0.0,
+          "mean_weeks_to_met": 0.2189,
+          "dated_needs_met_in_time": 0.4393,
+          "value_per_member_sd": 0.0294,
+          "vs_static": 1.056
+        },
+        "time_aware": {
+          "members": 200.0,
+          "needs_met": 0.4967,
+          "value_per_member": 0.4745,
+          "introductions": 90.6667,
+          "success_rate": 0.5479,
+          "wasted_introductions": 0.0,
+          "mean_weeks_to_met": 0.6,
+          "dated_needs_met_in_time": 0.4917,
+          "value_per_member_sd": 0.0279,
+          "vs_static": 1.151
+        }
+      }
+    },
+    "attempts_2": {
+      "n": 200,
+      "seeds": [
+        41,
+        42,
+        43
+      ],
+      "replicates": 3,
+      "horizon_weeks": 16,
+      "attempts_per_member": 2,
+      "policies": {
+        "static": {
+          "members": 200.0,
+          "needs_met": 0.5833,
+          "value_per_member": 0.5641,
+          "introductions": 147.5556,
+          "success_rate": 0.3956,
+          "wasted_introductions": 36.7778,
+          "mean_weeks_to_met": 0.37,
+          "dated_needs_met_in_time": 0.5705,
+          "value_per_member_sd": 0.0332,
+          "vs_static": 1.0
+        },
+        "ready_only": {
+          "members": 200.0,
+          "needs_met": 0.6833,
+          "value_per_member": 0.6496,
+          "introductions": 135.5556,
+          "success_rate": 0.5048,
+          "wasted_introductions": 0.0,
+          "mean_weeks_to_met": 0.5611,
+          "dated_needs_met_in_time": 0.6396,
+          "value_per_member_sd": 0.0214,
+          "vs_static": 1.152
+        },
+        "time_aware": {
+          "members": 200.0,
+          "needs_met": 0.6944,
+          "value_per_member": 0.6529,
+          "introductions": 131.8889,
+          "success_rate": 0.5266,
+          "wasted_introductions": 0.0,
+          "mean_weeks_to_met": 0.8,
+          "dated_needs_met_in_time": 0.6641,
+          "value_per_member_sd": 0.0215,
+          "vs_static": 1.157
+        }
+      }
+    },
+    "attempts_3": {
+      "n": 200,
+      "seeds": [
+        41,
+        42,
+        43
+      ],
+      "replicates": 3,
+      "horizon_weeks": 16,
+      "attempts_per_member": 3,
+      "policies": {
+        "static": {
+          "members": 200.0,
+          "needs_met": 0.6989,
+          "value_per_member": 0.6631,
+          "introductions": 182.6667,
+          "success_rate": 0.3836,
+          "wasted_introductions": 48.4444,
+          "mean_weeks_to_met": 0.6233,
+          "dated_needs_met_in_time": 0.679,
+          "value_per_member_sd": 0.0348,
+          "vs_static": 1.0
+        },
+        "ready_only": {
+          "members": 200.0,
+          "needs_met": 0.7567,
+          "value_per_member": 0.7097,
+          "introductions": 157.3333,
+          "success_rate": 0.4832,
+          "wasted_introductions": 0.0,
+          "mean_weeks_to_met": 0.7544,
+          "dated_needs_met_in_time": 0.7281,
+          "value_per_member_sd": 0.0355,
+          "vs_static": 1.07
+        },
+        "time_aware": {
+          "members": 200.0,
+          "needs_met": 0.76,
+          "value_per_member": 0.7086,
+          "introductions": 151.2222,
+          "success_rate": 0.5036,
+          "wasted_introductions": 0.0,
+          "mean_weeks_to_met": 0.8856,
+          "dated_needs_met_in_time": 0.7386,
+          "value_per_member_sd": 0.021,
+          "vs_static": 1.069
+        }
+      }
+    }
+  },
+  "studies": {
+    "false_positive": {
+      "trials": 400,
+      "members": 150,
+      "observations_per_member": 4,
+      "false_positive_rate_rows_independent": 0.128,
+      "false_positive_rate_cluster_bootstrap": 0.058,
+      "target": 0.05
+    },
+    "ab": {
+      "n": 200,
+      "seed": 71,
+      "weeks": 3,
+      "engine_vs_baseline": {
+        "arms": [
+          {
+            "arm": "interest_overlap",
+            "observations": 428,
+            "members": 194,
+            "rate": 0.1589
+          },
+          {
+            "arm": "score_only",
+            "observations": 418,
+            "members": 193,
+            "rate": 0.6053
+          }
+        ],
+        "comparisons": [
+          {
+            "arm": "score_only",
+            "versus": "interest_overlap",
+            "diff": 0.4464,
+            "low": 0.3352,
+            "high": 0.549,
+            "p_value": 0.0,
+            "clusters": 200
+          }
+        ],
+        "sample_ratio_p": 0.731,
+        "enough_data": true,
+        "verdict": "score_only beat interest_overlap.",
+        "planned_per_arm": 138
+      },
+      "a_a_check": {
+        "arms": [
+          {
+            "arm": "A",
+            "observations": 430,
+            "members": 197,
+            "rate": 0.5163
+          },
+          {
+            "arm": "B",
+            "observations": 430,
+            "members": 197,
+            "rate": 0.5628
+          }
+        ],
+        "comparisons": [
+          {
+            "arm": "B",
+            "versus": "A",
+            "diff": 0.0465,
+            "low": -0.0683,
+            "high": 0.1704,
+            "p_value": 0.454,
+            "clusters": 200
+          }
+        ],
+        "sample_ratio_p": 1.0,
+        "enough_data": true,
+        "verdict": "No difference from A that this much data can tell from chance.",
+        "planned_per_arm": 138
+      }
+    },
+    "durable": {
+      "n": 200,
+      "seeds": [
+        61,
+        62,
+        63
+      ],
+      "response_rate": 0.6,
+      "per_seed": [
+        {
+          "train_examples": 1257,
+          "accepted_rate": 0.425,
+          "followups_answered": 318,
+          "lasting_rate_among_answered": 0.421,
+          "engine": {
+            "accepted": 0.5467,
+            "accepted_and_lasting": 0.246
+          },
+          "learned_from_acceptance": {
+            "accepted": 0.5682,
+            "accepted_and_lasting": 0.2539
+          },
+          "learned_from_follow_ups": {
+            "accepted": 0.5655,
+            "accepted_and_lasting": 0.2649
+          },
+          "follow_up_model_weights": {
+            "geo": 0.344,
+            "intent": 0.294,
+            "weaker_side": 0.273,
+            "score": 0.249,
+            "trust": 0.132,
+            "stronger_side": 0.125
+          },
+          "acceptance_model_weights": {
+            "weaker_side": 0.504,
+            "intent": 0.435,
+            "score": 0.325,
+            "geo": 0.251,
+            "availability": -0.164,
+            "experience": 0.123
+          }
+        },
+        {
+          "train_examples": 1245,
+          "accepted_rate": 0.411,
+          "followups_answered": 314,
+          "lasting_rate_among_answered": 0.436,
+          "engine": {
+            "accepted": 0.5737,
+            "accepted_and_lasting": 0.256
+          },
+          "learned_from_acceptance": {
+            "accepted": 0.5918,
+            "accepted_and_lasting": 0.259
+          },
+          "learned_from_follow_ups": {
+            "accepted": 0.5872,
+            "accepted_and_lasting": 0.27
+          },
+          "follow_up_model_weights": {
+            "weaker_side": 0.318,
+            "geo": 0.307,
+            "score": 0.275,
+            "intent": 0.185,
+            "project_fit": -0.144,
+            "music": -0.101
+          },
+          "acceptance_model_weights": {
+            "weaker_side": 0.401,
+            "intent": 0.354,
+            "geo": 0.321,
+            "score": 0.287,
+            "availability": -0.159,
+            "skill_affinity": 0.079
+          }
+        },
+        {
+          "train_examples": 1277,
+          "accepted_rate": 0.432,
+          "followups_answered": 334,
+          "lasting_rate_among_answered": 0.428,
+          "engine": {
+            "accepted": 0.5857,
+            "accepted_and_lasting": 0.2686
+          },
+          "learned_from_acceptance": {
+            "accepted": 0.6027,
+            "accepted_and_lasting": 0.2838
+          },
+          "learned_from_follow_ups": {
+            "accepted": 0.606,
+            "accepted_and_lasting": 0.3028
+          },
+          "follow_up_model_weights": {
+            "geo": 0.517,
+            "stronger_side": 0.443,
+            "intent": 0.426,
+            "ambition": -0.164,
+            "score": 0.116,
+            "skill_affinity": 0.095
+          },
+          "acceptance_model_weights": {
+            "intent": 0.595,
+            "geo": 0.504,
+            "stronger_side": 0.435,
+            "experience": 0.184,
+            "score": 0.179,
+            "ambition": -0.158
+          }
+        }
+      ],
+      "mean": {
+        "engine": {
+          "accepted": 0.5687,
+          "accepted_and_lasting": 0.2569
+        },
+        "learned_from_acceptance": {
+          "accepted": 0.5876,
+          "accepted_and_lasting": 0.2656
+        },
+        "learned_from_follow_ups": {
+          "accepted": 0.5862,
+          "accepted_and_lasting": 0.2792
+        }
+      }
+    },
+    "exploration": {
+      "n": 200,
+      "seeds": [
+        51,
+        52,
+        53
+      ],
+      "rounds": 4,
+      "per_round": 2,
+      "engine_only_test_value": 0.5589,
+      "arms": {
+        "exploit_only": {
+          "examples": 1600.0,
+          "explored": 0.0,
+          "shown_value": 0.5175,
+          "test_value": 0.5748,
+          "test_corr": 0.6685,
+          "shown_value_by_round": [
+            0.5902,
+            0.5425,
+            0.4856,
+            0.4517
+          ]
+        },
+        "explore_12pct": {
+          "examples": 1600.0,
+          "explored": 79.0,
+          "shown_value": 0.5151,
+          "test_value": 0.578,
+          "test_corr": 0.6764,
+          "shown_value_by_round": [
+            0.585,
+            0.539,
+            0.4785,
+            0.4577
+          ]
+        },
+        "explore_30pct": {
+          "examples": 1600.0,
+          "explored": 175.3333,
+          "shown_value": 0.5132,
+          "test_value": 0.5795,
+          "test_corr": 0.6729,
+          "shown_value_by_round": [
+            0.5771,
+            0.5382,
+            0.4868,
+            0.4505
+          ]
+        },
+        "explore_30pct_reweighted": {
+          "examples": 1600.0,
+          "explored": 185.3333,
+          "shown_value": 0.5104,
+          "test_value": 0.5716,
+          "test_corr": 0.6369,
+          "shown_value_by_round": [
+            0.5771,
+            0.5233,
+            0.4863,
+            0.4551
+          ]
+        }
+      }
+    }
   }
 }

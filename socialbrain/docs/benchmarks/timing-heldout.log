@@ -1,0 +1,54 @@
+seed 141 static      value/member 0.403  met 0.407
+seed 141 ready_only  value/member 0.450  met 0.463
+seed 141 time_aware  value/member 0.493  met 0.520
+seed 142 static      value/member 0.423  met 0.427
+seed 142 ready_only  value/member 0.437  met 0.450
+seed 142 time_aware  value/member 0.438  met 0.463
+seed 143 static      value/member 0.371  met 0.377
+seed 143 ready_only  value/member 0.442  met 0.450
+seed 143 time_aware  value/member 0.460  met 0.477
+
+Attempts per member: 1
+200 members x 3 networks x 3 outcome draws, 16 weeks
+
+policy        value_per_member         needs_met      success_rate     introductions  wasted_introduct  mean_weeks_to_me  dated_needs_met_         vs_static
+static                   0.399             0.403             0.425            95.000            18.667             0.142             0.379             1.000
+ready_only               0.443             0.454             0.492            92.333             0.000             0.310             0.437             1.111
+time_aware               0.464             0.487             0.539            90.333             0.000             0.698             0.487             1.162
+
+seed 141 static      value/member 0.588  met 0.607
+seed 141 ready_only  value/member 0.675  met 0.713
+seed 141 time_aware  value/member 0.691  met 0.737
+seed 142 static      value/member 0.571  met 0.590
+seed 142 ready_only  value/member 0.631  met 0.663
+seed 142 time_aware  value/member 0.642  met 0.687
+seed 143 static      value/member 0.540  met 0.560
+seed 143 ready_only  value/member 0.643  met 0.677
+seed 143 time_aware  value/member 0.640  met 0.683
+
+Attempts per member: 2
+200 members x 3 networks x 3 outcome draws, 16 weeks
+
+policy        value_per_member         needs_met      success_rate     introductions  wasted_introduct  mean_weeks_to_me  dated_needs_met_         vs_static
+static                   0.566             0.586             0.397           147.778            35.778             0.417             0.545             1.000
+ready_only               0.650             0.684             0.500           137.000             0.000             0.641             0.643             1.148
+time_aware               0.658             0.702             0.526           133.778             0.000             0.876             0.688             1.162
+
+seed 141 static      value/member 0.673  met 0.713
+seed 141 ready_only  value/member 0.744  met 0.797
+seed 141 time_aware  value/member 0.763  met 0.820
+seed 142 static      value/member 0.634  met 0.670
+seed 142 ready_only  value/member 0.702  met 0.750
+seed 142 time_aware  value/member 0.711  met 0.763
+seed 143 static      value/member 0.650  met 0.687
+seed 143 ready_only  value/member 0.713  met 0.763
+seed 143 time_aware  value/member 0.718  met 0.770
+
+Attempts per member: 3
+200 members x 3 networks x 3 outcome draws, 16 weeks
+
+policy        value_per_member         needs_met      success_rate     introductions  wasted_introduct  mean_weeks_to_me  dated_needs_met_         vs_static
+static                   0.652             0.690             0.376           183.667            53.111             0.659             0.640             1.000
+ready_only               0.720             0.770             0.484           159.889             0.000             0.863             0.719             1.103
+time_aware               0.731             0.784             0.509           154.333             0.000             0.987             0.751             1.120
+

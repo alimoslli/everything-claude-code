@@ -5,9 +5,11 @@ what they tell it, optionally enriches that from sources they authorize, and sug
 introductions that are valuable to **both** people, with reasons, and only with both people's
 consent.
 
-This is the overnight build of the *SocialBrain Master Project Blueprint v0.2*: a working
-end-to-end prototype on synthetic members, plus the Phase 1 feasibility material. It is not
-production software. [What is real and what is simulated](#what-is-real-and-what-is-simulated)
+This started as the overnight build of the *SocialBrain Master Project Blueprint v0.2*: a
+working end-to-end prototype on synthetic members, plus the Phase 1 feasibility material. It
+has since gained the engine loop: timing decisions, controlled exploration, experiments and
+long-term outcome tracking. It is not production software. New to the project? Start with the
+[developer brief](docs/developer-brief.md). [What is real and what is simulated](#what-is-real-and-what-is-simulated)
 is spelled out below.
 
 ## Run it
@@ -27,14 +29,18 @@ Open http://127.0.0.1:8000 and choose **Enter as the demo member**
 A ten-minute tour:
 
 1. **My SocialBrain**: your native identity. Each item shows whether it is verified, something
-   you said, inferred, or uncertain, and who may see it.
+   you said, inferred, or uncertain, and who may see it. Set how soon you need each thing,
+   and under *Right now* say you are busy for a while.
 2. **Sources**: connect the sample GitHub account, import sample Spotify data. Go back to My
    SocialBrain: the new items sit in a review queue, not in your profile. Then press *simulate
    this provider shutting down* and see that everything else keeps working.
-3. **Matches**: two-way value, reasons, caveats. Ask for an introduction.
+3. **Matches**: two-way value, reasons, caveats, and whether now is a good time. Ask for an
+   introduction.
 4. **Missions**: run "Find a cofounder who is strong in sales". Open *What the agents did*.
    Nothing reaches the other person until you approve it.
-5. **Introductions**: accept an incoming request, then *Let synthetic members answer*.
+5. **Introductions**: press *Run this week's cycle* to let the engine choose introductions for
+   the whole network, accept one, then *Let synthetic members answer*. Use *Ask the 1w
+   question now* to see the follow-up a member gets a week later.
 6. **Privacy**: switch matching off and watch Matches refuse; read the access history; download
    your data; issue a credential and reveal only part of it.
 7. **Evidence**: the benchmark against simple interest matching, with its limits.
@@ -42,20 +48,29 @@ A ten-minute tour:
 Other commands:
 
 ```bash
-python -m pytest                 # 92 tests
+python -m pytest                 # 121 tests
 socialbrain benchmark --learning # engine against baselines on fresh synthetic populations
 socialbrain resilience           # what survives when providers disappear
+socialbrain timeline             # weeks of joins, dates and busy periods: does timing matter?
+socialbrain studies              # exploration, long-term outcomes and experiments, simulated
+socialbrain cycle --dry-run      # what this week's cycle would propose on the local database
+socialbrain experiment ranker --create interest_overlap timing --baseline 0.3 --lift 0.15
 socialbrain --help
 ```
 
 Data lives in `./data` (SQLite file and the local development key store). Delete the folder to
-start again. `SOCIALBRAIN_DATABASE_URL` switches to PostgreSQL.
+start again; do that after pulling a version that adds tables or columns, because there are no
+migrations yet. `SOCIALBRAIN_DATABASE_URL` switches to PostgreSQL.
 
 ## What it looks like
 
 | Matches with explanations | An Intelligence Mission |
 |---|---|
 | ![Matches](docs/screenshots/matches.png) | ![Missions](docs/screenshots/missions.png) |
+
+| Needs with urgency, and "Right now" | Introductions and the follow-up question |
+|---|---|
+| ![My SocialBrain](docs/screenshots/me.png) | ![Introductions](docs/screenshots/introductions.png) |
 
 | Privacy and control | Evidence |
 |---|---|
@@ -73,6 +88,11 @@ More in [docs/screenshots](docs/screenshots/).
 | Eight intelligence dimensions | `intelligence/`, `matching/`, `graph/` | All eight present; depth varies. See [architecture](docs/architecture.md). |
 | Compatibility graph, bridges, hypergraphs | `graph/store.py` | Working in memory, with consent-aware introduction paths. |
 | Hybrid AI + OR matching | `matching/` | Reciprocal scoring with explanations; CP-SAT selection and group formation. |
+| Timing decisions | `timing/` | Working. Introduce now, wait or hold, from stated urgency, dates, life events, attention left and the rate at which fitting people join. |
+| Weekly cycle | `introductions/cycle.py` | Working. Timing, exploration and experiments turned into introductions for the whole network under attention budgets. |
+| Controlled exploration | `learning/explore.py` | Working. Capped, consented, labelled, logged with propensities. |
+| Experiments | `experiments/` | Working. Interleaving or assignment, planned sample size, member-level resampling, A/A check. |
+| Long-term outcomes | `introductions/followups.py` | Working. Private questions at one week, one month and six months; lasting value becomes the training label. |
 | Agent ecosystem (11 agents) | `agents/` | Working, with tool allowlists, consent checks, approvals and a full action log. Language understanding is rule-based offline; a Claude provider is included but untested. |
 | Intelligence Missions | `agents/missions.py` | Working for the phrasings in the brief and close variants. |
 | Identity protocol | `privacy/credentials.py`, [doc](docs/identity-protocol.md) | Prototype: SD-JWT selective disclosure with a did:key issuer. |
@@ -81,13 +101,14 @@ More in [docs/screenshots](docs/screenshots/).
 | Validation plan | [doc](docs/validation-plan.md) | Protocol for the 50–100 person study; the funnel metrics it needs are already recorded. |
 | API permission audit | [doc](docs/feasibility/api-permission-audit.md) | Eight platforms plus ten more, with verdicts and sources. |
 
-About 10,500 lines: Python package under `src/socialbrain`, a no-build web app under `web`,
+About 13,000 lines: Python package under `src/socialbrain`, a no-build web app under `web`,
 tests under `tests`.
 
 ## Results
 
-From `socialbrain benchmark --members 200 --seeds 21 22 23 --learning` and
-`socialbrain resilience`, on populations that were not used while tuning the engine. Full
+From `socialbrain benchmark --members 200 --seeds 21 22 23 --learning`,
+`socialbrain resilience`, `socialbrain timeline` and `socialbrain studies`, on synthetic
+populations. Full
 tables and how to read them: [docs/results.md](docs/results.md).
 
 | Question | Result |
@@ -97,6 +118,10 @@ tables and how to read them: [docs/results.md](docs/results.md).
 | Does optimisation help? | With three introductions per member, CP-SAT selection gives 161 expected successes and reaches all 200 members; best-score-first gives 157 and leaves one or two out; shared-interest matching gives 52. |
 | Does learning from outcomes help? | On an unseen population: 0.540 to 0.556. |
 | What if a provider disappears? | Losing any one source keeps 99–100% of matching quality. Losing all of them keeps 99% (97% for members with sparse profiles). |
+| Does timing matter? | On networks not used during development: not introducing people while they are busy or past their date gives 10 to 15% more value. Waiting for a better fit on top of that adds about 5% when members tolerate one introduction and about 1% when they tolerate two or three. |
+| Does learning from what lasts help? | Yes, modestly. Share of top suggestions that are accepted and still valuable later: 0.257 with the engine alone, 0.266 when the model learns from who said yes, **0.279** when it learns from the follow-up answers. Same direction in all three populations. |
+| Is exploration worth it? | Close to a wash here: it cost about 0.5% of value while running and returned about 0.5% afterwards. Kept at a low rate because it is the only way to find mistakes outside the engine's top picks. |
+| Do the experiment tools work? | A real difference is found (60.5% against 15.9% accepted, interval +33 to +55 points). Two identical arms show none (interval −7 to +17). An earlier version of the analysis nearly called that one; the A/A check caught it. |
 
 **How far these numbers go.** They come from a simulation in which the "true" value of a
 connection was written by the same author as the engine, with a different formula, hidden
@@ -113,11 +138,17 @@ carry nearly all of it.
 Real, and exercised by tests: identity rules, consent enforcement, encryption and key
 handling, the audit chain, the connector framework and its failure handling, export parsers,
 graph and path logic, scoring, explanations, optimisation, introductions, agents and
-approvals, the API and the web app.
+approvals, timing decisions, the weekly cycle, exploration, experiment assignment and analysis,
+follow-ups, the API and the web app.
 
 Simulated or stubbed:
 
 - **Members.** All synthetic. No real person's data was used.
+- **Outcomes.** Whether an introduction is accepted and whether it lasts are drawn from hidden
+  formulas in `simulation/truth.py`. In the demo, synthetic members answer from the engine's
+  own estimate, so demo funnels and demo experiment results say nothing about quality.
+- **Time.** The timing simulation moves a clock forward week by week. Nothing has run for
+  real weeks, and no real member has stated a date or been asked a follow-up question.
 - **Provider calls.** GitHub's API is replaced by a local fixture transport that mimics its
   responses, pagination and errors. Nothing was tested against the live API.
 - **Export parsers.** Written to the file layouts the providers document, and tested on
@@ -139,6 +170,7 @@ integration in the build session, so it sits here as a self-contained folder on 
 
 ## Documents
 
+- [Brief for a developer joining the project](docs/developer-brief.md)
 - [Architecture and blueprint mapping](docs/architecture.md)
 - [Results and how to read them](docs/results.md)
 - [Security and cryptography](docs/security.md)

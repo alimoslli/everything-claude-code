@@ -99,7 +99,7 @@ that the engine never sees. Exact figures and method are in [results.md](results
 - Choosing introductions for the whole network at once reaches every member; picking the
   best scores first leaves some people out.
 - Not introducing people while they are busy or past their date is a clear gain. Waiting for
-  a better fit helps only when members have very little attention to spend.
+  a better fit adds a little on top, mostly when members have little attention to spend.
 - Learning from "still valuable later" produces more lasting connections than learning from
   "both said yes".
 - Exploration and the learning model each help a little. Neither is a large effect.

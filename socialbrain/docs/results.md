@@ -7,6 +7,15 @@ socialbrain benchmark --members 200 --seeds 21 22 23 --learning --save
 socialbrain resilience --members 200 --seed 21 --save
 ```
 
+The engine loop (timing, long-term outcomes, exploration, experiments) has its own runs,
+reported in the second half of this page:
+
+```bash
+socialbrain timeline --save      # seeds 41 42 43
+socialbrain timeline --seeds 141 142 143   # the fresh networks reported below
+socialbrain studies --save       # seeds 51-53, 61-63, 71
+```
+
 The raw output is in [benchmarks/latest.json](benchmarks/latest.json).
 
 ## Method
@@ -123,6 +132,152 @@ and most legally exposed part of the plan (see the audit). If the real study sho
 pattern, the right move is to invest in the native onboarding conversation and first-party
 graph, and treat connectors as a convenience for filling in a profile faster.
 
+## Does timing matter?
+
+`socialbrain timeline`. Two hundred people join over eight weeks (40% are there at the start).
+Each states how much a week's delay costs them; 35% have a date after which the need is worth
+nothing; 25% have a two-week stretch when they are too busy to answer. An introduction works
+out with the pair's hidden mutual value, a fifth of that if either person is busy, and never
+after a date has passed. A member whose need is met after waiting `w` weeks counts as
+`discount ** w`. Sixteen weeks, three networks, three outcome draws each. All policies use the
+same engine scores; none sees the hidden values.
+
+- **static**: every week, the best set of introductions among whoever is free. Clocks ignored.
+- **ready only**: the same, but nobody busy and no lapsed need.
+- **time aware**: the timing planner. Ready only, plus waiting when a better fit is likely to
+  join, plus giving scarce attention to whoever loses most by waiting.
+
+Value per member (share of needs met, discounted for delay), on three networks that were not
+used while the planner was being developed (seeds 141 to 143):
+
+| Introductions a member has patience for | static | ready only | time aware |
+|---|---|---|---|
+| 1 | 0.399 | 0.443 (+11%) | **0.464 (+16%)** |
+| 2 | 0.566 | 0.650 (+15%) | 0.658 (+16%) |
+| 3 | 0.652 | 0.720 (+10%) | 0.731 (+12%) |
+
+With three attempts, in detail:
+
+| | Needs met | Introductions that worked | Introductions made | Wasted on busy or lapsed | Dated needs met in time |
+|---|---|---|---|---|---|
+| static | 69.0% | 38% | 184 | 53 | 64.0% |
+| ready only | 77.0% | 48% | 160 | 0 | 71.9% |
+| time aware | 78.4% | 51% | 154 | 0 | 75.1% |
+
+**Which networks these are.** The planner was debugged against three other networks (seeds 41
+to 43), so figures from those flatter it: every fix was judged on them. They are kept in
+`latest.json` for the record and read 0.412 / 0.435 / 0.474 with one attempt, 0.564 / 0.650 /
+0.653 with two and 0.663 / 0.710 / 0.709 with three. The table above is the honest one. It was
+run once, after the code was frozen (`docs/benchmarks/timing-heldout.log`).
+
+How to read it:
+
+1. **Readiness is the reliable gain.** Not introducing people while they are busy or after
+   their date is worth 10 to 15 percent, with fewer introductions made and none wasted. It
+   holds in every network at every number of attempts. This needs no model at all, only
+   members saying what is going on.
+2. **Waiting for a better fit adds a little, and mostly when attention is scarce.** With one
+   attempt per member the planner adds about 5 percent over ready-only (0.464 against 0.443).
+   With two or three attempts it adds 1 to 1.5 percent. The standard deviation between runs is
+   0.02 to 0.035 on this measure, and with one attempt the planner's edge over ready-only was
+   +0.043, +0.001 and +0.018 across the three. So: ahead or level in eight of nine
+   comparisons, never clearly behind, and not large enough to call settled on three networks.
+3. **Dated needs benefit most.** Needs with a date are met in time 75% of the time against
+   72% for ready-only and 64% for static, because the planner gives scarce attention to
+   whoever loses most by waiting.
+4. The first version of the planner treated every introduction as the member's only chance,
+   waited too often, and scored below ready-only at three attempts. The number of attempts
+   became an input to the model because of that run.
+
+So the claim that survives is modest: timing is worth having, most of its value comes from
+respecting what members say about their lives, and the cleverer part is a small extra that
+matters most for people with dates or with little patience for introductions. How many
+attempts real members tolerate is unknown and decides which row of the table applies.
+
+## Does learning from what lasts beat learning from who said yes?
+
+`socialbrain studies --only durable`. A second hidden function, `truth.durable_value`, says
+whether an accepted introduction is still valuable months later. It depends on things
+acceptance does not: overlapping free time, living in the same place, both people being
+reliable, compatible values. Two models are trained on the same introductions in one
+population, one on "both accepted", one on the follow-up answers (60% of accepted
+introductions get an answer; the rest are filled in with the average of those that did). Both
+re-rank a different population. Three populations.
+
+Share of each member's top 5 that are both accepted and still valuable later:
+
+| Ranking | Accepted | Accepted and lasting |
+|---|---|---|
+| Engine alone | 0.569 | 0.257 |
+| Engine + model trained on who accepted | 0.588 | 0.266 (+3%) |
+| Engine + model trained on follow-up answers | 0.586 | **0.279 (+9%)** |
+
+The follow-up model beat the acceptance model in each of the three populations (0.265 against
+0.254, 0.270 against 0.259, 0.303 against 0.284) and gave up nothing on acceptance. It did it
+from about 320 answered follow-ups out of 1,250 introductions. Its largest weight is on
+distance, which the acceptance model ranks lower: in this simulation living in the same place
+matters more for whether a connection lasts than for whether it starts, and only the
+follow-ups can reveal that.
+
+The gain is real but small, and its size is set by how different "lasting" is from "accepted"
+in the hidden formulas, which is a guess. What the result supports is the mechanism: when the
+two differ, asking later and training on the answer moves the ranking toward what lasts.
+
+## Is controlled exploration worth its cost?
+
+`socialbrain studies --only exploration`. Four rounds of two introductions per member, with
+the model retrained after each round. Without exploration every introduction is a current
+best guess. With it, a share of members have one of their two replaced by a less certain pick
+from outside their top five. The models are then compared on a different population. Three
+populations.
+
+| Policy | Exploratory picks (of 1,600) | Value of what members were shown | Model's correlation with hidden value | Value of top 5 on a new population |
+|---|---|---|---|---|
+| Best guesses only | 0 | 0.518 | 0.669 | 0.575 |
+| 12% of members explore each round | 79 | 0.515 | 0.676 | 0.578 |
+| 30% explore | 175 | 0.513 | 0.673 | 0.580 |
+| 30% explore, examples reweighted by propensity | 185 | 0.510 | 0.637 | 0.572 |
+
+(The engine with no learned model scores 0.559 on the same new populations.)
+
+Exploration cost about half a percent of the value members received while it ran, and bought
+about half a percent on a new population afterwards. The later gain appeared in all three
+populations, but it is the same size as the cost, and the model's accuracy improved in two
+populations and fell in one. In this simulation exploration is close to a wash.
+
+That is an honest result about this simulated world, where the engine's scores are already a
+good guide and the model has little to discover outside the top picks. Exploration is kept,
+at the low rate, for a reason the simulation cannot price: with real people the engine's
+assumptions will be wrong in ways nobody has listed, and without exploratory picks there is
+no data from which to find out. It should be judged again on real outcomes.
+
+Reweighting examples by their inverse propensity, the textbook correction for how the data
+was collected, made the model clearly worse here: a few rare picks got large weights and
+added noise. It is implemented and switched off.
+
+## Do the experiment tools tell a real difference from none?
+
+`socialbrain studies --only ab false_positive`. Both run through the product's own code: the
+weekly cycle interleaves the arms, synthetic members answer from the hidden values, and
+`experiments.results` is read once at the end.
+
+| Experiment (200 members, 3 weeks) | Control | Treatment | Difference | 95% interval | Verdict |
+|---|---|---|---|---|---|
+| Engine selection against shared interests | 15.9% accepted (428 introductions) | 60.5% (418) | +44.6 points | +33.5 to +54.9 | Treatment wins |
+| A/A: the same policy in both arms | 51.6% (430) | 56.3% (430) | +4.7 points | −6.8 to +17.0 | No difference |
+
+The A/A row is the important one. Two identical arms differed by 4.7 points by chance. The
+first version of the analysis counted every introduction once for each of its two members and
+gave that difference an interval of −0.3 to +9.4, a hair from declaring a winner where there
+was none. Counting each introduction once and resampling members, so that both people of a
+shared outcome move together, gives the interval above. It is conservative: wider than a
+simple test would give.
+
+Why resample members at all: in 400 simulated experiments with no real difference, where
+members differ in how readily they accept and each contributes four observations, a test that
+treats rows as independent declared a winner 12.8% of the time at the 5% level. Resampling
+members did so 5.8% of the time.
+
 ## What these results cannot show
 
 - Whether real people find the suggestions valuable. The hidden value function is a model.
@@ -130,5 +285,9 @@ graph, and treat connectors as a convenience for filling in a profile faster.
   state it less consistently, and want things the twelve intents do not capture.
 - Whether explanations build trust, whether people accept introductions, whether meetings
   happen. These are behavioural and need the study in [validation-plan.md](validation-plan.md).
+- Whether members state their urgency truthfully, keep "busy" up to date, or answer follow-up
+  questions at all. The timing and long-term results assume they do.
+- Whether lasting value depends on the practical things the simulation says it does. That
+  formula is a guess; the follow-up questions exist to replace it with data.
 - Behaviour at scale. 200 members is a functional test, not a performance test.
 - Robustness to adversaries: fake profiles, intent spam, collusion.
