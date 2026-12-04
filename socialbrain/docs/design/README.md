@@ -86,10 +86,23 @@ with the closest mutual first.
 Also shown, with no verdict yet: `narrowing/` (a grid of people narrowing to the few who fit
 both ways) and `src/live.html` (a print drawn as it is read).
 
+## Open: the map and the print together (`src/together.html`)
+
+The map is home; each person on it is their print. Tapping anyone brings your two prints
+forward as one: your half on the left, theirs on the right, the red lines across the middle
+are why you connected (a mutual friend shows as the outer ring). Three buttons show the
+print filling in: before you both say yes (only the crossing lines; the rest is faint),
+after yes (the part related to why you met), and opened up (everything they share). Tapping
+yourself shows what your print is made of, with one guess waiting for your yes.
+
+It opens with a six-step walkthrough, written to be sent to someone new to the project: the
+idea, how it differs from LinkedIn, the print, your world, asking through mutuals, and yes
+then closer. It ends on "Try it". Add `?nointro` to the address to skip it.
+
 ## Still wanted
 
-Whether the web app is rebuilt around the map, around the print, or both (the map as home,
-the print as a person).
+Approval of the combined direction above before the web app is rebuilt around it, and a
+choice of map style (ink, print or watercolour).
 
 ## How the boards are made
 

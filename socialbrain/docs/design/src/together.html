@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SocialBrain: somebody for something</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--paper:#f7f2e8;--card:#fffdf8;--ink:#1d1a16;--mute:rgba(29,26,22,.6);--line:rgba(29,26,22,.12);--acc:#e4472b;--soft:rgba(228,71,43,.09);
+    --hand:"Charter","Bitstream Charter",Georgia,serif;--ui:"Inter",system-ui,-apple-system,sans-serif}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+  #app{position:fixed;inset:0;display:grid;grid-template-columns:1fr 380px}
+  #mapwrap{position:relative;overflow:hidden}
+  #mapwrap>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:default}
+  #top{position:absolute;left:20px;top:18px;right:20px;display:flex;gap:10px;align-items:center;pointer-events:none;z-index:3}
+  #top>*{pointer-events:auto}
+  .brand{font:600 17px var(--ui);letter-spacing:-.01em;margin-right:auto;display:flex;gap:9px;align-items:center}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px}
+  .seg button{border:0;background:transparent;font:500 13px var(--ui);color:var(--mute);padding:6px 12px;border-radius:99px;cursor:pointer}
+  .seg button.on{background:var(--ink);color:var(--paper)}
+  #help{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font:600 13px var(--ui);cursor:pointer;color:var(--ink)}
+  #legend{position:absolute;left:20px;bottom:16px;font:12px var(--ui);color:var(--mute);display:flex;gap:16px;flex-wrap:wrap;background:rgba(247,242,232,.85);padding:8px 12px;border-radius:12px}
+  #legend i{display:inline-block;width:26px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-right:6px}
+  aside{background:var(--card);border-left:1px solid var(--line);overflow-y:auto;padding:22px 22px 40px}
+  h2{font:600 22px/1.15 var(--ui);letter-spacing:-.02em;margin:0 0 4px}
+  h3{font:600 12px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px}
+  p{margin:0;color:var(--mute);font-size:14px;line-height:1.45}
+  .ask{margin-top:14px;display:flex;gap:8px}
+  .ask input{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:12px 14px;font:15px var(--ui);color:var(--ink);outline:none;min-width:0}
+  .ask input:focus{border-color:var(--ink)}
+  button.go{border:0;background:var(--ink);color:var(--paper);border-radius:14px;padding:0 16px;font:600 14px var(--ui);cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chips button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 11px;font:13px var(--ui);color:var(--ink);cursor:pointer}
+  .chips button:hover{border-color:var(--ink)}
+  .row{display:flex;gap:12px;align-items:center;padding:10px 8px;border-radius:14px;cursor:pointer}
+  .row:hover,.row.on{background:var(--soft)}
+  .row img{width:40px;height:40px;flex:none}
+  .row .who{flex:1;min-width:0}
+  .row b{display:block;font:600 15px var(--ui)}
+  .row small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+  .pill{font:600 11px var(--ui);letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:var(--paper);color:var(--mute);white-space:nowrap}
+  .pill.acc{background:var(--acc);color:#fff}
+  .note{background:var(--paper);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--mute);line-height:1.45;margin-top:10px}
+  .note b{color:var(--ink)}
+  .card{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;background:var(--card)}
+  .act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .act button{border:1px solid var(--line);background:transparent;border-radius:12px;padding:9px 12px;font:600 13px var(--ui);cursor:pointer;color:var(--ink)}
+  .act button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+  .code{font:600 26px ui-monospace,"JetBrains Mono",monospace;letter-spacing:.08em;text-align:center;padding:14px;background:var(--paper);border-radius:14px;margin-top:10px}
+  select{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px;font:14px var(--ui)}
+  .hold{position:relative;overflow:hidden}
+  .hold i{position:absolute;inset:0;background:rgba(255,255,255,.35);transform-origin:left;transform:scaleX(0)}
+  .back{border:0;background:none;color:var(--mute);cursor:pointer;padding:0;font:14px var(--ui)}
+  .hint{background:var(--ink);color:var(--paper);border-radius:14px;padding:10px 14px;font-size:13px;margin-top:12px}
+
+  /* a person, up close: the map steps back and your print and theirs come forward */
+  #focus{position:absolute;inset:0;z-index:2;background:rgba(247,242,232,.93);opacity:0;pointer-events:none;transition:opacity .35s}
+  #focus.on{opacity:1;pointer-events:auto}
+  #focus canvas{position:absolute;left:0;top:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;transform:scale(.92);opacity:0}
+  #focus.on canvas.ready{transform:scale(1);opacity:1}
+  #focus>svg{position:absolute;left:0;top:0;pointer-events:none}
+  #fhead{position:absolute;left:24px;top:74px;right:24px}
+  #fhead h2{font-size:26px}
+  .lab{position:absolute;font-size:13px;line-height:1.3;color:var(--mute);width:210px}
+  .lab b{display:block;color:var(--ink);font-size:14px}
+  .lab b.acc{color:var(--acc)}
+  .who2{position:absolute;font:italic 600 16px var(--hand);text-align:center;width:120px;margin-left:-60px}
+  #stages{position:absolute;left:24px;right:24px;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  #stages .seg button{font-size:13px}
+  #stages .seg button .now{display:inline-block;width:6px;height:6px;border-radius:9px;background:var(--acc);margin-left:6px;vertical-align:middle}
+  #stages p{text-align:center;max-width:560px}
+  #flist{display:none}
+
+  /* the walkthrough */
+  #intro{position:fixed;inset:0;z-index:10;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .3s}
+  #intro.off{opacity:0;pointer-events:none}
+  .ob{width:min(940px,100%);display:grid;grid-template-columns:340px 1fr;gap:44px;align-items:center}
+  .ob .vis{position:relative;width:340px;height:340px}
+  .ob .vis canvas{position:absolute;inset:0;width:340px;height:340px}
+  .ob .step{font:600 12px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+  .ob h1{font:600 38px/1.08 var(--ui);letter-spacing:-.03em;margin:10px 0 14px}
+  .ob .txt p{font-size:17px;line-height:1.55;color:rgba(29,26,22,.75)}
+  .ob .txt p+p{margin-top:10px}
+  .ob table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+  .ob td,.ob th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.4}
+  .ob th{font:600 12px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+  .ob td:first-child{color:var(--mute)}
+  .ob td:last-child{color:var(--ink)}
+  .ob .nav{display:flex;align-items:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+  .ob .nav button{border:1px solid var(--line);background:transparent;border-radius:14px;padding:11px 16px;font:600 14px var(--ui);cursor:pointer;color:var(--ink)}
+  .ob .nav button.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .ob .nav button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+  .ob .dots{display:flex;gap:6px;margin-left:auto}
+  .ob .dots i{width:7px;height:7px;border-radius:9px;background:var(--line)}
+  .ob .dots i.on{background:var(--ink)}
+  .ob .key{display:grid;grid-template-columns:34px 1fr;gap:8px 12px;align-items:center;margin-top:14px;font-size:15px;color:rgba(29,26,22,.75)}
+  .ob .key svg{width:34px;height:10px}
+  .ob small.fine{display:block;margin-top:18px;color:var(--mute);font-size:12px}
+
+  @media (max-width:820px){
+    #app{grid-template-columns:1fr;grid-template-rows:56vh 44vh}aside{border-left:0;border-top:1px solid var(--line)}#legend{display:none}.brand span{display:none}
+    #views{display:none}
+    #intro{align-items:flex-start;overflow-y:auto}.ob{grid-template-columns:1fr;gap:16px}.ob .vis{width:220px;height:220px;margin:0 auto}.ob .vis canvas{width:220px;height:220px}.ob h1{font-size:28px}.ob .txt p{font-size:15px}
+    #fhead{top:64px}#fhead h2{font-size:20px}#styles{display:none}#stages p{display:none}#stages .lg{display:none}#stages{bottom:10px}
+  }
+  @media (min-width:821px){#stages .sh{display:none}
+  }
+</style></head>
+<body>
+<div id="app">
+  <div id="mapwrap"><canvas id="map"></canvas>
+    <div id="top"><div class="brand"><canvas id="logo" width="56" height="56" style="width:28px;height:28px"></canvas><span>SocialBrain</span></div>
+      <div class="seg" id="views"><button data-v="local">Near you</button><button data-v="europe" class="on">Europe</button><button data-v="world">World</button></div>
+      <div class="seg" id="styles"><button data-s="ink" class="on">Ink</button><button data-s="ridges">Print</button><button data-s="wash">Watercolour</button></div>
+      <button id="help">How it works</button>
+    </div>
+    <div id="legend"><span><i style="border-top-width:3px"></i>close, or lasting</span><span><i style="border-top-width:1px;opacity:.6"></i>looser</span>
+      <span><i style="border-top-style:dotted;border-top-color:var(--acc)"></i>through someone you know</span><span>Tap anyone to see your prints together</span></div>
+    <div id="focus"><canvas id="fc"></canvas><svg id="fsvg"></svg><div id="flabs"></div><div id="fhead"></div><div id="stages"></div></div>
+  </div>
+  <aside id="side"></aside>
+</div>
+<div id="intro"></div>
+<script src="print.js"></script><script src="world.js"></script>
+<script>
+// A concept: your world of people, and each person as a print. Everyone here is made up.
+// Rules kept from the product: only people you are connected to are on your map, by city only;
+// new people appear only as the answer to something you asked, and never as a pin to browse.
+const P = SBPrint, PI = Math.PI;
+const C = { Berlin: [52.52, 13.40, 'Germany'], Munich: [48.14, 11.58, 'Germany'], Hamburg: [53.55, 9.99, 'Germany'], London: [51.51, -0.13, 'United Kingdom'],
+  Lisbon: [38.72, -9.14, 'Portugal'], Lagos: [6.52, 3.38, 'Nigeria'], Toronto: [43.65, -79.38, 'Canada'], Seoul: [37.57, 126.98, 'South Korea'],
+  Istanbul: [41.01, 28.98, 'Turkey'], Amsterdam: [52.37, 4.90, 'Netherlands'] };
+const LEVEL = { best_friend: ['Best friend', 0.9], close_friend: ['Close friend', 0.75], friend: ['Friend', 0.55], acquaintance: ['We have met', 0.3] };
+const ME = { id: 'me', name: 'You', city: 'Berlin' };
+
+// Your profile. Each item becomes one ridge of your print.
+const attr = (dimension, label, status, extra) => Object.assign({ dimension, concept: label, label, status, visibility: 'shareable', weight: 0.9 }, extra || {});
+const MY_PROFILE = {
+  user: { city: 'Berlin', email_verified: true, adult_confirmed: true, verification: 'none' },
+  trust: { reasons: [{ signal: '3 ties confirmed' }] },
+  intents: [
+    { active: true, kind: 'cofounder', title: 'Find a cofounder', seeking: [{ label: 'sales' }, { label: 'marketing' }] },
+    { active: true, kind: 'activity_partner', title: 'Find a climbing partner', seeking: [] },
+  ],
+  attributes: {
+    skill: [attr('skill', 'python', 'verified'), attr('skill', 'data engineering', 'verified'), attr('skill', 'machine learning', 'inferred', { weight: 0.6 })],
+    project: [attr('project', 'climate dashboard', 'user_provided')],
+    interest: [attr('interest', 'climbing', 'user_provided'), attr('interest', 'product design', 'user_provided'), attr('interest', 'gym', 'user_provided'), attr('interest', 'running', 'user_provided', { visibility: 'private' })],
+    music: [attr('music', 'jazz', 'verified'), attr('music', 'techno', 'verified')],
+    availability: [attr('availability', 'weekends', 'user_provided'), attr('availability', 'weekday evenings', 'user_provided')],
+    perk: [attr('perk', 'a spare desk in my studio', 'user_provided')],
+  },
+};
+const MINE = P.ridgesForMember(MY_PROFILE);
+
+// how: 'known' (you added each other, with your level) or 'intro' (introduced here; warmth from check-ins)
+// stage: how much of each other you have seen (suggested, connected, open)
+const L = (yours, theirs, title, sub, extra) => Object.assign({ yours, theirs, exact: yours === theirs, text: [title, sub] }, extra || {});
+const PEOPLE = [
+  { id: 'mira', name: 'Mira', city: 'Berlin', how: 'known', level: 'best_friend', has: ['gym', 'climbing', 'design'], stage: 'open', kind: 'arch',
+    links: [L('climbing', 'climbing', 'Climbing', 'On both prints.'), L('gym', 'gym', 'Gym', 'On both prints.'), L('product design', 'illustration', 'Design and illustration', 'Close, not the same.')],
+    items: ['illustration', 'gym', 'climbing'], more: ['ceramics', 'house music', 'Sunday markets'] },
+  { id: 'jonas', name: 'Jonas', city: 'Munich', how: 'known', level: 'close_friend', has: ['sales', 'marketing'], stage: 'open', kind: 'arch',
+    links: [L('sales', 'sales', 'Sales', 'You are looking for it. He has it.', { band: 'seeking' }), L('jazz', 'jazz', 'Jazz', 'On both prints.')],
+    items: ['sales', 'marketing'], more: ['cycling', 'B2B software', 'cooking'] },
+  { id: 'lea', name: 'Lea', city: 'Hamburg', how: 'known', level: 'friend', has: ['product design', 'photography'], stage: 'open', kind: 'arch',
+    links: [L('product design', 'product design', 'Product design', 'On both prints.'), L('techno', 'techno', 'Techno', 'On both prints.')],
+    items: ['product design'], more: ['photography', 'typography', 'sailing'] },
+  { id: 'sam', name: 'Sam', city: 'London', how: 'known', level: 'acquaintance', has: ['fundraising'], stage: 'connected', kind: 'arch',
+    links: [L('climate dashboard', 'climate investing', 'Climate', 'Your dashboard, their investing. Close, not the same.')],
+    items: ['fundraising', 'climate investing'], more: ['tennis'] },
+  { id: 'ines', name: 'Inês', city: 'Lisbon', how: 'known', level: 'close_friend', has: ['product management', 'surfing'], stage: 'open', kind: 'arch',
+    links: [L('product design', 'product design', 'Product design', 'On both prints.'), L('jazz', 'jazz', 'Jazz', 'On both prints.')],
+    items: ['product management'], more: ['surfing', 'statistics', 'fado'] },
+  { id: 'ravi', name: 'Ravi', city: 'Berlin', how: 'intro', checks: ['1w', '1m', '6m'], for: 'cofounder', has: ['product management'], stage: 'open', kind: 'whorl',
+    links: [L('a cofounder', 'a cofounder', 'What you each want', 'Both looking for a cofounder.', { band: 'seeking' }), L('data engineering', 'data engineering', 'Data engineering', 'On both prints.')],
+    fresh: [{ label: 'product management', lead: true, text: ['Product management', 'His, not yours.'] }], items: ['product management', 'go-to-market'], more: ['chess', 'jazz'] },
+  { id: 'tariq', name: 'Tariq', city: 'Berlin', how: 'intro', checks: ['1w', '1m'], for: 'climbing partner', has: ['climbing', 'coffee'], stage: 'connected', kind: 'arch',
+    links: [L('a climbing partner', 'a climbing partner', 'What you each want', 'A climbing partner.', { band: 'seeking' }), L('weekends', 'weekends', 'Weekends', 'Both free then.')],
+    fresh: [{ label: 'coffee roasting', lead: true, text: ['Coffee roasting', 'His, not yours. Ask him about it.'] }], items: ['climbing', 'bouldering'], more: ['coffee roasting'] },
+  { id: 'kemi', name: 'Kemi', city: 'Lagos', how: 'intro', checks: ['1w'], for: 'advice on payments', has: ['payments', 'fintech'], stage: 'connected', kind: 'loop',
+    links: [L('data engineering', 'fintech data', 'Data', 'Close, not the same.')],
+    fresh: [{ label: 'payments', lead: true, text: ['Payments', 'What you asked her about.'] }], items: ['fintech'], more: ['afrobeats'] },
+  { id: 'noah', name: 'Noah', city: 'Toronto', how: 'intro', checks: [], faded: true, for: 'study group', has: ['machine learning'], stage: 'connected', kind: 'loop',
+    links: [L('machine learning', 'machine learning', 'Machine learning', 'On both prints.')], items: ['statistics'], more: [] },
+];
+// People you do not know yet. They exist on this map only as an answer to a request.
+const NEW = [
+  { id: 'mila', name: 'Mila', city: 'Berlin', has: ['sales', 'partnerships'], via: 'mira', why: 'cofounder', kind: 'whorl', stage: 'suggested',
+    links: [L('a cofounder', 'a cofounder', 'What you each want', 'Both looking for a cofounder.', { band: 'seeking' }), L('sales', 'sales', 'Sales', 'You are looking for it. She has it.', { band: 'seeking' })], items: ['partnerships'], more: ['climbing'] },
+  { id: 'daniel', name: 'Daniel', city: 'Munich', has: ['sales'], via: 'sam', why: 'cofounder', kind: 'whorl', stage: 'suggested',
+    links: [L('sales', 'sales', 'Sales', 'You are looking for it. He has it.', { band: 'seeking' })], items: ['enterprise sales'], more: [] },
+  { id: 'yuna', name: 'Yuna', city: 'Seoul', has: ['statistics', 'tutoring'], via: 'ines', why: 'tutor', kind: 'loop', stage: 'suggested',
+    links: [L('machine learning', 'statistics', 'Statistics', 'What you asked for. Close to your machine learning.')], items: ['tutoring'], more: [] },
+  { id: 'tomas', name: 'Tomás', city: 'Berlin', has: ['gym'], via: null, why: 'gym partner', kind: 'arch', stage: 'suggested',
+    links: [L('gym', 'gym', 'Gym', 'On both prints.'), L('weekday evenings', 'weekday evenings', 'Weekday evenings', 'Both free then.')], items: [], more: [] },
+];
+const WAITING = { id: 'ana', name: 'Ana', city: 'Istanbul', why: 'You both want to build something in climate data. She brings marketing, which you are looking for.', has: ['marketing'], kind: 'whorl', stage: 'suggested',
+  links: [L('a cofounder', 'a cofounder', 'What you each want', 'Both looking for a cofounder.', { band: 'seeking' }), L('marketing', 'marketing', 'Marketing', 'You are looking for it. She has it.', { band: 'seeking' }), L('climate dashboard', 'climate data', 'Climate data', 'Close, not the same.')],
+  items: ['brand strategy'], more: ['sailing'] };
+const byId = Object.fromEntries([...PEOPLE, ...NEW, WAITING].map((p) => [p.id, p]));
+const warmth = (p) => (p.how === 'known' ? LEVEL[p.level][1] : p.faded ? 0.15 : 0.5 + 0.1 * (p.checks || []).length);
+const kindOf = (p) => p.kind || 'arch';
+
+// ---- projection (Natural Earth I) and views ----------------------------------------------
+function ne(lon, lat) {
+  const l = lon * PI / 180, p = lat * PI / 180, p2 = p * p, p4 = p2 * p2;
+  return [l * (0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4))),
+    p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4)))];
+}
+const VIEWS = { world: { c: [12, 22], span: 330 }, europe: { c: [11, 48], span: 46 }, local: { c: [11.5, 51.2], span: 9 } };
+let view = 'europe', style = 'ink', W, H, DPR = Math.min(2, devicePixelRatio || 1);
+function makeProj(v) {
+  const [x0, y0] = ne(v.c[0], v.c[1]), k = (W * 0.96) / (v.span * PI / 180 * 0.8707);
+  return (lon, lat) => { const [x, y] = ne(lon, lat); return [W * 0.5 + (x - x0) * k, H * 0.52 - (y - y0) * k]; };
+}
+let proj;
+
+// ---- people positions: same-city people sit in a small ring round the city -----------------
+function place() {
+  const at = {}, groups = {};
+  const all = [ME, ...PEOPLE, ...NEW, WAITING];
+  for (const p of all) (groups[p.city] = groups[p.city] || []).push(p);
+  for (const [city, ps] of Object.entries(groups)) {
+    const [x, y] = proj(C[city][1], C[city][0]);
+    const ring = view === 'world' ? 9 : view === 'europe' ? 22 : 48;
+    ps.forEach((p, i) => {
+      if (p === ME || ps.length === 1) { at[p.id] = [x, y]; return; }
+      const others = ps.filter((q) => q !== ME), j = others.indexOf(p), n = others.length;
+      const a = -PI / 2 + (j / n) * 2 * PI + 0.4;
+      at[p.id] = [x + Math.cos(a) * ring * (ps.includes(ME) ? 1.6 : 1), y + Math.sin(a) * ring];
+    });
+  }
+  return at;
+}
+
+// ---- small prints, cached ----------------------------------------------------------------
+const printCache = {};
+function mini(id, px, opt) {
+  const key = id + px + (opt && opt.acc ? 'a' : '') + (opt && opt.faint ? 'f' : '');
+  if (printCache[key]) return printCache[key];
+  const c = document.createElement('canvas'); c.width = c.height = Math.round(px * DPR);
+  const r = P.rng(P.hash32(id)), n = id === 'me' ? 26 : 16, ridges = [];
+  for (let k = 0; k < n; k++) ridges.push({ w: 0.22, cover: r() < 0.12 ? 0.66 : 1, style: 'solid', alpha: opt && opt.faint ? 0.45 : 1, color: (opt && opt.acc && k < 5) || (id === 'me' && k < 3) ? 'accent' : null });
+  const p = byId[id] || ME;
+  P.draw(c.getContext('2d'), { kind: id === 'me' ? 'whorl' : kindOf(p), seed: P.hash32(id + 'x'), ridges, total: n + 2, R: c.width * 0.42, cx: c.width / 2, cy: c.width * 0.52,
+    ink: '#1d1a16', accent: '#e4472b', grain: 0.35, centred: true });
+  return (printCache[key] = c);
+}
+
+// ---- land layers, one per style and view, drawn once ----------------------------------------
+const landCache = {};
+// Rings that cross the date line jump from +180 to -180; keep them continuous so no seam is drawn across the map.
+for (const ring of WORLD) for (let i = 1; i < ring.length; i++) {
+  const d = ring[i][0] - ring[i - 1][0];
+  if (d > 180) ring[i] = [ring[i][0] - 360, ring[i][1]]; else if (d < -180) ring[i] = [ring[i][0] + 360, ring[i][1]];
+}
+// then move each ring back so most of it sits on the map (Eurasia's outline starts in far-east Russia)
+for (const ring of WORLD) {
+  const off = Math.round(ring.reduce((t, p) => t + p[0], 0) / ring.length / 360) * 360;
+  if (off) for (const p of ring) p[0] -= off;
+}
+function landPath(g) { g.beginPath(); for (const ring of WORLD) { ring.forEach(([lon, lat], i) => { const [x, y] = proj(lon, lat); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); } }
+function noise(x, y, s) { return P.noise(x, y, s); }
+function landLayer() {
+  const key = style + view + W + 'x' + H;
+  if (landCache[key]) return landCache[key];
+  const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
+  const g = c.getContext('2d'); g.scale(DPR, DPR);
+  if (style === 'ink') {
+    landPath(g); g.save(); g.clip();
+    g.strokeStyle = 'rgba(29,26,22,.16)'; g.lineWidth = 0.8;
+    for (let d = -H; d < W + H; d += 6) { g.beginPath(); for (let t = 0; t <= H; t += 12) { const j = (noise(d * 0.05, t * 0.05, 3) - 0.5) * 2; g.lineTo(d + t * 0.55 + j, t); } g.stroke(); }
+    g.restore();
+    for (const pass of [[0.85, 1.1, 0], [0.32, 0.8, 1.6]]) {
+      g.strokeStyle = `rgba(29,26,22,${pass[0]})`; g.lineWidth = pass[1];
+      for (const ring of WORLD) { g.beginPath(); ring.forEach(([lon, lat], i) => { let [x, y] = proj(lon, lat); x += (noise(i * 0.31, pass[2], 5) - 0.5) * 1.4 + pass[2] * 0.5; y += (noise(pass[2], i * 0.31, 9) - 0.5) * 1.4; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.stroke(); }
+    }
+  } else if (style === 'wash') {
+    g.globalCompositeOperation = 'multiply';
+    for (let i = 0; i < 6; i++) {
+      g.save(); g.translate((noise(i, 1, 7) - 0.5) * 6, (noise(1, i, 7) - 0.5) * 6); landPath(g);
+      g.fillStyle = `rgba(${200 + i * 4},${176 + i * 3},${140 + i * 2},0.10)`; g.fill(); g.restore();
+    }
+    g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(120,90,60,.25)'; g.lineWidth = 0.7; landPath(g); g.stroke();
+  } else {   // ridges: the land drawn as a fingerprint, lines following every coast
+    const s = 1.5, w = Math.ceil(W / s), h = Math.ceil(H / s);
+    const m = document.createElement('canvas'); m.width = w; m.height = h; const mg = m.getContext('2d');
+    mg.scale(1 / s, 1 / s); mg.fillStyle = '#fff'; landPath(mg); mg.fill();
+    const md = mg.getImageData(0, 0, w, h).data, D = new Float32Array(w * h), INF = 1e9;
+    for (let i = 0; i < w * h; i++) D[i] = md[i * 4] > 127 ? INF : 0;
+    const a = 1, b = 1.4142;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!D[i]) continue; let v = D[i];
+      if (x > 0) v = Math.min(v, D[i - 1] + a); if (y > 0) { v = Math.min(v, D[i - w] + a); if (x > 0) v = Math.min(v, D[i - w - 1] + b); if (x < w - 1) v = Math.min(v, D[i - w + 1] + b); } D[i] = v; }
+    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (!D[i]) continue; let v = D[i];
+      if (x < w - 1) v = Math.min(v, D[i + 1] + a); if (y < h - 1) { v = Math.min(v, D[i + w] + a); if (x < w - 1) v = Math.min(v, D[i + w + 1] + b); if (x > 0) v = Math.min(v, D[i + w - 1] + b); } D[i] = v; }
+    const out = g.createImageData(W * DPR, H * DPR), od = out.data, sp = 3.4 / s;
+    for (let py = 0; py < H * DPR; py++) for (let px = 0; px < W * DPR; px++) {
+      const X = px / DPR / s, Y = py / DPR / s, xi = Math.min(w - 1, X | 0), yi = Math.min(h - 1, Y | 0), d = D[yi * w + xi];
+      if (!d) continue;
+      const f = (d + (noise(X * 0.08, Y * 0.08, 11) - 0.5) * 2.2) / sp, t = Math.abs(f - Math.floor(f) - 0.5);
+      const al = Math.max(0, 1 - Math.max(0, t - 0.17) / 0.09) * (0.55 - 0.25 * noise(X * 0.02, Y * 0.02, 4));
+      if (al <= 0) continue; const o = (py * W * DPR + px) * 4; od[o] = 29; od[o + 1] = 26; od[o + 2] = 22; od[o + 3] = al * 255;
+    }
+    g.putImageData(out, 0, 0);
+  }
+  return (landCache[key] = c);
+}
+
+// ---- drawing -----------------------------------------------------------------------------
+const cv = document.getElementById('map'), g = cv.getContext('2d');
+let at = {}, focus = null, ask = null, t0 = performance.now(), anim = 0;
+function curve(a, b, bend) { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1]; return [mx - dy * bend, my + dx * bend]; }
+function stroke(a, b, w, col, alpha, prog, dash) {
+  const q = curve(a, b, 0.18); g.save(); g.globalAlpha = alpha; g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round';
+  if (dash) g.setLineDash(dash);
+  g.beginPath(); g.moveTo(a[0], a[1]);
+  const N = 40, n = Math.max(1, Math.round(N * Math.min(1, prog)));
+  for (let i = 1; i <= n; i++) { const t = i / N, u = 1 - t; const x = u * u * a[0] + 2 * u * t * q[0] + t * t * b[0], y = u * u * a[1] + 2 * u * t * q[1] + t * t * b[1];
+    g.lineTo(x + (P.noise(i * 0.4, w, 2) - 0.5) * (style === 'ink' ? 1.2 : 0.4), y + (P.noise(w, i * 0.4, 2) - 0.5) * (style === 'ink' ? 1.2 : 0.4)); }
+  g.stroke(); g.restore();
+}
+function label(p, x, y, strong) {
+  g.font = `${strong ? 'italic 600' : 'italic'} ${view === 'world' ? 12 : 14}px ${getComputedStyle(document.body).getPropertyValue('--hand')}`;
+  g.fillStyle = strong ? '#1d1a16' : 'rgba(29,26,22,.7)'; g.textAlign = 'center'; g.save(); g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = 'rgba(246,241,232,.92)'; g.strokeText(p.name, x, y); g.restore(); g.fillText(p.name, x, y);
+}
+function frame(now) {
+  const T = (now - t0) / 1000;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#f7f2e8'; g.fillRect(0, 0, W, H);
+  g.drawImage(landLayer(), 0, 0, W, H);
+  const me = at.me, dim = ask ? 0.18 : 1, sz = view === 'world' ? 20 : view === 'europe' ? 28 : 38;
+  // your people: one line each; weight is how close you are, or how well the introduction has lasted
+  PEOPLE.forEach((p, i) => {
+    const w = warmth(p), hit = ask && ask.known.includes(p.id), via = ask && ask.via.includes(p.id);
+    const al = (ask ? (hit || via ? 1 : dim) : 1) * (p.faded ? 0.45 : 0.35 + 0.6 * w);
+    stroke(me, at[p.id], 0.6 + 3.2 * w * w, hit ? '#e4472b' : '#1d1a16', focus && focus !== p.id ? al * 0.35 : al, (T - i * 0.12) / 1.2, p.faded ? [3, 4] : null);
+  });
+  // an answer: new people, reached through the person you know who knows them best
+  if (ask) ask.fresh.forEach((id, i) => {
+    const p = byId[id], pr = Math.max(0, (T - ask.t - 0.6 - i * 0.5) / 1.2);
+    if (p.via) { stroke(at[p.via], at[id], 1.4 + 2 * warmth(byId[p.via]), '#e4472b', 0.9, pr, [1.5, 4]); }
+    else stroke(me, at[id], 1, '#e4472b', 0.5, pr, [1.5, 6]);
+  });
+  // waiting for your answer: a gentle beat
+  const wa = at[WAITING.id], beat = 1 + 0.06 * Math.sin(T * 3);
+  stroke(me, wa, 1, '#e4472b', ask ? 0.2 : 0.55, (T - 1.5) / 1.4, [1.5, 5]);
+  // prints
+  const drawP = (p, s, opt, a) => { if (s < 1) return; const c = mini(p.id, 64, opt); g.globalAlpha = a == null ? 1 : a; g.drawImage(c, at[p.id][0] - s / 2, at[p.id][1] - s / 2, s, s); g.globalAlpha = 1; };
+  PEOPLE.forEach((p) => { const hit = ask && (ask.known.includes(p.id) || ask.via.includes(p.id)); const a = ask && !hit ? 0.3 : p.faded ? 0.55 : 1;
+    drawP(p, sz * (0.75 + 0.35 * warmth(p)), { acc: hit, faint: p.faded }, focus && focus !== p.id ? a * 0.5 : a);
+    if (view !== 'world' || hit) label(p, at[p.id][0], at[p.id][1] + sz * 0.78, hit || focus === p.id); });
+  if (ask) ask.fresh.forEach((id, i) => { const k = Math.min(1, Math.max(0, (T - ask.t - 0.9 - i * 0.5) / 0.6)); if (k > 0) { drawP(byId[id], sz * 0.85 * k, { acc: true }, k); label(byId[id], at[id][0], at[id][1] + sz * 0.75, true); } });
+  drawP(WAITING, sz * 0.8 * beat, { acc: true }, ask ? 0.3 : 1); if (!ask) label(WAITING, wa[0], wa[1] + sz * 0.75, true);
+  drawP(ME, sz * 1.45, null, 1);
+  requestAnimationFrame(frame);
+}
+
+
+// ---- a person up close: your print and theirs, on one field --------------------------------
+const FE = document.getElementById('focus'), FC = document.getElementById('fc'), FS = document.getElementById('fsvg');
+const FL = document.getElementById('flabs'), FH = document.getElementById('fhead'), FST = document.getElementById('stages');
+const STAGES = [
+  ['suggested', 'Before you both say yes', 'A name, and the red lines that cross the middle: why you two came up. The rest of them is there, faint and unread.'],
+  ['connected', 'After you both said yes', 'Lines appear on their side: the part of them that relates to why you met.'],
+  ['open', 'When you both choose to open up', 'Everything they share with anyone. Never what they keep private.'],
+];
+const KEY = [['accent', 'solid', 'What you are looking for'], ['ink', 'solid', 'What you can do, have made and love'], ['ink', 'broken', 'Something it guessed. It waits for your yes.'], ['ink', 'dots', 'Private. Only you see it.']];
+const keySvg = (c, s) => `<svg viewBox="0 0 34 10"><line x1="2" y1="5" x2="32" y2="5" stroke="${c === 'accent' ? '#e4472b' : '#1d1a16'}" stroke-width="${s === 'dots' ? 2.4 : 3}" stroke-linecap="round" ${s === 'broken' ? 'stroke-dasharray="7 5"' : s === 'dots' ? 'stroke-dasharray="0.1 5"' : ''}/></svg>`;
+let fstage = null;
+function layoutFor(p, stage) {
+  const items = stage === 'suggested' ? [] : stage === 'connected' ? p.items : [...p.items, ...p.more];
+  const lay = P.pairLayout(MINE, {
+    links: p.links, fresh: p.fresh || [], items: items.map((label) => ({ label, status: 'user_provided' })),
+    outer: p.via ? [{ text: [byId[p.via].name + ' knows you both', 'To you: ' + (byId[p.via].how === 'known' ? LEVEL[byId[p.via].level][0].toLowerCase() : 'introduced here') + '. The closer, the more it counts.'] }] : [],
+  });
+  // opened up: everything they share. These people are made up, so the rest of their lines are unnamed.
+  if (stage === 'open') { const n = Math.round(lay.left.length * 0.85);
+    for (let k = 0; k < n; k++) if (!lay.right[k]) lay.right[k] = { item: { label: '' }, w: 0.2, cover: 1, style: 'solid', alpha: 0.9 }; }
+  return lay;
+}
+function openFocus(id, stage) {
+  focus = id; fstage = id === 'me' ? null : stage || byId[id].stage;
+  FE.classList.add('on'); FC.classList.remove('ready'); drawFocus(true);
+}
+function closeFocus() { FE.classList.remove('on'); focus = null; }
+function drawFocus(fresh) {
+  if (!focus) return;
+  const id = focus, p = id === 'me' ? null : byId[id], w = W, h = H, narrow = w < 700;
+  const topY = narrow ? 130 : 150, botY = h - (narrow ? 60 : 120);
+  const R = Math.max(60, Math.min((botY - topY) / 2.5, w * (narrow ? 0.36 : 0.2)));
+  const cx = narrow ? w / 2 : Math.min(w * 0.4, w - 300 - R), cy = topY + R * 1.25;
+  let o, marks = [], halves = null;
+  if (!p) {
+    o = { kind: 'whorl', seed: P.hash32('me-print'), ridges: MINE, centred: true, total: Math.max(30, MINE.length + 3) };
+    for (const [band, title] of P.BANDS) {
+      const ks = MINE.map((r, i) => (r.item.band === band ? i : -1)).filter((i) => i >= 0); if (!ks.length) continue;
+      const txt = ks.map((k) => { const it = MINE[k].item; return it.label + (it.status === 'inferred' ? ' (a guess)' : it.status === 'private' ? ' (private)' : it.status === 'missing' ? ' (not done yet)' : ''); });
+      marks.push({ k: ks[0], text: [title, txt.join(', ')], acc: band === 'seeking', nx: 0 });
+    }
+  } else {
+    const lay = layoutFor(p, fstage);
+    o = { kind: p.kind, seed: P.hash32('me' + id), ridges: lay.left, right: lay.right, seam: fstage === 'suggested' ? 0.03 : fstage === 'connected' ? 0.012 : 0,
+      ghost: fstage !== 'open', total: Math.max(36, lay.left.length + 3) };
+    marks = lay.marks.filter((m) => m.cross || m.lead).map((m) => ({ k: m.k, text: m.text, acc: true, nx: m.cross ? 0 : 0.05 }));
+    halves = [['You', cx - R * 0.45], [p.name, cx + R * 0.45]];
+  }
+  Object.assign(o, { R, cx, cy, ink: '#1d1a16', accent: '#e4472b', grain: 0.35 });
+  FC.width = w * DPR; FC.height = h * DPR; FC.style.width = w + 'px'; FC.style.height = h + 'px';
+  P.draw(FC.getContext('2d'), Object.assign({}, o, { R: R * DPR, cx: cx * DPR, cy: cy * DPR }));
+  // labels down the right, with leaders to the ridge they name
+  FS.setAttribute('width', w); FS.setAttribute('height', h); FS.innerHTML = ''; FL.innerHTML = '';
+  if (!narrow) {
+    const colX = cx + R * 0.95 + 56;
+    const find = (m) => { for (let k = m.k; k < m.k + 4; k++) for (const dx of [0, 0.03, 0.06, 0.12, 0.2]) for (const fb of [false, true]) { const q = P.locate(o, k, m.nx + dx, fb); if (q) return q; } return null; };
+    const pts = marks.map((m) => Object.assign(m, { at: find(m) })).filter((m) => m.at).sort((x, y) => x.at[1] - y.at[1]);
+    let y = topY; const gap = p ? 52 : 56;
+    for (const m of pts) { m.y = Math.max(m.at[1] - 12, y); y = m.y + gap; }
+    let over = y - gap + 40 - botY; for (let i = pts.length - 1; i >= 0 && over > 0; i--) { pts[i].y -= over; over = i ? Math.max(0, pts[i - 1].y + gap - pts[i].y) : 0; }
+    for (const m of pts) {
+      const col = m.acc ? '#e4472b' : '#1d1a16';
+      FS.innerHTML += `<polyline points="${m.at[0]},${m.at[1]} ${colX - 30},${m.y + 9} ${colX - 8},${m.y + 9}" fill="none" stroke="${col}" stroke-width="1" opacity=".7"/><circle cx="${m.at[0]}" cy="${m.at[1]}" r="3.2" fill="${col}"/>`;
+      FL.innerHTML += `<div class="lab" style="left:${colX}px;top:${m.y}px"><b class="${m.acc ? 'acc' : ''}">${m.text[0]}</b>${m.text[1] || ''}</div>`;
+    }
+  }
+  if (halves) for (const [n, x] of halves) FL.innerHTML += `<div class="who2" style="left:${x}px;top:${cy + R * 1.18}px">${n}</div>`;
+  const rel = p && (PEOPLE.includes(p) ? howLine(p) : p === WAITING ? 'Suggested to you both. Waiting for your answer.' : p.via ? `Someone new, through ${byId[p.via].name}` : 'Someone new. Nobody you know knows them yet.');
+  FH.innerHTML = `<button class="back" id="fback">← Back to the map</button><h2 style="margin-top:8px">${p ? 'You and ' + p.name : 'Your print'}</h2>
+    <p>${p ? rel : 'Every line is one thing about you. Nobody can browse it. Others only ever see the lines that matter between you.'}</p>`;
+  FH.querySelector('#fback').onclick = () => { closeFocus(); home(); };
+  if (p) {
+    const cur = p.stage, sel = STAGES.find((s) => s[0] === fstage);
+    FST.innerHTML = `<div class="seg">${STAGES.map(([k, t], i) => `<button data-st="${k}" class="${k === fstage ? 'on' : ''}"><span class="lg">${t}</span><span class="sh">${['Before yes', 'After yes', 'Opened up'][i]}</span>${k === cur ? '<span class="now" title="Where you two are now"></span>' : ''}</button>`).join('')}</div>
+      <p>${sel[2]}${fstage !== cur ? ` <b style="color:var(--ink)">A preview: you two are at “${STAGES.find((s) => s[0] === cur)[1].toLowerCase()}”.</b>` : ''}</p>`;
+    FST.querySelectorAll('button').forEach((b) => b.onclick = () => { fstage = b.dataset.st; drawFocus(false); });
+  } else {
+    FST.innerHTML = `<p>${KEY.map(([c, s, t]) => `<span style="display:inline-flex;align-items:center;gap:6px;margin:0 10px">${keySvg(c, s).replace('<svg', '<svg width="30" height="10"')}${t}</span>`).join('')}</p>`;
+  }
+  if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => FC.classList.add('ready')));
+}
+
+// ---- the side panel ------------------------------------------------------------------------
+const side = document.getElementById('side');
+const img = (id, opt) => `<img src="${mini(id, 80, opt).toDataURL()}" alt="">`;
+const countries = () => { const by = {}; PEOPLE.forEach((p) => (by[C[p.city][2]] = by[C[p.city][2]] || []).push(p)); return by; };
+const howLine = (p) => p.how === 'known' ? `${LEVEL[p.level][0]} · you added each other` : p.faded ? `Introduced for ${p.for} · it faded` : `Introduced for ${p.for} · still in touch after ${({ 1: 'a week', 2: 'a month', 3: 'six months' })[p.checks.length]}`;
+const backBtn = '<button class="back" id="back">← Your world</button>';
+const CHIPS = ['someone in Germany who can do sales', 'a tutor for statistics', 'a gym partner in Berlin', 'who do I know in Lisbon?'];
+function home() {
+  ask = null; closeFocus();
+  const by = countries();
+  side.innerHTML = `<h2>Your world</h2><p>Everyone you know here, and everyone you were introduced to. Lines are heavier the closer you are, or the longer an introduction has lasted. Tap anyone, on the map or here.</p>
+  <div class="ask"><input id="q" placeholder="I need someone for…"><button class="go" id="go">Ask</button></div>
+  <div class="chips">${CHIPS.map((x) => `<button>${x}</button>`).join('')}</div>
+  <h3>You</h3>
+  <div class="row" data-id="me">${img('me')}<div class="who"><b>Your print · Berlin</b><small>What it is made of, and one guess waiting for your yes</small></div></div>
+  <h3>Waiting for you</h3>
+  <div class="row" data-id="ana">${img('ana', { acc: true })}<div class="who"><b>${WAITING.name} · ${WAITING.city}</b><small>${WAITING.why}</small></div></div>
+  ${Object.entries(by).map(([country, ps]) => `<h3>${country}</h3>${ps.map((p) => `<div class="row" data-id="${p.id}">${img(p.id, { faint: p.faded })}<div class="who"><b>${p.name} · ${p.city}</b><small>${howLine(p)}</small></div></div>`).join('')}`).join('')}
+  <div class="card"><b>Add someone you already know</b><p style="margin-top:4px">There is no directory. Give them a code yourself; them entering it is their yes. You each say how close you are, only you see your answer, and it counts at the lower of the two.</p>
+  <div class="act"><select id="lvl">${Object.entries(LEVEL).map(([k, v]) => `<option value="${k}" ${k === 'friend' ? 'selected' : ''}>${v[0]}</option>`).join('')}</select><button class="pri" id="mk">Make a code</button></div><div id="codeout"></div></div>`;
+  wire();
+}
+function wire() {
+  side.querySelectorAll('.row[data-id]').forEach((r) => r.onclick = () => (r.dataset.id === 'me' ? mine() : person(r.dataset.id)));
+  side.querySelectorAll('.chips button:not([disabled])').forEach((b) => b.onclick = () => run(b.textContent));
+  const q = side.querySelector('#q'); if (q) { side.querySelector('#go').onclick = () => run(q.value); q.onkeydown = (e) => e.key === 'Enter' && run(q.value); }
+  const mk = side.querySelector('#mk'); if (mk) mk.onclick = () => { const x = Math.random().toString(16).slice(2, 7).toUpperCase(), y = Math.random().toString(16).slice(2, 7).toUpperCase();
+    side.querySelector('#codeout').innerHTML = `<div class="code">${x}-${y}</div><p style="margin-top:8px">Works once, for 7 days. Say it out loud or send it yourself.</p>`; };
+  const back = side.querySelector('#back'); if (back) back.onclick = home;
+}
+function mine() {
+  const guess = MINE.find((r) => r.item.status === 'inferred');
+  side.innerHTML = `${backBtn}<h2 style="margin-top:12px">Your print</h2>
+    <p>Made from what you told it and what you connected. You decide what each line shows: to matches, or to nobody.</p>
+    ${guess ? `<div class="card" id="guess"><b>One guess is waiting for you</b><p style="margin-top:4px">From your GitHub, it thinks you know <b style="color:var(--ink)">${guess.item.label}</b>. Until you say yes it stays a broken line, and nobody else sees it.</p>
+      <div class="act"><button class="pri" id="gy">Yes, that is me</button><button id="gn">Not me</button></div></div>` : ''}
+    <h3>What it is not</h3><div class="note">No photo to judge, no follower count, no job title on top. Nobody can open this page except you.</div>`;
+  wire();
+  const set = (ok) => { guess.item.status = ok ? 'verified' : 'gone'; const i = MINE.indexOf(guess);
+    if (ok) Object.assign(MINE[i], { cover: 1, style: 'solid', alpha: 1, w: 0.24 }); else MINE.splice(i, 1);
+    document.getElementById('guess').innerHTML = `<b>${ok ? 'Confirmed. It is a solid line now.' : 'Removed. It will not guess that again.'}</b>`; openFocus('me'); };
+  const gy = side.querySelector('#gy'); if (gy) { gy.onclick = () => set(true); side.querySelector('#gn').onclick = () => set(false); }
+  openFocus('me');
+}
+function person(id) {
+  const p = byId[id];
+  if (id === 'ana') {
+    side.innerHTML = `${backBtn}
+    <h2 style="margin-top:12px">${p.name}, ${p.city}</h2><p>${p.why}</p>
+    <div class="note">Before you both say yes you see a name and why. Nothing else. If either of you says no, nobody is ever told.</div>
+    <div class="act"><button class="pri hold" id="yes"><i></i>Hold to say yes</button><button id="no">Not now</button></div>`;
+    const yes = side.querySelector('#yes'), bar = yes.querySelector('i'); let hd = null, st = 0;
+    const tick = () => { const k = Math.min(1, (performance.now() - st) / 1200); bar.style.transform = `scaleX(${k})`; if (k >= 1) { yes.textContent = 'Sent. She decides privately.'; hd = null; return; } hd = requestAnimationFrame(tick); };
+    yes.onpointerdown = () => { st = performance.now(); hd = requestAnimationFrame(tick); };
+    yes.onpointerup = yes.onpointerleave = () => { if (hd) { cancelAnimationFrame(hd); hd = null; bar.style.transform = 'scaleX(0)'; } };
+    side.querySelector('#no').onclick = home; wire(); openFocus(id); return;
+  }
+  const isNew = !PEOPLE.includes(p), via = p.via && byId[p.via];
+  side.innerHTML = `${backBtn}
+    <h2 style="margin-top:12px">${p.name}, ${p.city}</h2><p>${isNew ? (via ? `${via.name} knows you both. You and ${via.name}: ${via.how === 'known' ? LEVEL[via.level][0].toLowerCase() : 'introduced here'}.` : 'Nobody you know knows them yet.') : howLine(p)}</p>
+    <h3>${isNew ? 'Why they came up' : 'What they shared with you'}</h3><div class="chips">${p.has.map((x) => `<button disabled style="cursor:default">${x}</button>`).join('')}</div>
+    ${isNew ? `<div class="act">${via ? `<button class="pri">Ask ${via.name} to introduce you</button>` : ''}<button ${via ? '' : 'class="pri"'}>Ask for an introduction</button></div>
+      <div class="note">They decide privately. You only hear back if they say yes too. ${via ? `${via.name} is asked first, and can say no without anyone knowing.` : ''}</div>`
+    : `<div class="act"><button class="pri">Message ${p.name}</button><button>Change how close you are</button></div>
+      ${p.how === 'intro' ? `<h3>Still in touch?</h3><div class="chips">${['1w', '1m', '6m'].map((s) => `<button disabled style="cursor:default;${(p.checks || []).includes(s) ? 'background:var(--ink);color:var(--paper)' : ''}">${({ '1w': 'After a week', '1m': 'After a month', '6m': 'After six months' })[s]}</button>`).join('')}</div>
+        <p style="margin-top:8px">Each time you both say it is still worth something, your line on the map grows heavier.</p>` : ''}
+      <div class="act"><button style="color:var(--mute)">Report privately</button></div>`}`;
+  wire(); openFocus(id);
+}
+function run(text) {
+  const t = (text || '').toLowerCase(); if (!t.trim()) return;
+  closeFocus();
+  const inCountry = Object.values(C).map((c) => c[2]).find((c) => t.includes(c.toLowerCase()));
+  const inCity = Object.keys(C).find((c) => t.includes(c.toLowerCase()));
+  const where = (p) => (!inCountry || C[p.city][2] === inCountry) && (!inCity || p.city === inCity);
+  const want = ['sales', 'statistics', 'gym', 'fundraising', 'design', 'product', 'climbing', 'marketing'].filter((w) => t.includes(w));
+  const fits = (p) => !want.length || p.has.some((h) => want.some((w) => h.includes(w)));
+  const knownOnly = /who do i know|people i know|my connections|my friends/.test(t);
+  const known = PEOPLE.filter((p) => !p.faded && where(p) && fits(p)).map((p) => p.id);
+  const fresh = knownOnly || !want.length ? [] : NEW.filter((p) => where(p) && fits(p))
+    .sort((x, y) => (y.via ? warmth(byId[y.via]) : 0) - (x.via ? warmth(byId[x.via]) : 0)).map((p) => p.id);
+  ask = { known, fresh, via: fresh.map((id) => byId[id].via).filter(Boolean), t: (performance.now() - t0) / 1000 };
+  if (inCountry === 'Germany' || inCity === 'Berlin' || inCity === 'Munich') setView('europe', true);
+  if (inCountry === 'Portugal' || inCity === 'Lisbon' || fresh.some((id) => byId[id].city === 'Seoul')) setView('world', true);
+  const first = fresh[0] && byId[fresh[0]];
+  side.innerHTML = `${backBtn}
+    <h2 style="margin-top:10px">“${text.trim()}”</h2>
+    <h3>People you already know</h3>${known.length ? known.map((id) => { const p = byId[id]; return `<div class="row" data-id="${id}">${img(id, { acc: true })}<div class="who"><b>${p.name} · ${p.city}</b><small>${want.length ? 'Has ' + p.has.filter((h) => want.some((w) => h.includes(w))).join(', ') + ' · ' : ''}${howLine(p)}</small></div></div>`; }).join('')
+      : `<p>Nobody you know${inCountry ? ' in ' + inCountry : ''} fits this yet.</p>`}
+    ${knownOnly ? '' : `<h3>Someone new</h3>${fresh.length ? fresh.map((id, i) => { const p = byId[id], v = p.via && byId[p.via]; return `<div class="row" data-id="${id}">${img(id, { acc: true })}<div class="who"><b>${p.name} · ${p.city}</b><small>${v ? `Through ${v.name}, ${v.how === 'known' ? LEVEL[v.level][0].toLowerCase() : 'introduced here'}` : 'No one in common'}${i === 0 && v && fresh.length > 1 ? ' · first, because you are closest to ' + v.name : ''}</small></div><span class="pill ${v ? 'acc' : ''}">${v ? 'mutual' : 'new'}</span></div>`; }).join('')
+      : '<p>Nobody new fits this yet. It keeps looking as people join.</p>'}
+    <div class="note"><b>Why mutuals come first.</b> An introduction through someone you both know works far more often, and the closer you are to them, the more it counts. A best friend in common outweighs someone you met once.</div>`}
+    ${first ? `<div class="hint">Tap ${first.name} to see why ${first.name === 'Mila' || first.name === 'Yuna' ? 'she' : 'they'} came up: your two prints, side by side.</div>` : ''}`;
+  wire();
+}
+
+// ---- the walkthrough -----------------------------------------------------------------------
+const IN = document.getElementById('intro');
+const STEPS = [
+  { kick: 'The idea', h: 'Somebody for something.', vis: 'me', body: `<p>Ever wished you knew somebody for something? A cofounder. A gym partner. A tutor for statistics. Someone in Germany who can do sales.</p>
+      <p>You say what you need. SocialBrain finds the right person, ideally through a friend you have in common, and introduces you both. For work, studies, music, sport, projects. Dating may come later, only for people who switch it on.</p>` },
+  { kick: 'What it is not', h: 'It is not LinkedIn.', vis: 'ghost', body: `<table><tr><th>On LinkedIn</th><th>Here</th></tr>
+      <tr><td>A profile anyone can browse</td><td>Nothing to browse. Nobody can search for you.</td></tr>
+      <tr><td>A feed to keep up with</td><td>No feed. You come when you need someone.</td></tr>
+      <tr><td>Followers and connection counts</td><td>No numbers on you, ever.</td></tr>
+      <tr><td>Messages from strangers</td><td>Nobody writes to you until you both said yes. A no is never shown.</td></tr>
+      <tr><td>Bigger network wins</td><td>Closer wins. A best friend in common counts most.</td></tr></table>` },
+  { kick: 'Your print', h: 'Your profile is a print.', vis: 'me', body: `<p>Every line is one thing about you, drawn from what you tell it and the apps you connect. No photo to judge, no job title on top.</p>
+      <div class="key">${KEY.map(([c, s, t]) => keySvg(c, s) + `<span>${t}</span>`).join('')}</div>` },
+  { kick: 'Your world', h: 'Your people, on a map.', vis: 'world', body: `<p>Add friends you already have with a code you give them yourself. No contact upload, no “people you may know”.</p>
+      <p>Each of you says privately how close you are. People you meet here join your map too, and their line grows heavier each time a check-in says it still matters: after a week, a month, six months.</p>` },
+  { kick: 'Ask', h: 'Ask. Mutual friends first.', vis: 'mutual', body: `<p>Type what you need. It looks through your people first, then finds someone new through the friend you are closest to.</p>
+      <p>An introduction through someone you both know works far more often. A best friend in common counts much more than someone you met once.</p>` },
+  { kick: 'Yes, then closer', h: 'Both say yes. Then the print fills in.', vis: 'fill', body: `<p>Before you both say yes, you see a name and why: the red lines that cross between your two prints. They never learn about a no.</p>
+      <p>After yes, the part of each other that relates to why you met appears. Later, if you both want, everything.</p>` },
+];
+let step = 0, visStop = null;
+const visCache = {};
+function visPrint(key, o) {
+  if (visCache[key]) return visCache[key];
+  const c = document.createElement('canvas'); c.width = c.height = 680;
+  P.draw(c.getContext('2d'), Object.assign({ R: 250, cx: 340, cy: 362, ink: '#1d1a16', accent: '#e4472b', grain: 0.35 }, o));
+  return (visCache[key] = c);
+}
+const mePrint = () => visPrint('me', { kind: 'whorl', seed: P.hash32('me-print'), ridges: MINE, centred: true, total: Math.max(30, MINE.length + 3) });
+function drawVis(cv, kind) {
+  const g = cv.getContext('2d'); cv.width = cv.height = 680; let raf = 0; const st = performance.now();
+  const loop = (fn) => { const f = (now) => { g.clearRect(0, 0, 680, 680); fn((now - st) / 1000); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); };
+  if (kind === 'me') { g.drawImage(mePrint(), 0, 0); return null; }
+  if (kind === 'ghost') { g.drawImage(visPrint('ghost', { kind: 'whorl', seed: 4242, ridges: [], centred: true, total: 30, ghostAll: true, ghostTo: 28 }), 0, 0); return null; }
+  const node = (id, x, y, s, al) => { g.globalAlpha = al == null ? 1 : al; g.drawImage(mini(id, 64, id === 'mila' || id === 'daniel' ? { acc: true } : null), x - s / 2, y - s / 2, s, s); g.globalAlpha = 1; };
+  const name = (t, x, y) => { g.font = 'italic 600 26px Georgia,serif'; g.fillStyle = '#1d1a16'; g.textAlign = 'center'; g.fillText(t, x, y); };
+  const seg = (a, b, w, col, k, dash, al) => { if (k <= 0) return; g.save(); g.globalAlpha = al || 1; g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; if (dash) g.setLineDash(dash);
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[0] + (b[0] - a[0]) * Math.min(1, k), a[1] + (b[1] - a[1]) * Math.min(1, k)); g.stroke(); g.restore(); };
+  if (kind === 'world') {
+    const ring = [['mira', 0.9], ['jonas', 0.75], ['lea', 0.55], ['sam', 0.3], ['ines', 0.75], ['tariq', 0.7]];
+    return loop((T) => {
+      const me = [340, 340];
+      ring.forEach(([id, w0], i) => { const an = -PI / 2 + i * PI / 3, q = [340 + Math.cos(an) * 230, 340 + Math.sin(an) * 230];
+        const w = id === 'tariq' ? 0.5 + Math.min(0.3, Math.max(0, (T % 6) - 2) * 0.1) : w0;
+        seg(me, q, 1.5 + 9 * w * w, '#1d1a16', (T - i * 0.2) / 0.9, null, 0.35 + 0.6 * w); node(id, q[0], q[1], 70); name(byId[id].name, q[0], q[1] + 62); });
+      node('me', 340, 340, 110);
+    });
+  }
+  if (kind === 'mutual') {
+    const me = [120, 360], mira = [340, 180], mila = [560, 300], sam = [300, 560], dan = [560, 560];
+    return loop((T) => {
+      seg(me, mira, 10, '#1d1a16', T / 0.8, null, 0.9); seg(me, sam, 2, '#1d1a16', T / 0.8, null, 0.5);
+      seg(mira, mila, 7, '#e4472b', (T - 1) / 0.9, [2, 12]); seg(sam, dan, 2.5, '#e4472b', (T - 1.8) / 0.9, [2, 12], 0.6);
+      node('me', me[0], me[1], 100); node('mira', mira[0], mira[1], 80); node('sam', sam[0], sam[1], 70, 0.8);
+      name('You', me[0], me[1] + 78); name('Mira · best friend', mira[0], mira[1] - 52); name('Sam · met once', sam[0], sam[1] + 62);
+      const k1 = Math.min(1, Math.max(0, (T - 1.7) / 0.4)), k2 = Math.min(1, Math.max(0, (T - 2.6) / 0.4));
+      if (k1) { node('mila', mila[0], mila[1], 80 * k1); name('Mila · first', mila[0], mila[1] + 66); }
+      if (k2) { node('daniel', dan[0], dan[1], 70 * k2, 0.8); name('Daniel · second', dan[0], dan[1] + 62); }
+    });
+  }
+  if (kind === 'fill') {
+    const p = byId.ravi, frames = STAGES.map(([k]) => { const l = layoutFor(p, k);
+      return visPrint('fill-' + k, { kind: 'whorl', seed: P.hash32('meravi'), ridges: l.left, right: l.right, seam: k === 'suggested' ? 0.03 : k === 'connected' ? 0.012 : 0, ghost: k !== 'open', total: Math.max(36, l.left.length + 3), R: 230 }); });
+    const words = ['before yes', 'after yes', 'opened up'];
+    return loop((T) => {
+      const i = Math.floor(T / 2.2) % 3, f = (T % 2.2) / 2.2, nx = (i + 1) % 3, k = Math.max(0, (f - 0.8) / 0.2);
+      g.globalAlpha = 1 - k; g.drawImage(frames[i], 0, -20); g.globalAlpha = k; g.drawImage(frames[nx], 0, -20); g.globalAlpha = 1;
+      g.font = '600 24px Inter,system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#e4472b'; g.fillText(words[k > 0.5 ? nx : i], 340, 650);
+    });
+  }
+  return null;
+}
+function intro(n) {
+  step = Math.max(0, Math.min(STEPS.length - 1, n)); if (visStop) { visStop(); visStop = null; }
+  const s = STEPS[step], last = step === STEPS.length - 1;
+  IN.classList.remove('off');
+  IN.innerHTML = `<div class="ob"><div class="vis"><canvas id="vis"></canvas></div><div class="txt">
+    <div class="step">${step + 1} of ${STEPS.length} · ${s.kick}</div><h1>${s.h}</h1>${s.body}
+    <div class="nav">${step ? '<button id="pv">Back</button>' : ''}
+      ${last ? '<button class="acc" id="try">Try it: someone in Germany who can do sales</button><button id="skip">Look around myself</button>' : '<button class="pri" id="nx">Next</button><button id="skip">Skip</button>'}
+      <div class="dots">${STEPS.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div></div>
+    <small class="fine">A concept prototype. Everyone in it is made up, and nothing you type leaves this page.</small></div></div>`;
+  visStop = drawVis(IN.querySelector('#vis'), s.vis);
+  const b = (id, fn) => { const el = IN.querySelector('#' + id); if (el) el.onclick = fn; };
+  b('pv', () => intro(step - 1)); b('nx', () => intro(step + 1)); b('skip', endIntro);
+  b('try', () => { endIntro(); run(CHIPS[0]); });
+}
+function endIntro() { if (visStop) { visStop(); visStop = null; } IN.classList.add('off'); }
+addEventListener('keydown', (e) => {
+  if (!IN.classList.contains('off')) { if (e.key === 'ArrowRight') intro(step + 1); if (e.key === 'ArrowLeft') intro(step - 1); if (e.key === 'Escape') endIntro(); return; }
+  if (e.key === 'Escape' && focus) { closeFocus(); home(); }
+});
+document.getElementById('help').onclick = () => intro(0);
+
+// ---- controls ------------------------------------------------------------------------------
+function setView(v, keep) { view = v; proj = makeProj(VIEWS[v]); at = place(); document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); if (!keep) t0 = performance.now(); }
+document.querySelectorAll('#views button').forEach((b) => b.onclick = () => setView(b.dataset.v));
+document.querySelectorAll('#styles button').forEach((b) => b.onclick = () => { style = b.dataset.s; document.querySelectorAll('#styles button').forEach((x) => x.classList.toggle('on', x === b)); });
+function hit(e) {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = null, bd = 1e9;
+  for (const id of ['me', ...PEOPLE.map((p) => p.id), 'ana', ...(ask ? ask.fresh : [])]) { const q = at[id]; if (!q) continue; const d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = id; } }
+  return bd < 24 ? best : null;
+}
+cv.addEventListener('click', (e) => { const id = hit(e); if (id) (id === 'me' ? mine() : person(id)); });
+cv.addEventListener('mousemove', (e) => { cv.style.cursor = hit(e) ? 'pointer' : 'default'; });
+function size() { const r = document.getElementById('mapwrap').getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); cv.width = W * DPR; cv.height = H * DPR; setView(view, true); if (focus) drawFocus(false); }
+addEventListener('resize', size);
+const lg = document.getElementById('logo').getContext('2d'); lg.drawImage(mini('me', 28), 0, 0, 56, 56);
+size(); home(); requestAnimationFrame(frame);
+if (!/[?&]nointro/.test(location.search)) intro(0); else endIntro();
+</script>
+</body></html>
