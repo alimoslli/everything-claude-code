@@ -274,6 +274,42 @@ class Relationship(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class TieCloseness(Base):
+    """How close one member says they are to someone they are tied to. Private to that member.
+
+    Each side states their own level; the tie counts at the lower of the two, so nobody can make
+    a tie warmer than the other person says it is.
+    """
+
+    __tablename__ = "tie_closeness"
+    __table_args__ = (UniqueConstraint("user_id", "other_id", name="uq_closeness"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    other_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    level: Mapped[str] = mapped_column(String(16))  # see identity/known.py CLOSENESS
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class KnowInvite(Base):
+    """A single-use code one member hands to someone they already know, outside the app.
+
+    There is no directory to find people in: the only way to add someone you know is for them to
+    enter the code you gave them, which is also their agreement that you know each other.
+    """
+
+    __tablename__ = "know_invites"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    level: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    used_by: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class Block(Base):
     __tablename__ = "blocks"
     __table_args__ = (UniqueConstraint("user_id", "blocked_id", name="uq_block"),)

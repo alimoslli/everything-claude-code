@@ -81,6 +81,7 @@ Tags, numbers, dates and yes/no answers. All the matching code reads.
 | `intro_outcomes` | id, intro_id, user_id, conversed, met, collaborated, rating, use_for_learning, created_at |
 | `life_events` | id, user_id, kind, starts_at, ends_at, created_at |
 | `relationships` | id, user_a, user_b, kind, source, status, strength, a_allows_path, b_allows_path, a_opened, b_opened, created_at |
+| `tie_closeness` | id, user_id, other_id, level, updated_at |
 | `users` | discoverable, lat, lon, remote_ok, max_distance_km, created_at |
 
 ### shown
@@ -119,6 +120,7 @@ Sign-in, safety, consent and the access log.
 | `connector_accounts` | id, user_id, provider, external_id, status, scopes, allow_analysis, allow_storage, allow_sharing, retention_days, token_expires_at, last_sync_at, last_error, consecutive_failures, created_at |
 | `consent_grants` | id, user_id, scope, granted, updated_at |
 | `contact_hashes` | id, user_id, provider, digest, kind |
+| `know_invites` | id, code_hash, user_id, level, created_at, expires_at, used_by, used_at |
 | `reports` | id, reporter_id, reported_id, intro_id, reason, status, created_at, reviewed_at |
 | `session_tokens` | token_hash, user_id, created_at, expires_at |
 | `users` | id, email, password_hash, is_synthetic, email_verified, deleted_at, adult_confirmed_at, verification, person_digest, held_at, hold_reason |

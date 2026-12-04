@@ -21,9 +21,12 @@ specific introduction, and that person then decides privately whether to accept.
 
 from __future__ import annotations
 
+import re
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..core import places
 from ..core.intents import IN_PERSON_KINDS, INTENT_KINDS
 from ..core.taxonomy import get_taxonomy, sensitive_categories
 from ..identity import service as identity
@@ -33,7 +36,8 @@ from ..matching.engine import Engine, Match, MissionSpec
 from ..matching.explain import explain
 from ..matching.narrow import narrow
 from ..matching.optimize import form_group
-from ..models import AgentAction, ApprovalRequest, MemoryItem, Mission, User, utcnow
+from ..matching.within import among_known
+from ..models import AgentAction, ApprovalRequest, MemoryItem, Mission, TieCloseness, User, utcnow
 from ..privacy import audit, consent
 from .llm import asks_for_romance, get_llm
 from .orchestrator import Orchestrator, Tool
@@ -276,6 +280,29 @@ class MissionRunner:
             "in_person": spec.in_person, "group_size": spec.group_size, "interpreted_by": get_llm().name,
         }
 
+        # Where, and whether to look among people you know, new people, or both (the default).
+        place = places.parse_place(text)
+        if place and place["kind"] == "unknown":
+            notes.append(f"I do not know where {place['name']} is yet, so this searches everywhere.")
+            place = None
+        if place:
+            mission.spec["place"] = place["name"]
+        low = text.lower()
+        known_only = bool(KNOWN_ONLY.search(low))
+        new_only = bool(NEW_ONLY.search(low)) and not known_only
+        mission.spec["scope"] = "known" if known_only else "new" if new_only else "both"
+        if not new_only:
+            o.call("relationship", "graph.network_summary")
+            levels = {c.other_id: c.level for c in db.scalars(select(TieCloseness).where(TieCloseness.user_id == user.id))}
+            result["known"] = [
+                {"person": _person(db.get(User, r["id"])), "has": r["labels"], "your_level": levels.get(r["id"])}
+                for r in among_known(self.engine, user.id, spec, place) if db.get(User, r["id"]) is not None
+            ]
+            if known_only:
+                if not result["known"]:
+                    notes.append("Nobody you know answers this yet. Ask again without 'my connections' to look for someone new.")
+                return finish("done")
+
         caps = o.call("integration", "integration.capability_report").value or {}
         for cap in CAPABILITY_FOR_KIND.get(kind, []):
             info = caps.get(cap)
@@ -292,6 +319,8 @@ class MissionRunner:
             notes.append("The search failed and was stopped. Nothing was sent to anyone.")
             return finish("failed")
         screened = o.call("trust", "trust.screen", matches=search.value).value or []
+        if place:
+            screened = [m for m in screened if places.matches(place, self.engine.profiles[m.b].city)]
         result["narrowing"] = narrow(self.engine, user.id, spec)  # the same search, as counts to show
         # Keep only people who are a real answer to this request. A mission that names a skill
         # or a topic should return fewer people rather than pad the list with weak ones.
@@ -337,7 +366,9 @@ class MissionRunner:
                 "introduction", "introduction.send", candidate_id=m.b, mission_id=mission.id,
                 _summary=f"Ask {other.display_name} for an introduction ({exp['headline'].lower()})",
             )
+            through = [self.engine.profiles[x].name for x in m.mutuals[:2] if x in self.engine.profiles]
             result["matches"].append({
+                "through": through,
                 "candidate": _person(other), "score": round(m.score, 3), "explanation": exp, "meeting": meet, "paths": paths,
                 "approval_id": ask.approval_id, "note": get_llm().intro_note({"summary": exp["summary"], "meeting": f"Suggested: {meet['how'].lower()}." if meet else ""}),
             })
@@ -345,6 +376,11 @@ class MissionRunner:
             notes.append("Introduction paths through mutual connections are off. Turn on path discovery in privacy settings to use them.")
         o.call("memory", "memory.store", kind="mission", text=f"Mission '{text[:120]}' ({INTENT_KINDS[kind].lower()}): {len(chosen)} suggestions.")
         return finish("awaiting_approval" if chosen else "done")
+
+
+KNOWN_ONLY = re.compile(r"\b(in|among|from|of) my (connections|friends|network|people|contacts)\b|\bpeople i (already )?know\b"
+                        r"|\bsomeone i (already )?know\b|\bwho do i know\b|\banyone i know\b|\bfriends? of mine\b")
+NEW_ONLY = re.compile(r"\bnew (connection|people|person|friend|contact)s?\b|\bsomeone new\b|\bsomebody new\b|\bi do(n'?| no)t know (yet|already)?\b")
 
 
 def trace(db: Session, mission_id: str) -> list[dict]:

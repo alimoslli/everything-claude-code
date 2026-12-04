@@ -84,7 +84,7 @@ The diagram is in [architecture.md](architecture.md), section "The engine loop".
 ## What exists today
 
 A working prototype of about 15,000 lines: a Python package, an HTTP API, a small web app and
-146 tests. It runs offline on a laptop with synthetic members.
+153 tests. It runs offline on a laptop with synthetic members.
 
 | Area | State |
 |---|---|

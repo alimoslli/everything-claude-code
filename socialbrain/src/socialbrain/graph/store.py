@@ -24,7 +24,7 @@ import networkx as nx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..models import Attribute, Block, Group, GroupMember, Intent, Relationship, User
+from ..models import Attribute, Block, Group, GroupMember, Intent, Relationship, TieCloseness, User
 from ..privacy import consent
 
 PERSON, CONCEPT, GROUP, INTENT = "person", "concept", "group", "intent"
@@ -83,6 +83,15 @@ class CompatibilityGraph:
     def adamic_adar(self, a: str, b: str) -> float:
         """Mutual-connection evidence, discounting very well connected mutuals."""
         return sum(1.0 / math.log(max(self.ties.degree(x), 2) + 1) for x in self.mutuals(a, b))
+
+    def warmth(self, a: str, b: str, x: str) -> float:
+        """How much mutual x says about a and b: how close a is to x, times how close x is to b,
+        discounted when x knows a great many people."""
+        return self.ties[a][x]["strength"] * self.ties[x][b]["strength"] / math.log(max(self.ties.degree(x), 2) + 1)
+
+    def warm_mutuals(self, a: str, b: str) -> list[tuple[str, float]]:
+        """Mutuals ordered by warmth: a best friend of yours who is close to them comes first."""
+        return sorted(((x, self.warmth(a, b, x)) for x in self.mutuals(a, b)), key=lambda t: (-t[1], t[0]))
 
     # ---- bridge finding -------------------------------------------------------------------
     def introduction_paths(self, a: str, b: str, *, max_hops: int = 3, k: int = 3) -> list[IntroPath]:
@@ -259,6 +268,18 @@ def build_graph(db: Session, *, as_of: datetime | None = None) -> CompatibilityG
             d["path_allowed"] = d["path_allowed"] and allowed
         else:
             cg.ties.add_edge(r.user_a, r.user_b, strength=r.strength, path_allowed=allowed, status=r.status)
+
+    # Stated closeness: a tie counts at the lower of the two levels its people gave it.
+    levels: dict[frozenset, list[str]] = defaultdict(list)
+    for c in db.scalars(select(TieCloseness)):
+        levels[frozenset((c.user_id, c.other_id))].append(c.level)
+    if levels:
+        from ..identity.known import tie_strength
+
+        for u, v, d in cg.ties.edges(data=True):
+            got = levels.get(frozenset((u, v)))
+            if got:
+                d["strength"] = tie_strength(d["strength"], got)
 
     groups = {grp.id: grp for grp in db.scalars(select(Group))}
     for m in db.scalars(select(GroupMember)):

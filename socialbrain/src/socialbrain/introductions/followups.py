@@ -82,6 +82,11 @@ def answer(db: Session, user_id: str, followup_id: str, *, in_touch: bool, valua
     allowed = consent.allowed(db, user_id, "feature:outcome_learning")
     f.in_touch, f.valuable, f.answered_at, f.skipped = in_touch, valuable, now, False
     f.use_for_learning = allowed if use_for_learning is None else (use_for_learning and allowed)
+    intro = db.get(Introduction, f.intro_id)
+    if intro is not None:
+        from ..identity.known import after_follow_up
+
+        after_follow_up(db, intro.user_a, intro.user_b, in_touch=in_touch, valuable=valuable)
     db.flush()
     audit.record(db, user_id, f"user:{user_id}", "introduction.follow_up", f.intro_id, {"stage": f.stage, "use_for_learning": f.use_for_learning})
     return f

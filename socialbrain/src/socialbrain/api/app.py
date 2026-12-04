@@ -23,7 +23,7 @@ from ..agents.llm import get_llm
 from ..config import get_settings
 from ..core.intents import INTENT_KINDS
 from ..core.taxonomy import get_taxonomy, sensitive_categories
-from ..identity import auth
+from ..identity import auth, known
 from ..identity import service as identity
 from ..integrations.base import ConnectorError
 from ..integrations.service import CONNECTORS, IntegrationService
@@ -325,6 +325,7 @@ def create_app() -> FastAPI:
                 "uncertain": "Weak or conflicting evidence. Shown to you, used with low weight.",
             },
             "consent_descriptions": consent.DESCRIPTIONS,
+            "closeness": {k: v[0] for k, v in known.CLOSENESS.items()},
             "suggestions": {d: sorted(c.label for c in tax.leaves(d)) for d in ("interest", "music", "skill")},
         }
         if settings.demo_mode:
@@ -626,6 +627,37 @@ def create_app() -> FastAPI:
         safety.report(db, user.id, person_id, body.reason, body.detail)
         changed()
         return {"ok": True, "message": "Thank you. You will not be matched with this person again, and they are not told about this."}
+
+    # ---- people you already know ------------------------------------------------------------
+    @app.get("/api/known")
+    def known_people(user: User = Depends(current_user), db: Session = Depends(get_db)) -> list[dict]:
+        """Everyone you are tied to, with your own closeness level (never theirs for you)."""
+        return known.people(db, user)
+
+    @app.post("/api/known/invite")
+    def known_invite(level: str = Body(embed=True, default="friend"), user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        """A one-time code to hand to someone you know. Entering it is their agreement that you know each other."""
+        return {"code": known.create_invite(db, user, level), "expires_in_days": known.INVITE_DAYS}
+
+    @app.post("/api/known/accept")
+    def known_accept(code: str = Body(embed=True, min_length=6, max_length=20), level: str = Body(embed=True, default="friend"),
+                     user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        known.accept_invite(db, user, code, level)
+        changed()
+        return {"ok": True, "people": known.people(db, user)}
+
+    @app.put("/api/known/{person_id}")
+    def known_level(person_id: str, level: str = Body(embed=True), user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        """How close you are. Only you see your level; the tie counts at the lower of the two."""
+        known.set_closeness(db, user, person_id, level)
+        changed()
+        return {"ok": True}
+
+    @app.delete("/api/known/{person_id}")
+    def known_remove(person_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        known.remove(db, user, person_id)
+        changed()
+        return {"ok": True}
 
     # ---- identity check (real person, adult, one account) ---------------------------------
     @app.post("/api/safety/verify/start")

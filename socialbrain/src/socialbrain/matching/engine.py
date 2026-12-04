@@ -25,7 +25,7 @@ Features (each in [0, 1], or absent when there is no evidence either way):
   geo               can they realistically meet
   availability      overlapping free time
   trust             b's authenticity signals
-  path              consented mutual connections between them
+  path              consented mutual connections, weighted by how close each side is to them
 """
 
 from __future__ import annotations
@@ -66,7 +66,8 @@ CORE_PRIOR = 0.35  # share of value granted before any evidence of fit
 MISSION_FLOOR = 0.2  # share kept by a candidate who lacks what a mission explicitly asks for
 FEAS_FLOOR = 0.35  # an infeasible in-person match keeps at most this share of its value
 TRUST_SPAN = 0.3
-PATH_BONUS = 0.25
+PATH_BONUS = 0.35  # a warm mutual is among the strongest signals that an introduction works
+MUTUAL_K = 2.0  # how fast warmth saturates: one best friend in common is most of the effect
 OUT_OF_REACH = 0.3  # doing an activity together needs both people within reach of each other
 # Something personal both people chose to be matched on (faith, community, ...). A lift on top
 # of a match that already stands on its own: it never creates one, never removes one, and is
@@ -443,10 +444,11 @@ class Engine:
         a_max = mission.max_km if mission and mission.max_km else a.max_km
         geo, dist, in_person = geo_feasibility(a.loc, b.loc, a_max, b.max_km, a.remote_ok, b.remote_ok)
         avail, slots = availability_overlap(a.availability, b.availability)
-        mutuals = self.graph.mutuals(a_id, b_id)
-        aa = self.graph.adamic_adar(a_id, b_id) if mutuals else 0.0
+        warm = self.graph.warm_mutuals(a_id, b_id)
+        mutuals = [x for x, _ in warm]
         chosen = {c: a.chosen[c] for c in a.chosen.keys() & b.chosen.keys()}
-        shared = {"geo": geo, "availability": avail, "slots": slots, "path": 1.0 - math.exp(-0.9 * aa), "in_person": in_person, "chosen": chosen}
+        path = 1.0 - math.exp(-MUTUAL_K * sum(w for _, w in warm))
+        shared = {"geo": geo, "availability": avail, "slots": slots, "path": path, "in_person": in_person, "chosen": chosen}
         ab = self._direction(a, b, a_intents, b.intents, shared, mission.focus if mission else None, explicit=mission is not None)
         ba = self._direction(b, a, b.intents, a_intents, shared)
         # ...and only for an exchange of help. Company is not something to pay for: when the one

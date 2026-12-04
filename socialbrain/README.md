@@ -57,7 +57,7 @@ A ten-minute tour:
 Other commands:
 
 ```bash
-python -m pytest                 # 146 tests
+python -m pytest                 # 153 tests
 socialbrain benchmark --learning # engine against baselines on fresh synthetic populations
 socialbrain resilience           # what survives when providers disappear
 socialbrain timeline             # weeks of joins, dates and busy periods: does timing matter?
@@ -105,6 +105,8 @@ More in [docs/screenshots](docs/screenshots/).
 | First-party network intelligence (Layer C) | `introductions/`, `learning/`, `graph/` | Working. Mutual-consent introductions, outcome feedback, a model trained only on consented outcomes. |
 | Eight intelligence dimensions | `intelligence/`, `matching/`, `graph/` | All eight present; depth varies. See [architecture](docs/architecture.md). |
 | Compatibility graph, bridges, hypergraphs | `graph/store.py` | Working in memory, with consent-aware introduction paths. |
+| Warm mutuals | `graph/store.py`, `matching/engine.py`, [decision](docs/adr/0011-mutuals-closeness-and-people-you-know.md) | Working. A shared contact counts more the closer each of you is to them, and less if they know everyone. Mutuals are named in explanations in that order. |
+| People you already know | `identity/known.py`, `/api/known` | Working. Added by a single-use code, never by search or address book. Each side privately says how close they are (met, friend, close friend, best friend); the tie counts at the lower one. Introductions grow warmer each time a follow-up says they still matter. |
 | Hybrid AI + OR matching | `matching/` | Reciprocal scoring with explanations; CP-SAT selection and group formation. |
 | Timing decisions | `timing/` | Working. Introduce now, wait or hold, from stated urgency, dates, life events, attention left and the rate at which fitting people join. |
 | Weekly cycle | `introductions/cycle.py` | Working. Timing, exploration and experiments turned into introductions for the whole network under attention budgets. |
@@ -112,7 +114,7 @@ More in [docs/screenshots](docs/screenshots/).
 | Experiments | `experiments/` | Working. Interleaving or assignment, planned sample size, member-level resampling, A/A check. |
 | Long-term outcomes | `introductions/followups.py` | Working. Private questions at one week, one month and six months; lasting value becomes the training label. |
 | Agent ecosystem (11 agents) | `agents/` | Working, with tool allowlists, consent checks, approvals and a full action log. Language understanding is rule-based offline; a Claude provider is included but untested. |
-| Intelligence Missions | `agents/missions.py` | Working for the phrasings in the brief and close variants, including plain ones: "a gym partner", "a tutor for statistics", "somebody for sales". A request for a romantic partner is answered plainly (not switched on yet) and searches nobody. |
+| Intelligence Missions | `agents/missions.py` | Working for the phrasings in the brief and close variants, including plain ones: "a gym partner", "a tutor for statistics", "somebody for sales". A request for a romantic partner is answered plainly (not switched on yet) and searches nobody. A request can name a place ("in Germany") and ask only among people you know, only for someone new, or both: people you know come first. |
 | Identity protocol | `privacy/credentials.py`, [doc](docs/identity-protocol.md) | Prototype: SD-JWT selective disclosure with a did:key issuer. |
 | Security and cryptography | `privacy/`, [doc](docs/security.md) | AES-256-GCM, envelope encryption, rotation, hybrid post-quantum key wrapping, crypto-shredding, tamper-evident audit log. |
 | User controls | `privacy/`, API, web | Granular permissions, export, deletion, revocation, retention, access history. |

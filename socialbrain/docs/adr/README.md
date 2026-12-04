@@ -12,3 +12,4 @@ Short records of choices that shaped the prototype, each with what would make us
 8. [Timing, exploration, experiments and long-term outcomes as one loop](0008-the-engine-loop.md)
 9. [Data zones, personal choices and member safety](0009-data-zones-and-safety.md)
 10. [Profiles that open in stages, something in return, and a first message](0010-staged-profiles-and-the-first-message.md)
+11. [Warm mutuals, people you already know, and asking among them](0011-mutuals-closeness-and-people-you-know.md)

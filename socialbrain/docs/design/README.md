@@ -22,6 +22,9 @@ in `web/` is a test harness for the engine, not the product design.
 | Fit (two shapes that interlock), Ampersand, Board | Rejected. "Maybe the fit has some good ideas." |
 | Seesaw, Doors, Print, Cut-outs, Chairs, Drawbridge | "These look so dumb." No connection to the app. They led to the fingerprint. |
 | A weave of threads as a second idea next to the fingerprint | Too similar to the fingerprint. |
+| Key and lock, pegboard, stamp | "I don't want it to look like different things in real life." |
+| Dents and bumps | Rejected. |
+| Line and direction (`line/`) | "Not understanding or make sense enough." |
 
 ## Open: the fingerprint (`print/`)
 
@@ -59,9 +62,34 @@ cofounder, gym partner, tutor, or your soulmate on here".
 One conflict to settle: "soulmate" in the headline puts dating at the front door, while the
 product rule so far is that romantic introductions are opt-in and come later.
 
+## Open: your world, on a map (`src/world.html`)
+
+From the product owner: open a map, see who you know in Germany, ask "I need someone for
+this", and get the people you already know who can do it, then new people, through a mutual,
+with the closest mutual first.
+
+- You are on your city, as your print. People you are connected to sit on their cities (never
+  an exact place), with a line to you that is heavier the closer you are, or the longer an
+  introduction has lasted.
+- New people never sit on the map. They appear only as answers to a request, drawn as a
+  dotted accent line from the mutual who would introduce you.
+- The side panel is the whole app in one column: the ask box, introductions waiting for you
+  (hold to say yes), people by country, and adding someone you already know by code with how
+  close you are. A person opens their check-ins, what they shared, a message button and a
+  private report.
+- Three hand-made styles, to find an identity: Ink (hatched land, a doubled jittery
+  coastline), Print (land drawn as fingerprint ridges), Watercolour (soft washes).
+- The people are illustrative. Land outlines: Natural Earth 1:110m (public domain), in
+  `src/world.js`. The engine behind it is in
+  [decision 11](../adr/0011-mutuals-closeness-and-people-you-know.md).
+
+Also shown, with no verdict yet: `narrowing/` (a grid of people narrowing to the few who fit
+both ways) and `src/live.html` (a print drawn as it is read).
+
 ## Still wanted
 
-A direction that is not built on words and numbers, and that is not similar to the print.
+Whether the web app is rebuilt around the map, around the print, or both (the map as home,
+the print as a person).
 
 ## How the boards are made
 
