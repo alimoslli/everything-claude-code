@@ -130,7 +130,11 @@ risk, and closing it is the next milestone.
 - Romantic introductions. Designed for, switched off. They raise the stakes on safety and
   should come after the model is trusted for lower-stakes needs.
 - Business model. Not advertising. Candidates: members pay, or organisations pay for their
-  cohort.
+  cohort. Working idea for members paying (not decided, not built): the three-minute
+  conversation and the first connection are free; continuing after that, and attaching
+  outside data, is paid. Only once the network is large enough to be worth paying for.
+  Answering an introduction stays free for everyone, so a paying member is never matched
+  with someone who cannot reply.
 
 ## Who would help most
 
