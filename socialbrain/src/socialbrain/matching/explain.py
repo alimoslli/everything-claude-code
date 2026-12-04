@@ -81,7 +81,24 @@ def _direction_reasons(engine: Engine, d: Direction, me: PersonProfile, other: P
             continue
         ev_items, hidden, names_mine, names_theirs = [], 0, [], []
         mine_dim, their_dim = _ITEM_DIMS.get(feat, (None, None))
+        # Someone looking for a job gains when their own skills cover what the other needs, so
+        # for them this evidence runs the other way: "a" is the other's need, "b" is their skill.
+        offered = feat == "skill_complement" and d.intent_pair[0] == "job"
         for e in d.evidence.get(feat, [])[:5]:
+            if offered:
+                skill = _find(me, e["b"], "skill")
+                if not second_person and skill is not None and not skill.shareable:
+                    hidden += 1
+                    continue
+                need, has = tax.label(e["a"]), tax.label(e["b"])
+                ev_items.append({
+                    "yours": has if second_person else need, "theirs": need if second_person else has, "exact": e["exact"],
+                    "your_status": (skill.status if skill else "user_provided") if second_person else "user_provided",
+                    "their_status": "user_provided" if second_person else (skill.status if skill else "user_provided"),
+                    "unconfirmed": bool(skill and skill.pending) if second_person else False,
+                })
+                names_theirs.append(has)
+                continue
             mine = _find(me, e["a"], mine_dim)
             theirs = _find(other, e["b"], their_dim)
             # whose items may be named depends on who is reading
@@ -117,8 +134,14 @@ def _direction_reasons(engine: Engine, d: Direction, me: PersonProfile, other: P
                 detail = f"You overlap on {noun}."
         elif feat == "skill_complement":
             got = _join(list(dict.fromkeys(names_theirs))[:4])
-            detail = (f"They bring {got}, which you said you are looking for." if second_person
-                      else f"You bring {got}, which they are looking for.") if got else "Their skills cover part of what you are looking for."
+            if offered:
+                detail = ((f"You have {got}, which they are looking for." if second_person
+                           else f"They have {got}, which you are looking for.") if got
+                          else ("Your skills cover part of what they are looking for." if second_person
+                                else "Their skills cover part of what you are looking for."))
+            else:
+                detail = (f"They bring {got}, which you said you are looking for." if second_person
+                          else f"You bring {got}, which they are looking for.") if got else "Their skills cover part of what you are looking for."
         elif feat == "skill_affinity":
             detail = f"You work in the same area: {_join(list(dict.fromkeys(names_mine))[:4])}." if names_mine else "You work in the same area."
         elif feat == "experience":

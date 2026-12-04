@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="lab.css">
+<style>
+.step{position:relative;border-top:1px solid var(--line);padding-top:22px}
+.num{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.12em;color:var(--mute)}
+.big{font-size:120px;line-height:.9;letter-spacing:-.05em;font-weight:600;margin:10px 0 4px;font-feature-settings:"tnum"}
+.big small{font-size:20px;letter-spacing:-.01em;font-weight:500;color:var(--mute);margin-left:10px}
+.say{font-size:30px;line-height:1.15;letter-spacing:-.02em;font-weight:500;margin:12px 0 6px}
+.sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+.sheet .n{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mute);text-align:center;margin-top:-6px}
+.co{width:120px;font-size:13px}.co b{font-size:14px}
+</style>
+<div class="board dark" id="b">
+  <div class="eyebrow">SocialBrain · identity exploration · the print</div>
+  <h1>Watching it<br>look for you</h1>
+  <div class="lede">No orb, no pulse, no dots joining up. The engine works <b>on your own print, in front of you</b>: each line of yours lights when someone out there answers it, and the count beside it is real.</div>
+  <div class="row" style="margin-top:44px;gap:40px">
+    <div class="cell step"><div class="num">01 · YOU SAY IT</div><div class="say">“Find a cofounder who is strong in sales.”</div><p>Your print sits quiet. What you asked for is the coloured core.</p><div class="stage" id="s1"></div></div>
+    <div class="cell step"><div class="num">02 · IT READS EVERYONE</div><div class="big" id="n2"></div><p>people held against your print, line by line. A line turns colour when someone answers it.</p><div class="stage" id="s2"></div></div>
+  </div>
+  <div class="row" style="margin-top:36px;gap:40px">
+    <div class="cell step"><div class="num">03 · IT KEEPS WHAT RUNS BOTH WAYS</div><div class="big" id="n3"></div><p id="t3"></p><div class="sheet" id="s3"></div></div>
+    <div class="cell step"><div class="num">04 · ONE AT A TIME</div><div class="big">1</div><p id="t4"></p><div class="stage" id="s4"></div></div>
+  </div>
+  <div class="foot"><span>Counts are from this run of the engine on 150 synthetic members</span><span>3 / print</span></div>
+</div>
+<script src="print.js"></script><script src="data.js"></script><script src="lab.js"></script>
+<script>
+const me = DATA.me, mine = P.ridgesForMember(me), seed = P.hash32(me.user.id), F = DATA.all.funnel, hits = DATA.all.hits;
+printInto(document.getElementById('s1'), { w: 508, h: 500, R: 205, cy: 262, kind: 'whorl', seed, ridges: mine });
+document.getElementById('n2').innerHTML = F.members;
+const lit = mine.map((r) => { const h = hits[r.item.label]; return r.item.band === 'seeking' ? Object.assign({}, r, { color: h ? 'accent' : null }) : h ? Object.assign({}, r, { color: 'accent', cover: 1, style: 'solid', alpha: 1, w: Math.max(r.w, 0.25) }) : Object.assign({}, r, { alpha: 0.45 }); });
+const p2 = printInto(document.getElementById('s2'), { w: 508, h: 500, R: 196, cx: 200, cy: 262, kind: 'whorl', seed, ridges: lit });
+const hs = Object.entries(hits).sort((a, b) => b[1] - a[1]).slice(0, 6);
+callouts(p2, hs.map(([lab, n]) => { const k = kOf(mine, lab); return { k, nx: Math.min(0.5, 0.5 * (k + 0.5) * 1.04 / 40), title: n + (n === 1 ? ' person' : ' people'), sub: lab, acc: true }; }).filter((s) => s.k >= 0), 'r', 400, { gap: 50, top: 60, bottom: 470 });
+document.getElementById('n3').innerHTML = F.worth + '<small>worth your time</small>';
+document.getElementById('t3').textContent = F.answer_you + ' answer something of yours. ' + F.in_reach + ' of those are close enough to meet. ' + F.worth + ' are worth as much to them as to you.';
+for (const m of DATA.matches.slice(0, 8)) {
+  const l = P.pairLayout(mine, pairSpec(me, m.explanation));
+  const c = document.createElement('div'); c.innerHTML = '<div class="stage"></div><div class="n">' + l.crossing + ' across</div>'; document.getElementById('s3').appendChild(c);
+  printInto(c.firstChild, { w: 124, h: 150, R: 56, cy: 72, kind: P.KIND[m.explanation.for_intent] || 'whorl', seed: P.hash32(me.user.id + m.person.id), ridges: l.left, right: l.right, seam: 0.03, ghost: true, total: Math.max(42, l.left.length + 3) });
+}
+const m = DATA.matches[0], l = P.pairLayout(mine, pairSpec(me, m.explanation));
+document.getElementById('t4').textContent = m.person.display_name + '. ' + l.crossing + ' lines across. ' + m.timing.headline + '.';
+printInto(document.getElementById('s4'), { w: 508, h: 400, R: 165, cy: 206, kind: P.KIND[m.explanation.for_intent], seed: P.hash32(me.user.id + m.person.id), ridges: l.left, right: l.right, seam: 0.018, ghost: true, total: Math.max(42, l.left.length + 3) });
+</script>

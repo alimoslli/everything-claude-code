@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="lab.css">
+<style>
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.seat{text-align:center}.seat .stage{margin:0 auto}
+.seat .f{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.seat h3{font-size:21px;margin:3px 0 2px}.seat h3 u{text-decoration:none;color:var(--acc)}
+.seat p{font-size:14px}
+.table{border:1.5px solid var(--ink);border-radius:26px;padding:24px 34px;margin:18px 0;display:flex;align-items:center;gap:30px}
+.table .k{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);flex:none;width:150px;line-height:1.5}
+.table .v{font-size:31px;line-height:1.2;letter-spacing:-.025em;font-weight:600}
+.table .v span{color:var(--mute);font-weight:400}
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px -34px 0}
+.ph{position:relative;height:540px;border-radius:34px;border:1px solid var(--line);overflow:hidden;padding:20px 18px;font-size:12px}
+.ph.dark{background:#0b0c0f}.ph.light{background:#f7f2e8}
+.ph .top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px}
+.ph .top span{font-family:"JetBrains Mono",monospace;font-weight:400;font-size:9.5px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+.ph .stage{margin:0 auto}
+.ph .q{font-size:25px;line-height:1.08;letter-spacing:-.03em;font-weight:600;margin:26px 0 14px}
+.ph .q u{text-decoration:none;border-bottom:3px solid var(--acc);color:var(--acc)}
+.ph .q i{display:inline-block;width:2px;height:22px;background:var(--acc);vertical-align:-3px;margin-left:2px}
+.ph .hint{color:var(--mute);font-size:11.5px;line-height:1.4}
+.ph .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ph .chips span{border:1px solid var(--line);border-radius:99px;padding:6px 10px;font-size:11.5px}
+.ph .chips span.on{border-color:var(--acc);color:var(--acc)}.ph .chips span.later{border-style:dotted;color:var(--mute)}
+.ph .nar{margin-top:14px}
+.ph .nar div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:9px 0;font-size:13px}
+.ph .nar b{font-size:26px;letter-spacing:-.04em;font-weight:600;font-feature-settings:"tnum"}
+.ph .nar .on{color:var(--acc)}
+.ph h4{font-size:21px;line-height:1.08;letter-spacing:-.025em;font-weight:600;margin:0}.ph h4 u{text-decoration:none;color:var(--acc)}
+.ph ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:n}
+.ph ol li{counter-increment:n;padding:5px 0 5px 22px;border-top:1px solid var(--line);position:relative;font-size:11.5px;line-height:1.3}
+.ph ol li:before{content:counter(n);position:absolute;left:0;top:5px;font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--acc)}
+.ph ol li small{display:block;color:var(--mute);font-size:10.5px}
+.ph .press{position:absolute;left:18px;right:18px;bottom:18px;display:flex;align-items:center;gap:10px}
+.ph .pad{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
+.ph .press b{font-size:14px}.ph .press small{display:block;color:var(--mute);font-size:10.5px}
+.cap{margin-top:10px}.cap h3{font-size:16px}.cap p{font-size:13.5px}
+</style>
+<div class="board dark" id="b">
+  <div class="eyebrow">SocialBrain · identity exploration · your line</div>
+  <h1>What you bring<br>to the table</h1>
+  <div class="lede">The home screen is not a feed. It is <b>your table</b>: a seat for each somebody you wished for, and in the middle, what you bring. Seats fill with prints. Empty ones show the engine still looking.</div>
+  <div style="margin-top:34px"><div class="seats" id="top"></div>
+    <div class="table"><div class="k">What you bring<br>to the table</div><div class="v">Backend engineering<span>,</span> data engineering<span>,</span> Python<span>, and</span> a desk on Fridays<span>.</span></div></div>
+    <div class="seats" id="bot"></div></div>
+  <div class="rule"></div>
+  <h2>Getting to the table takes two questions</h2>
+  <p>The something comes first. Then the wish. Then you watch it narrow, and you press.</p>
+  <div class="phones">
+    <div><div class="ph dark" id="A"><div class="top">SocialBrain<span>1 of 2</span></div></div><div class="cap"><h3>What’s your something?</h3><p>Asked first. Each answer is a line in your print.</p></div></div>
+    <div><div class="ph dark" id="B"><div class="top">SocialBrain<span>2 of 2</span></div></div><div class="cap"><h3>Who do you wish you knew?</h3><p>Each wish is a seat at your table.</p></div></div>
+    <div><div class="ph dark" id="C"><div class="top">SocialBrain<span>looking</span></div></div><div class="cap"><h3>It narrows in front of you</h3><p>The real counts from this run. No spinner.</p></div></div>
+    <div><div class="ph light" id="D"><div class="top">SocialBrain<span>a seat is filling</span></div></div><div class="cap"><h3>Somebody for sales</h3><p>Their print beside yours, and why.</p></div></div>
+  </div>
+  <div class="foot"><span>Seats are the demo member’s real introductions and searches</span><span>2 / somebody for something</span></div>
+</div>
+<script src="print.js"></script><script src="data.js"></script><script src="lab.js"></script>
+<script>
+const me = DATA.me, mine = P.ridgesForMember(me), seed = P.hash32(me.user.id);
+const add = (id, html) => { const d = document.createElement('div'); d.innerHTML = html; const el = document.getElementById(id); while (d.firstChild) el.appendChild(d.firstChild); return el; };
+const con = (n) => DATA.connected.find((x) => x.other.display_name === n);
+const seat = (row, f, title, sub, draw) => { const c = document.createElement('div'); c.className = 'seat'; c.innerHTML = '<div class="stage"></div><div class="f">' + f + '</div><h3>' + title + '</h3><p>' + sub + '</p>'; document.getElementById(row).appendChild(c); draw(c.firstChild); };
+const person = (n, kind, forWhat) => (el) => { const c = con(n); printInto(el, { w: 200, h: 215, R: 88, cy: 110, kind, seed: P.hash32(c.other.id), ridges: ridgesForOther(flat(c.profile.items), forWhat), total: 26, ghostAll: true, ghostTo: 22 }); };
+seat('top', 'your somebody for', '<u>climbing</u>', 'Luca Keller · you both said yes', person('Luca Keller', 'arch', ['climbing', 'coffee']));
+seat('top', 'your somebody for', '<u>coffee at weekends</u>', 'Tariq Petrova · you both said yes', person('Tariq Petrova', 'arch', ['baking']));
+seat('top', 'a cofounder', '<u>and you are theirs</u>', 'Rania Weber · needs your data engineering', person('Rania Weber', 'whorl', ['coffee']));
+const mi = DATA.mission.result.matches[0], F = DATA.mfunnel;
+seat('bot', 'your somebody for', '<u>sales</u>', 'Found one. Mila Khalil is waiting for your yes.', (el) => printInto(el, { w: 200, h: 215, R: 88, cy: 110, kind: 'whorl', seed: P.hash32(mi.candidate.id), ridges: ridgesForOther([], ['sales']), total: 26, ghostAll: true, ghostTo: 22 }));
+seat('bot', 'your somebody for', 'marketing', 'Still looking. Nobody close enough yet.', (el) => printInto(el, { w: 200, h: 215, R: 88, cy: 110, kind: 'whorl', seed: 77123, ridges: [], total: 26, ghostAll: true, ghostTo: 22 }));
+seat('bot', 'an open seat', 'Wish for somebody', 'A tutor? A gym partner? Six seats, on purpose.', (el) => printInto(el, { w: 200, h: 215, R: 88, cy: 110, kind: 'loop', seed: 5531, ridges: [], total: 26, ghostAll: true, ghostTo: 14 }));
+// phones
+add('A', '<div class="q">I’m somebody for <u>backend engineering</u><i></i></div><div class="hint">What do people come to you for? What could you show someone? One at a time.</div><div class="chips"><span class="on">data engineering</span><span class="on">Python</span><span>playing piano</span><span>a desk on Fridays</span></div><div class="stage" style="margin-top:26px"></div><div class="hint" style="text-align:center">Your print, three lines in.</div>');
+printInto(document.querySelector('#A .stage'), { w: 200, h: 200, R: 84, cy: 100, kind: 'whorl', seed, ridges: mine.filter((r) => ['backend engineering', 'data engineering', 'python'].includes(r.item.label)), total: 30, ghostAll: true, ghostTo: 24, theme: 'dark' });
+add('B', '<div class="q">I wish I knew somebody for <u>sales</u><i></i></div><div class="hint">Or pick the kind of somebody:</div><div class="chips"><span class="on">a cofounder</span><span>a gym partner</span><span>a tutor</span><span>a mentor</span><span class="on">someone to climb with</span><span>someone to play music with</span><span>a friend in a new city</span><span class="later">a soulmate · opt-in, later</span></div>');
+add('C', '<div style="margin-top:16px" class="hint">“Somebody for sales, to start something with”</div><div class="nar"><div><span>people here</span><b>' + F.members + '</b></div><div><span>are somebody for sales</span><b>' + F.has + '</b></div><div><span>close enough to meet</span><b>' + F.near + '</b></div><div><span>free when you are</span><b>' + F.free + '</b></div><div class="on"><span>and want what you bring</span><b>' + F.both + '</b></div></div><div class="hint" style="margin-top:12px">The other ' + (F.has - F.near) + ' are in other cities. Say the word and it will look by video.</div>');
+const lay = P.pairLayout(mine, pairSpec(me, mi.explanation));
+const rs = lay.marks.filter((x) => x.cross).slice(0, 4).map((x) => '<li>' + x.text[0] + '<small>' + x.text[1] + '</small></li>').join('');
+add('D', '<div style="margin-top:14px;color:var(--mute);font-size:11px">' + mi.candidate.headline + '</div><h4>' + mi.candidate.display_name + ', your somebody for <u>sales</u></h4><div class="stage" style="margin-top:2px"></div><ol>' + rs + '</ol><div class="press"><div class="pad"><div class="stage"></div></div><div><b>Hold to say yes</b><small>They only ever learn of a yes.</small></div></div>');
+printInto(document.querySelector('#D .stage'), { w: 230, h: 180, R: 76, cy: 92, kind: 'whorl', seed: P.hash32(me.user.id + mi.candidate.id), ridges: lay.left, right: lay.right, seam: 0.022, ghost: true, total: Math.max(42, lay.left.length + 3), theme: 'light' });
+printInto(document.querySelector('#D .pad .stage'), { w: 40, h: 44, R: 19, cy: 23, kind: 'whorl', seed, ridges: mine.filter((_, i) => i % 3 === 0).map((r) => Object.assign({}, r, { color: 'accent', w: 0.3, cover: 1, style: 'solid' })), total: 13, theme: 'light', grain: 0 });
+</script>

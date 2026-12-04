@@ -483,3 +483,61 @@ def test_the_one_who_gains_more_always_has_something_new_to_show(db, make_user):
     identity.set_intent(db, mentee.id, "job", "", [], [])
     hire = Engine(db).score_pair(boss.id, mentee.id)
     assert "new" not in hire.ab.evidence and "new" not in hire.ba.evidence
+
+
+def test_someone_looking_for_a_job_is_explained_the_right_way_round_and_keeps_what_is_not_shared(db, make_user):
+    """A job seeker gains when their skills cover what the other needs. The explanation has to
+    say whose skill it is, and must not name one the seeker marked as for matching only."""
+    hirer = make_user("Hirer", email_verified=True, **BERLIN)
+    identity.add_attribute(db, hirer.id, "skill", "backend engineering")
+    identity.set_intent(db, hirer.id, "cofounder", "", ["sales"], [])
+    seeker = make_user("Seeker", email_verified=True, **BERLIN)
+    sales = identity.add_attribute(db, seeker.id, "skill", "sales")
+    identity.set_intent(db, seeker.id, "job", "", [], [])
+
+    e = Engine(db)
+    m = e.score_pair(hirer.id, seeker.id)
+    assert m.ba.intent_pair[0] == "job" and m.ba.features["skill_complement"] > 0.5
+    to_hirer, to_seeker = explain(e, m, hirer.id), explain(e, m, seeker.id)
+    theirs = next(r for r in to_hirer["for_them"] if r["feature"] == "skill_complement")
+    assert theirs["detail"] == "They have sales, which you are looking for."
+    assert theirs["evidence"][0]["theirs"] == "sales"
+    own = next(r for r in to_seeker["reasons"] if r["feature"] == "skill_complement")
+    assert own["detail"] == "You have sales, which they are looking for."
+
+    identity.set_visibility(db, seeker.id, sales.id, "matching")  # used to match, never shown
+    e = Engine(db)
+    told = explain(e, e.score_pair(hirer.id, seeker.id), hirer.id)
+    assert "sales" not in " ".join(r["detail"] for r in told["for_them"] if r["feature"] == "skill_complement")
+    assert all(not r["evidence"] for r in told["for_them"] if r["feature"] == "skill_complement")
+
+
+def test_the_search_can_be_shown_as_counts_and_names_nobody(db, make_user):
+    """An interface should be able to show the engine working with real numbers. The counts are
+    nested, they describe the ranking without changing it, and nobody is named in them."""
+    from socialbrain.matching.engine import MissionSpec
+    from socialbrain.matching.narrow import narrow
+
+    me = founder(db, make_user, "Asker")
+    identity.set_intent(db, me.id, "cofounder", "", ["sales"], [])
+    near = founder(db, make_user, "Near")
+    identity.add_attribute(db, near.id, "skill", "sales")
+    far = make_user("Far", email_verified=True, city="Lisbon", lat=38.72, lon=-9.14, remote_ok=False, max_distance_km=20)
+    identity.add_attribute(db, far.id, "skill", "sales")
+    identity.set_intent(db, far.id, "cofounder", "", [], [])
+    other = founder(db, make_user, "Other")
+    identity.add_attribute(db, other.id, "skill", "illustration")
+
+    e = Engine(db)
+    out = narrow(e, me.id, MissionSpec(kind="cofounder", seeking=["skill:sales"]))
+    counts = {s["key"]: s["count"] for s in out["steps"]}
+    assert counts["people"] == 3 and counts["answer"] == 2  # two of the three have sales
+    assert counts["reach"] == 1 and counts["both"] <= counts["reach"]  # one will not travel or meet remotely
+    assert [s["count"] for s in out["steps"]] == sorted((s["count"] for s in out["steps"]), reverse=True)
+    assert "sales" in out["steps"][1]["label"]
+    text = str(out)
+    assert not any(n in text for n in ("Near", "Far", "Other", near.id, far.id, other.id))
+    assert e.recommend(me.id, k=5)[0].b == near.id  # the ranking itself is untouched
+
+    standing = narrow(e, me.id)
+    assert standing["steps"][0]["count"] == 3 and standing["steps"][1]["key"] == "answer"

@@ -35,6 +35,7 @@ from ..introductions import service as intros
 from ..learning import outcomes as learning
 from ..matching.engine import Engine
 from ..matching.explain import explain
+from ..matching.narrow import narrow
 from ..models import (
     ApprovalRequest,
     Attribute,
@@ -561,6 +562,14 @@ def create_app() -> FastAPI:
             "ranking": "engine + learned from consented outcomes" if model else "engine",
             "hint": hint,
         }
+
+    @app.get("/api/matches/narrowing")
+    def narrowing(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        """The search as counts: everyone, who answers, who is in reach, who it is worth it to."""
+        consent.require(db, user.id, "feature:matching")
+        out = narrow(cache.get(db), user.id)
+        audit.record(db, user.id, "agent:matching", "matches.narrowing", "", {"scored": out["scored"]})
+        return out
 
     @app.post("/api/matches/{candidate_id}/introduce")
     def introduce(candidate_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:

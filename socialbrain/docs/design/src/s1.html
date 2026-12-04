@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="lab.css">
+<style>
+.hook{font-size:44px;line-height:1.12;letter-spacing:-.03em;font-weight:500;max-width:1000px;margin:8px 0 0}
+.hook em{font-style:normal;color:var(--acc)}
+.by{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:14px}
+.q{border-top:1.5px solid var(--ink);padding-top:16px}
+.q .k{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.q .s{font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:600;margin:14px 0 10px}
+.q .s u{text-decoration:none;border-bottom:5px solid var(--acc);color:var(--acc);padding:0 4px 2px}
+.q ul{list-style:none;margin:12px 0 0;padding:0;font-size:19px;line-height:1.7;color:var(--mute)}
+.q ul u{text-decoration:none;border-bottom:2px solid var(--line);color:var(--ink)}
+.sb{display:flex;gap:26px;margin-top:26px}
+.sb .cell h3{font-size:22px;margin-top:4px}.sb .cell h3 u{text-decoration:none;color:var(--acc)}
+.sb .who{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.roles{font-size:54px;line-height:1.08;letter-spacing:-.035em;font-weight:600;margin-top:6px}
+.roles span{color:var(--mute)}.roles i{font-style:normal;border-bottom:4px dotted var(--acc);color:var(--acc)}
+.note{margin-top:14px;font-size:16px;max-width:900px}
+</style>
+<div class="board light" id="b">
+  <div class="eyebrow">SocialBrain · identity exploration · your line</div>
+  <h1>Somebody<br>for something.</h1>
+  <div class="hook">“Ever wished you knew somebody for something? Find them here. <em>But what’s your something?</em>”</div>
+  <div class="by">Your words. They are the product, said the way a person would say it.</div>
+  <div class="rule"></div>
+  <div class="row" style="gap:44px">
+    <div class="cell q"><div class="k">Question one · the wish</div><div class="s">I wish I knew somebody for <u>sales</u>.</div>
+      <ul id="w"></ul></div>
+    <div class="cell q"><div class="k">Question two · what you bring to the table</div><div class="s">I’m somebody for <u>backend engineering</u>.</div>
+      <ul id="g"></ul></div>
+  </div>
+  <p class="note" style="margin-top:22px">That is the whole engine in two blanks. A wish is matched to someone’s something, and their wish to yours. You cannot fill in the first without the second: nobody takes a seat without bringing something.</p>
+  <div class="rule"></div>
+  <h2>The print is the somebody. The word is the something.</h2>
+  <p>So a person is never a profile. A person is a print and what they are for. Three from the live demo:</p>
+  <div class="sb" id="sb"></div>
+  <div class="rule"></div>
+  <div class="k eyebrow">The line for the front door</div>
+  <div class="roles">Find your future cofounder, gym partner, tutor<span>,</span> <i>or your soulmate</i><span>.</span></div>
+  <p class="note">One thing to decide before this goes on a poster: “soulmate” puts dating in the headline. So far the rule has been not a dating app, with romance as something two people each switch on later. The dotted version says that honestly. Your call.</p>
+  <div class="foot"><span>Wishes and somethings are the demo member’s real needs and skills</span><span>1 / somebody for something</span></div>
+</div>
+<script src="print.js"></script><script src="data.js"></script><script src="lab.js"></script>
+<script>
+const me = DATA.me, mine = P.ridgesForMember(me);
+const wishes = ['marketing', 'product management', 'climbing at the weekend'];
+document.getElementById('w').innerHTML = wishes.map((x) => '<li>…somebody for <u>' + x + '</u></li>').join('');
+const gives = ['data engineering', 'Python', 'a desk in our co-working space on Fridays'];
+document.getElementById('g').innerHTML = gives.map((x) => '<li>…and for <u>' + x + '</u></li>').join('');
+const card = (title, who, sub, draw) => { const c = document.createElement('div'); c.className = 'cell'; c.innerHTML = '<div class="stage"></div><div class="who">' + who + '</div><h3>' + title + '</h3><p style="font-size:15px">' + sub + '</p>'; document.getElementById('sb').appendChild(c); draw(c.firstChild); };
+const mi = DATA.mission.result.matches[0], l1 = P.pairLayout(mine, pairSpec(me, mi.explanation));
+card('Your somebody for <u>sales</u>', mi.candidate.display_name, mi.candidate.headline + '. Free when you are, 6 km away.', (el) => printInto(el, { w: 330, h: 330, R: 138, cy: 168, kind: 'whorl', seed: P.hash32(me.user.id + mi.candidate.id), ridges: l1.left, right: l1.right, seam: 0.02, ghost: true, total: Math.max(42, l1.left.length + 3) }));
+const lu = DATA.matches.find((x) => x.person.display_name === 'Luca Keller'), l2 = P.pairLayout(mine, pairSpec(me, lu.explanation));
+card('Your somebody for <u>climbing</u>', 'Luca Keller', 'And coffee after. Ask about table tennis.', (el) => printInto(el, { w: 330, h: 330, R: 138, cy: 168, kind: 'arch', seed: P.hash32(me.user.id + lu.person.id), ridges: l2.left, right: l2.right, seam: 0.02, ghost: true, total: Math.max(42, l2.left.length + 3) }));
+const ra = DATA.matches.find((x) => x.person.display_name === 'Rania Weber'), l3 = P.pairLayout(mine, pairSpec(me, ra.explanation));
+card('You are their somebody for <u>data engineering</u>', 'Rania Weber', 'It runs both ways, or it is not an introduction.', (el) => printInto(el, { w: 330, h: 330, R: 138, cy: 168, kind: 'whorl', seed: P.hash32(me.user.id + ra.person.id), ridges: l3.left, right: l3.right, seam: 0.02, ghost: true, total: Math.max(42, l3.left.length + 3) }));
+</script>

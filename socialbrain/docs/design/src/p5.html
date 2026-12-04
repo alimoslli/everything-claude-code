@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="lab.css">
+<style>
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:40px -34px 0}
+.ph{position:relative;height:590px;border-radius:34px;border:1px solid var(--line);overflow:hidden;padding:20px 18px;font-size:12px}
+.ph.dark{background:#0b0c0f}.ph.light{background:#f7f2e8}
+.ph .top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px;letter-spacing:-.01em}
+.ph .top span{font-family:"JetBrains Mono",monospace;font-weight:400;font-size:9.5px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+.ph .stage{margin:0 auto}
+.ph h4{font-size:21px;line-height:1.08;letter-spacing:-.025em;font-weight:600;margin:0}
+.ph .q{font-size:22px;line-height:1.1;letter-spacing:-.03em;font-weight:600;text-align:center;margin:4px 0 12px}
+.ph .in{border-bottom:1.5px solid var(--ink);padding:8px 0;font-size:13px;color:var(--mute);display:flex;justify-content:space-between}
+.ph .in i{display:inline-block;width:1.5px;height:15px;background:var(--acc);vertical-align:-3px;margin-right:4px}
+.ph .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.ph .chips span{border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:10.5px;color:var(--mute)}
+.ph .bn{font-size:54px;font-weight:600;letter-spacing:-.05em;line-height:.9}
+.ph .fun{margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:10px;line-height:1.75;color:var(--mute)}
+.ph .fun b{color:var(--ink);font-weight:500;display:inline-block;width:30px}.ph .fun .on b,.ph .fun .on{color:var(--acc)}
+.ph ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:n}
+.ph ol li{counter-increment:n;padding:5px 0 5px 22px;border-top:1px solid var(--line);position:relative;font-size:11.5px;line-height:1.3}
+.ph ol li:before{content:counter(n);position:absolute;left:0;top:5px;font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--acc)}
+.ph ol li small{display:block;color:var(--mute);font-size:10.5px}
+.ph .press{position:absolute;left:18px;right:18px;bottom:18px;display:flex;align-items:center;gap:10px}
+.ph .pad{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
+.ph .press b{font-size:14px;letter-spacing:-.01em}.ph .press small{display:block;color:var(--mute);font-size:10.5px}
+.ph .msg{border:1px solid var(--line);border-radius:14px;padding:10px 11px;font-size:11.5px;line-height:1.4;margin-top:8px}
+.ph .msg small{display:block;font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.ph .btn{margin-top:8px;border:1.5px solid var(--ink);border-radius:99px;padding:8px;text-align:center;font-weight:600;font-size:12px}
+.ph .out{position:absolute;left:18px;right:18px;bottom:16px;text-align:center;color:var(--mute);font-size:11px}
+.cap{margin-top:10px}.cap h3{font-size:16px}.cap p{font-size:13.5px}
+.cnt{position:absolute;font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--acc)}
+</style>
+<div class="board dark" id="b">
+  <div class="eyebrow">SocialBrain · identity exploration · the print</div>
+  <h1>The print<br>as the whole app</h1>
+  <div class="lede">Four screens, and that is nearly all of it. <b>You tell it who. You watch it look. You press. It gets out of the way.</b> Night and paper are the two modes you picked.</div>
+  <div class="phones">
+    <div><div class="ph dark" id="A"><div class="top">SocialBrain<span>39 lines</span></div></div><div class="cap"><h3>Tell it who</h3><p>One question. Your print is the only picture on the screen.</p></div></div>
+    <div><div class="ph dark" id="B"><div class="top">SocialBrain<span>looking</span></div></div><div class="cap"><h3>Watch it look</h3><p>Lines light as people answer them. The number falls to the few worth meeting.</p></div></div>
+    <div><div class="ph light" id="C"><div class="top">SocialBrain<span>1 of 11</span></div></div><div class="cap"><h3>Read why, then press</h3><p>The reasons are the numbered lines. No photo, no feed, no swiping.</p></div></div>
+    <div><div class="ph light" id="D"><div class="top">SocialBrain<span>connected</span></div></div><div class="cap"><h3>It steps back</h3><p>A first line to edit, the choice to open up, and then it is yours.</p></div></div>
+  </div>
+  <div class="foot"><span>Sketches, not the build · every number and sentence is from the live demo</span><span>5 / print</span></div>
+</div>
+<script src="print.js"></script><script src="data.js"></script><script src="lab.js"></script>
+<script>
+const me = DATA.me, mine = P.ridgesForMember(me), seed = P.hash32(me.user.id), F = DATA.all.funnel, hits = DATA.all.hits;
+const add = (id, html) => { const d = document.createElement('div'); d.innerHTML = html; const el = document.getElementById(id); while (d.firstChild) el.appendChild(d.firstChild); return el; };
+// A
+add('A', '<div class="stage" style="margin-top:26px"></div><div class="q">Who do you want<br>to meet?</div><div class="in"><span><i></i>a cofounder who is strong in sales</span><span>↵</span></div><div class="chips"><span>someone to climb with at weekends</span><span>a mentor in climate</span><span>a pianist to learn from</span></div>');
+printInto(document.querySelector('#A .stage'), { w: 230, h: 270, R: 108, cy: 136, kind: 'whorl', seed, ridges: mine, theme: 'dark' });
+// B
+const lit = mine.map((r) => { const h = hits[r.item.label]; return h ? Object.assign({}, r, { color: 'accent', cover: 1, style: 'solid', alpha: 1, w: Math.max(r.w, 0.26) }) : Object.assign({}, r, { color: null, alpha: 0.4 }); });
+add('B', '<div style="margin-top:14px;font-size:13px;color:var(--mute)">“A cofounder who is strong in sales”</div><div class="stage" style="margin-top:6px"></div><div class="bn">' + F.answer_you + '</div><div style="color:var(--mute);font-size:12px;margin-top:2px">answer something of yours</div><div class="fun"><div><b>' + F.members + '</b>people read</div><div class="on"><b>' + F.answer_you + '</b>answer a line of yours</div><div><b>' + F.in_reach + '</b>close enough to meet</div><div><b>' + F.worth + '</b>worth it both ways</div></div>');
+printInto(document.querySelector('#B .stage'), { w: 230, h: 250, R: 100, cy: 126, kind: 'whorl', seed, ridges: lit, theme: 'dark' });
+// C
+const m = DATA.matches.find((x) => x.person.display_name === 'Rania Weber'), e = m.explanation, lay = P.pairLayout(mine, pairSpec(me, e));
+const rs = lay.marks.filter((x) => x.cross).slice(0, 4).map((x) => '<li>' + x.text[0] + '<small>' + x.text[1] + '</small></li>').join('');
+const nw = (e.context.find((c) => c.feature === 'new') || {}).labels;
+add('C', '<div style="margin-top:14px;color:var(--mute);font-size:11px">' + e.headline + ' · ' + m.timing.headline.toLowerCase() + '</div><h4>' + m.person.display_name + '</h4><div class="stage" style="margin-top:2px"></div><div style="font-family:JetBrains Mono,monospace;font-size:9.5px;letter-spacing:.08em;color:var(--acc);text-transform:uppercase">' + lay.crossing + ' lines across</div><ol>' + rs + '</ol>' + (nw ? '<div style="margin-top:6px;font-size:11px;color:var(--mute)">Something new: ask about <b style="color:var(--ink)">' + nw[0] + '</b>.</div>' : '') + '<div class="press"><div class="pad"><div class="stage"></div></div><div><b>Hold to say yes</b><small>They only ever learn of a yes.</small></div></div>');
+printInto(document.querySelector('#C .stage'), { w: 230, h: 200, R: 84, cy: 102, kind: P.KIND[e.for_intent], seed: P.hash32(me.user.id + m.person.id), ridges: lay.left, right: lay.right, seam: 0.022, ghost: true, total: Math.max(42, lay.left.length + 3), theme: 'light' });
+printInto(document.querySelector('#C .pad .stage'), { w: 40, h: 44, R: 19, cy: 23, kind: 'whorl', seed, ridges: mine.filter((_, i) => i % 3 === 0).map((r) => Object.assign({}, r, { color: 'accent', w: 0.3, cover: 1, style: 'solid' })), total: 13, theme: 'light', grain: 0 });
+// D
+const name = 'Tariq Petrova', tm = DATA.matches.find((x) => x.person.display_name === name), con = DATA.connected.find((x) => x.other.display_name === name);
+const l2 = P.pairLayout(mine, pairSpec(me, tm.explanation, { items: flat(con.profile.items) }));
+add('D', '<div style="margin-top:14px;color:var(--mute);font-size:11px">You both said yes</div><h4>You and Tariq</h4><div class="stage" style="margin-top:2px"></div><div class="msg"><small>A first line · yours to edit</small>' + con.opener.text + '</div><div class="btn">Open my whole print to Tariq</div><div class="out">From here it is yours. We are out of it.</div>');
+printInto(document.querySelector('#D .stage'), { w: 230, h: 200, R: 84, cy: 102, kind: P.KIND[tm.explanation.for_intent], seed: P.hash32(me.user.id + tm.person.id), ridges: l2.left, right: l2.right, seam: 0, ghost: true, total: Math.max(42, l2.left.length + 3), theme: 'light' });
+</script>

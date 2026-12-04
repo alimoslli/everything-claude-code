@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="lab.css">
+<style>.who{position:absolute;top:26px;font-size:15px;color:var(--mute)}.who b{display:block;font-size:26px;letter-spacing:-.02em;color:var(--ink);font-weight:600}
+.co b i{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:12px;border:1px solid currentColor;border-radius:99px;padding:1px 6px;margin-right:8px;vertical-align:2px}
+.mini h3{margin-top:6px}.mini .n{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}</style>
+<div class="board dark" id="b">
+  <div class="eyebrow">SocialBrain · identity exploration · the print</div>
+  <h1>Two prints,<br>one seam</h1>
+  <div class="lede">A match is two prints pressed side by side: yours, and as much of theirs as you have been shown so far. <b>Every line that runs across the seam is a reason the engine found.</b> Nothing else is in colour. The faint lines are the rest of Luca, not shown until you both say yes.</div>
+  <div class="stage" id="main" style="margin:20px 0 0 -72px">
+    <div class="who" style="left:72px">You<b>Alex Demo</b></div>
+    <div class="who" style="right:72px;text-align:right">Possible activity partner<b>Luca Keller</b></div>
+  </div>
+  <div class="rule"></div>
+  <h2>Every match gets its own, and you can read it at a glance</h2>
+  <p>Three more from the same run. Many lines across is a strong match. A broken line across is a near miss the engine still counted.</p>
+  <div class="row" style="margin-top:22px" id="more"></div>
+  <div class="foot"><span>Drawn by code from /api/matches · the lines are the engine's own evidence</span><span>2 / print</span></div>
+</div>
+<script src="print.js"></script><script src="data.js"></script><script src="lab.js"></script>
+<script>
+const me = DATA.me, mine = P.ridgesForMember(me);
+const m = DATA.matches.find((x) => x.person.display_name === 'Luca Keller'), e = m.explanation;
+const lay = P.pairLayout(mine, pairSpec(me, e));
+const pr = printInto(document.getElementById('main'), { w: 1200, h: 880, R: 380, cx: 600, cy: 470, kind: P.KIND[e.for_intent] || 'whorl', seed: P.hash32(me.user.id + m.person.id), ridges: lay.left, right: lay.right, seam: 0.016, ghost: true, total: Math.max(42, lay.left.length + 3) });
+let n = 0;
+const cr = lay.marks.filter((x) => x.cross).map((x) => ({ k: x.k, nx: -0.06 - 0.05 * (n++ % 3), title: '<i>' + n + '</i>' + x.text[0], sub: x.text[1], acc: true }));
+callouts(pr, cr, 'l', 262, { gap: 76, top: 150, bottom: 760 });
+callouts(pr, lay.marks.filter((x) => x.fresh).map((x, i) => ({ k: x.k, nx: 0.12 + 0.1 * i, title: x.text[0], sub: x.text[1], acc: x.lead })), 'r', 940, { gap: 76, top: 170, bottom: 760 });
+document.title = lay.crossing + ' crossing';
+for (const name of ['Rania Weber', 'Tariq Petrova', 'Hana Petrova']) {
+  const mm = DATA.matches.find((x) => x.person.display_name === name); if (!mm) continue;
+  const ee = mm.explanation, l2 = P.pairLayout(mine, pairSpec(me, ee));
+  const c = document.createElement('div'); c.className = 'cell mini';
+  c.innerHTML = '<div class="stage"></div><div class="n">' + l2.crossing + ' lines across</div><h3>' + name + '</h3><p style="font-size:14px">' + ee.headline + '. ' + (ee.balance === 'balanced' ? 'Worth about the same to both.' : ee.balance.replace(/^s/, 'S') + '.') + '</p>';
+  document.getElementById('more').appendChild(c);
+  printInto(c.firstChild, { w: 330, h: 330, R: 140, cy: 168, kind: P.KIND[ee.for_intent] || 'whorl', seed: P.hash32(me.user.id + mm.person.id), ridges: l2.left, right: l2.right, seam: 0.02, ghost: true, total: Math.max(42, l2.left.length + 3) });
+}
+</script>

@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="lab.css">
+<style>.st h3{margin-top:8px;font-size:22px}.st .tag{margin-bottom:6px}.hold{display:flex;gap:28px;margin-top:22px}.hold .cell p{font-size:15px}</style>
+<div class="board light" id="b">
+  <div class="eyebrow">SocialBrain · identity exploration · the print</div>
+  <h1>Opening up,<br>and saying yes</h1>
+  <div class="lede">There is no profile to browse. <b>Their half of the print fills in as the two of you agree to more.</b> Same pair at each stage, from the live demo: Alex and Tariq.</div>
+  <div class="row" style="margin-top:36px;gap:18px" id="stages"></div>
+  <div class="rule"></div>
+  <h2>Yes is a thumb, held</h2>
+  <p>You press and hold on your half. It inks from the core outwards while you hold; let go early and nothing is sent. They never learn of a no. When both have pressed, the seam closes and the print is whole.</p>
+  <div class="hold" id="hold"></div>
+  <div class="foot"><span>Stages are the product's own: suggested, connected, open · reveal.py</span><span>4 / print</span></div>
+</div>
+<script src="print.js"></script><script src="data.js"></script><script src="lab.js"></script>
+<script>
+const me = DATA.me, mine = P.ridgesForMember(me), name = 'Tariq Petrova';
+const m = DATA.matches.find((x) => x.person.display_name === name), e = m.explanation, sd = P.hash32(me.user.id + m.person.id), kind = P.KIND[e.for_intent];
+const con = DATA.connected.find((x) => x.other.display_name === name), op = DATA.open.find((x) => x.other.display_name === name);
+const stages = [
+  ['Suggested', 'Before either of you answers', 'A name and the lines that cross. The rest of them is there, unread.', null, true],
+  ['Connected', 'After you both said yes', con ? flat(con.profile.items).length + ' of their lines appear: the parts that relate to why you met.' : '', con && flat(con.profile.items), true],
+  ['Open', 'When you both choose to', op ? 'All ' + flat(op.profile.items).length + ' lines they share with anyone, never the private ones. Their print is smaller than yours: they have told it less.' : '', op && flat(op.profile.items), false],
+];
+for (const [t, when, text, items, ghost] of stages) {
+  const l = P.pairLayout(mine, pairSpec(me, e, { items: items || [] }));
+  const c = document.createElement('div'); c.className = 'cell st';
+  c.innerHTML = '<div class="stage"></div><span class="tag">' + when + '</span><h3>' + t + '</h3><p>' + text + '</p>'; document.getElementById('stages').appendChild(c);
+  printInto(c.firstChild, { w: 340, h: 400, R: 158, cy: 204, kind, seed: sd, ridges: l.left, right: l.right, seam: t === 'Suggested' ? 0.03 : 0.012, ghost, total: Math.max(42, l.left.length + 3) });
+}
+const l0 = P.pairLayout(mine, pairSpec(me, e, {}));
+const acc = (list, f) => list.map((r, i) => (r && i / list.length < f ? Object.assign({}, r, { color: 'accent' }) : r));
+const hold = [
+  ['You press', 'Half a second in. Your half is inking from the core.', acc(l0.left, 0.45), l0.right, 0.03, true],
+  ['You held', 'Sent. They see nothing change unless they press too.', acc(l0.left, 1.1), l0.right, 0.03, true],
+  ['They held too', 'The seam closes. A first message is drafted from the lines that cross, and the app steps back.', acc(l0.left, 1.1), acc(P.pairLayout(mine, pairSpec(me, e, { items: flat(con.profile.items) })).right, 1.1), 0, false],
+];
+for (const [t, text, L, R, seam, ghost] of hold) {
+  const c = document.createElement('div'); c.className = 'cell'; c.innerHTML = '<div class="stage"></div><h3>' + t + '</h3><p>' + text + '</p>'; document.getElementById('hold').appendChild(c);
+  printInto(c.firstChild, { w: 250, h: 290, R: 112, cy: 146, kind, seed: sd, ridges: L, right: R, seam, ghost, total: Math.max(42, L.length + 3) });
+}
+const kept = mine.concat([{ item: { label: 'Tariq', band: 'met' }, w: 0.26, cover: 1, style: 'solid', alpha: 1, color: 'accent' }]).map((r) => (r.item.band === 'seeking' ? Object.assign({}, r, { color: null }) : r));
+const c = document.createElement('div'); c.className = 'cell'; c.innerHTML = '<div class="stage"></div><h3>Afterwards</h3><p>One line of theirs stays on the edge of your print. The people you met are part of what you are.</p>'; document.getElementById('hold').appendChild(c);
+printInto(c.firstChild, { w: 250, h: 290, R: 112, cy: 146, kind: 'whorl', seed: P.hash32(me.user.id), ridges: kept, total: 42 });
+</script>

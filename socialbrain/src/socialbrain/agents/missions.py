@@ -31,6 +31,7 @@ from ..integrations.service import IntegrationService
 from ..introductions import service as intros
 from ..matching.engine import Engine, Match, MissionSpec
 from ..matching.explain import explain
+from ..matching.narrow import narrow
 from ..matching.optimize import form_group
 from ..models import AgentAction, ApprovalRequest, MemoryItem, Mission, User, utcnow
 from ..privacy import audit, consent
@@ -286,6 +287,7 @@ class MissionRunner:
             notes.append("The search failed and was stopped. Nothing was sent to anyone.")
             return finish("failed")
         screened = o.call("trust", "trust.screen", matches=search.value).value or []
+        result["narrowing"] = narrow(self.engine, user.id, spec)  # the same search, as counts to show
         # Keep only people who are a real answer to this request. A mission that names a skill
         # or a topic should return fewer people rather than pad the list with weak ones.
         if screened:

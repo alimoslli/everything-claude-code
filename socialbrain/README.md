@@ -57,7 +57,7 @@ A ten-minute tour:
 Other commands:
 
 ```bash
-python -m pytest                 # 142 tests
+python -m pytest                 # 144 tests
 socialbrain benchmark --learning # engine against baselines on fresh synthetic populations
 socialbrain resilience           # what survives when providers disappear
 socialbrain timeline             # weeks of joins, dates and busy periods: does timing matter?
@@ -121,6 +121,7 @@ More in [docs/screenshots](docs/screenshots/).
 | Staged profiles | `introductions/reveal.py` | Working. Before both said yes: a name and the reasons. After: the part of each profile that relates to why the two met. Everything only when both chose to open up. |
 | Something in return | `matching/engine.py`, `identity/` | Working. A member can list what they offer that is not a skill. It evens out an exchange of help, up to parity at most; it never applies to friendship or activities. |
 | Something new | `matching/engine.py`, `matching/explain.py` | Working. The person who gains more from a match usually knows something the other does not (a skill, an interest, music). The engine finds it, raises the other side's value by up to 10% (never past parity, never for hiring) and tells them what to ask about. |
+| The search, in numbers | `matching/narrow.py`, `GET /api/matches/narrowing` | Working. How many people there are, how many answer what you asked, how many of those you could actually meet, and for how many it is worth it both ways. Counts only: nobody who is not suggested is named. Also returned with every "Ask". Not yet shown in the test web app. |
 | First message | `introductions/opener.py` | Working, from templates. Drafted from the reasons for the introduction, shown only after both said yes; the member edits and sends it. |
 | Safety | `safety/` | Working. Adults only, a slot for an identity check (real person, one account), private reports, account holds, removal with no way back. The identity check itself is simulated. |
 | Validation plan | [doc](docs/validation-plan.md) | Protocol for the 50–100 person study; the funnel metrics it needs are already recorded. |

@@ -84,7 +84,7 @@ The diagram is in [architecture.md](architecture.md), section "The engine loop".
 ## What exists today
 
 A working prototype of about 15,000 lines: a Python package, an HTTP API, a small web app and
-142 tests. It runs offline on a laptop with synthetic members.
+144 tests. It runs offline on a laptop with synthetic members.
 
 | Area | State |
 |---|---|
@@ -133,8 +133,9 @@ risk, and closing it is the next milestone.
 2. **A language model behind "Ask" and onboarding.** The interface is provider-neutral
    (`agents/llm.py`); the plan is an open-source model trained for this job. It reads what a
    member says and proposes profile items and needs; it never decides who meets whom.
-3. **The real interface.** A design direction exists (a social home that shows the engine
-   working, bright and minimal). Not built.
+3. **The real interface.** Not built and not decided. The explorations so far, with what was
+   rejected and why, are in [design/](design/README.md). The engine already returns the real
+   counts of a search (`matching/narrow.py`) so an interface can show it working.
 4. **Production basics.** PostgreSQL, a managed key service, email verification, rate
    limiting, abuse reporting, messaging after an introduction, mobile.
 

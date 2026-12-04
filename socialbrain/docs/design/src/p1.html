@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="lab.css">
+<div class="board light" id="b">
+  <div class="eyebrow">SocialBrain · identity exploration · the print</div>
+  <h1>The print</h1>
+  <div class="lede">Everyone here has one. It is drawn from what you told SocialBrain, so no two are alike, and <b>every line in it is one true thing about you.</b> This one is the demo member's, from the live engine.</div>
+  <div class="stage" id="main" style="margin:8px 0 0 -72px"></div>
+  <div class="rule"></div>
+  <div class="row">
+    <div class="cell"><h2>Three kinds, like real ones</h2><p>A print takes its pattern from what you came for.</p>
+      <div class="row" style="margin-top:18px;gap:8px" id="kinds"></div></div>
+    <div class="cell"><h2>It grows as you do</h2><p>A new member starts with a few lines. Each thing you add is one more.</p>
+      <div class="row" style="margin-top:18px;gap:8px" id="grow"></div></div>
+  </div>
+  <div class="foot"><span>Drawn by code from /api/me · 39 lines · nothing here is decoration</span><span>1 / print</span></div>
+</div>
+<script src="print.js"></script><script src="data.js"></script><script src="lab.js"></script>
+<script>
+const me = DATA.me, ridges = P.ridgesForMember(me), seed = P.hash32(me.user.id);
+const pr = printInto(document.getElementById('main'), { w: 1200, h: 860, R: 372, cx: 600, cy: 440, kind: 'whorl', seed, ridges });
+const B = (b) => bandRange(ridges, b), mid = (r) => Math.round((r[0] + r[1]) / 2);
+const count = (b) => ridges.filter((r) => r.item.band === b).length;
+callouts(pr, [
+  { k: mid(B('when')), nx: -0.5, title: 'Where and when', sub: 'Berlin. Weekday evenings, weekend mornings.' },
+  { k: mid(B('music')), nx: -0.44, title: 'What you listen to', sub: count('music') + ' lines, most from Spotify.' },
+  { k: mid(B('interest')), nx: -0.36, title: 'What you love', sub: 'Climbing, coffee, climate tech.' },
+  { k: mid(B('made')), nx: -0.28, title: 'What you have made', sub: 'Three projects and one goal.' },
+  { k: mid(B('skill')), nx: -0.19, title: 'What you can do', sub: count('skill') + ' lines. Backend, data, Python.' },
+  { k: mid(B('seeking')), nx: -0.05, title: 'What you are looking for', sub: 'At the core, in colour. A cofounder, sales, marketing, people to climb with.', acc: true },
+], 'l', 262, { gap: 84, top: 70, bottom: 800 });
+callouts(pr, [
+  { k: kOf(ridges, 'miles davis'), nx: 0.3, title: 'A heavier line is confirmed', sub: 'Miles Davis. Your Spotify says so.' },
+  { k: kOf(ridges, 'rust'), nx: 0.14, title: 'A broken line is a guess', sub: 'Rust, read from GitHub. It waits for your yes and no one else sees it.' },
+  { k: kOf(ridges, 'sourdough baking'), nx: 0.44, title: 'A dotted line is private', sub: 'Sourdough baking. Only you ever see this one.' },
+  { k: kOf(ridges, 'a desk in our co-working space on Fridays'), nx: 0.6, title: 'What you offer back', sub: 'A desk in your co-working space on Fridays.' },
+  { k: kOf(ridges, 'identity check'), nx: 0.08, bottom: true, title: 'The edge closes when you are checked', sub: 'Identity check not done yet, so the last line is still faint.' },
+], 'r', 940, { gap: 88, top: 60, bottom: 800 });
+[['whorl', 'Whorl', 'to build something'], ['loop', 'Loop', 'to learn or to teach'], ['arch', 'Arch', 'for company']].forEach(([k, t, s]) => {
+  const c = document.createElement('div'); c.className = 'cell'; c.innerHTML = '<div class="stage"></div><h3>' + t + '</h3><p style="font-size:14px">' + s + '</p>';
+  document.getElementById('kinds').appendChild(c); printInto(c.firstChild, { w: 164, h: 190, R: 78, cy: 98, kind: k, seed, ridges });
+});
+[[5, '5 lines', 'day one'], [16, '16 lines', 'a week in'], [39, '39 lines', 'today']].forEach(([n, t, s]) => {
+  const c = document.createElement('div'); c.className = 'cell'; c.innerHTML = '<div class="stage"></div><h3>' + t + '</h3><p style="font-size:14px">' + s + '</p>';
+  document.getElementById('grow').appendChild(c); printInto(c.firstChild, { w: 164, h: 190, R: 78, cy: 98, kind: 'whorl', seed, ridges: ridges.slice(0, n) });
+});
+document.title = ridges.length + ' ridges';
+</script>
