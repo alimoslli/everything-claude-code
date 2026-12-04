@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>SocialBrain: the print, live</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  body{--bg:#0b0c0f;--ink:#f3efe8;--acc:#ffb26b;--mute:rgba(243,239,232,.5);touch-action:none}
+  body.paper{--bg:#f7f2e8;--ink:#1d1a16;--acc:#e4472b;--mute:rgba(29,26,22,.55)}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  #cap{position:absolute;left:0;right:0;bottom:7vh;text-align:center;font:500 13px/1 ui-monospace,"JetBrains Mono",monospace;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--mute);transition:opacity .5s}
+  #cap b{color:var(--acc);font-weight:500}
+  #mode{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:1px solid var(--mute);background:transparent;cursor:pointer;padding:0}
+  #mode::after{content:"";display:block;width:14px;height:14px;margin:auto;border-radius:50%;background:var(--ink)}
+  #wait{position:absolute;left:0;right:0;top:50%;text-align:center;font:500 12px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="wait">inking</div>
+<div id="cap"></div>
+<button id="mode" aria-label="Switch between night and paper"></button>
+<script src="print.js"></script><script src="live-data.js"></script><script src="lab.js"></script>
+<script>
+// The print, in motion, drawn from the demo network. Scenes:
+// 1 your print inks in   2 the engine looks   3 a match: lines cross the seam
+// 4 hold to say yes (press anywhere; it plays itself if you don't)   5 connected   6 afterwards
+const L = window.LIVE, me = L.me, mine = P.ridgesForMember(me);
+const e = L.match.explanation, sd = P.hash32(me.user.id + L.match.person.id), kind = P.KIND[e.for_intent] || 'arch';
+const conItems = flat(L.connected.profile.items);
+const cv = document.getElementById('c'), g = cv.getContext('2d'), cap = document.getElementById('cap');
+const RS = Math.min(1.5, window.devicePixelRatio || 1);
+let W, H, S, paper = false;
+const theme = () => paper ? { ink: '#1d1a16', accent: '#e4472b', grain: 0.6, bg: '#f7f2e8' } : { ink: '#f3efe8', accent: '#ffb26b', grain: 0.22, bg: '#0b0c0f' };
+
+// ---- frames, drawn once and then composed -------------------------------------------
+function frame(o, size) {
+  const sz = Math.round((size || S) * RS), c = document.createElement('canvas'); c.width = c.height = sz;
+  const th = theme();
+  P.draw(c.getContext('2d'), Object.assign({ total: 42, ink: th.ink, accent: th.accent, grain: th.grain }, o,
+    { R: sz * (o.r || 0.4), cx: sz / 2, cy: sz * 0.52 }));
+  return c;
+}
+const acc = (list, f) => list.map((r, i) => (r && i / list.length < f ? Object.assign({}, r, { color: 'accent' }) : r));
+const kept = mine.concat([{ item: { label: 'met', band: 'met' }, w: 0.26, cover: 1, style: 'solid', alpha: 1, color: 'accent' }])
+  .map((r) => (r.item.band === 'seeking' ? Object.assign({}, r, { color: null }) : r));
+
+let F = {}, jobs = [];
+function plan() {
+  F = { reveal: [], others: [], cross: [], hold: [], both: null, conn: null, after: null };
+  const spec = pairSpec(me, e, {}), full = P.pairLayout(mine, spec), total = Math.max(42, full.left.length + 3);
+  const pair = (lay, extra) => Object.assign({ kind, seed: sd, ridges: lay.left, right: lay.right, seam: 0.03, ghost: true, total }, extra || {});
+  jobs = [];
+  for (let i = 0; i <= 12; i++) jobs.push(() => F.reveal.push(frame({ kind: 'whorl', seed: P.hash32(me.user.id), ridges: mine, reveal: i / 12, centred: true })));
+  L.others.forEach((o, i) => jobs.push(() => {
+    const r = P.rng(1000 + i), n = Math.max(8, o.n + 6), ridges = [];
+    for (let k = 0; k < n; k++) ridges.push({ w: 0.2, cover: r() < 0.15 ? 0.66 : 1, style: 'solid', alpha: 1, color: k < 2 ? 'accent' : null });
+    F.others.push(frame({ kind: P.KIND[(o.i || [])[1]] || 'arch', seed: 77 + i * 131, ridges, total: Math.max(26, n + 2), r: 0.42 }, S * 0.2));
+  }));
+  const links = spec.links;
+  for (let i = 0; i <= links.length; i++) jobs.push(() => {
+    const s = Object.assign({}, spec, { links: links.slice(0, i), fresh: i === links.length ? spec.fresh : [], outer: i === links.length ? spec.outer : [], show: i === links.length ? spec.show : [] });
+    F.cross.push(frame(pair(P.pairLayout(mine, s))));
+  });
+  for (let i = 0; i <= 8; i++) jobs.push(() => F.hold.push(frame(pair(full, { ridges: acc(full.left, i / 8 * 1.1) }))));
+  const withThem = P.pairLayout(mine, pairSpec(me, e, { items: conItems }));
+  jobs.push(() => F.both = frame(pair(full, { ridges: acc(full.left, 1.1), right: acc(withThem.right, 1.1), seam: 0, ghost: false })));
+  jobs.push(() => F.conn = frame(pair(withThem, { seam: 0.012 })));
+  jobs.push(() => F.after = frame({ kind: 'whorl', seed: P.hash32(me.user.id), ridges: kept, centred: true }));
+}
+function work() {
+  const t0 = performance.now();
+  while (jobs.length && performance.now() - t0 < 30) jobs.shift()();
+  if (jobs.length) setTimeout(work, 0);
+}
+
+// ---- the story ---------------------------------------------------------------------
+const SCENES = [
+  { id: 'yours', d: 3.2, cap: 'your print' },
+  { id: 'look', d: 4.6, cap: 'looking' },
+  { id: 'match', d: 3.6, cap: '<b>lines that cross</b> are why' },
+  { id: 'hold', d: null, cap: 'hold to say yes' },
+  { id: 'both', d: 2.2, cap: 'they said yes too' },
+  { id: 'conn', d: 3.2, cap: 'connected' },
+  { id: 'after', d: 3.0, cap: 'one of their lines stays with you' },
+];
+let si = 0, st = 0, last = 0, holding = false, held = 0, idle = 0;
+const ready = (id) => ({ yours: F.reveal.length === 13, look: F.others.length === L.others.length, match: F.cross.length && F.cross.length === pairSpec(me, e, {}).links.length + 1,
+  hold: F.hold.length === 9, both: !!F.both, conn: !!F.conn, after: !!F.after })[id];
+const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+function put(c, a, scale, x, y) {
+  if (!c || a <= 0) return;
+  const s = S * (scale || 1);
+  g.globalAlpha = Math.min(1, a); g.drawImage(c, (x == null ? W / 2 : x) - s / 2, (y == null ? H / 2 : y) - s / 2 - H * 0.03, s, s);
+}
+function pick(arr, t) { return arr[Math.max(0, Math.min(arr.length - 1, Math.round(t * (arr.length - 1))))]; }
+
+function tick(now) {
+  const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+  const th = theme(); g.globalAlpha = 1; g.fillStyle = th.bg; g.fillRect(0, 0, W, H);
+  let sc = SCENES[si];
+  if (!ready(sc.id)) { requestAnimationFrame(tick); if (si === 0 && F.reveal.length) document.getElementById('wait').style.display = 'none'; else if (si) { drawScene(SCENES[si - 1].id, 1); } return; }
+  document.getElementById('wait').style.display = 'none';
+  st += dt;
+  let p = sc.d ? st / sc.d : 0;
+  if (sc.id === 'hold') {
+    idle += dt;
+    if (holding) held = Math.min(1, held + dt / 1.6);
+    else if (idle > 1.4) held = Math.min(1, held + dt / 1.8);    // plays itself if nobody presses
+    else held = Math.max(0, held - dt / 0.8);                    // let go early and nothing is sent
+    p = held >= 1 ? 1.01 : 0;
+  }
+  cap.innerHTML = sc.cap;
+  drawScene(sc.id, sc.id === 'hold' ? held : p);
+  if (p > 1) { si = (si + 1) % SCENES.length; st = 0; held = 0; idle = 0; }
+  requestAnimationFrame(tick);
+}
+function drawScene(id, p) {
+  if (id === 'yours') {                       // inks from the core outwards
+    put(pick(F.reveal, ease(p / 0.75)), 1);
+  } else if (id === 'look') {                 // others gather round; most fade; one stays and comes in
+    const n = F.others.length, keep = 0;
+    put(F.reveal[F.reveal.length - 1], 1 - 0.65 * ease(p / 0.15), 1 - 0.45 * ease(p / 0.15));
+    const rad = Math.min(W, H) * 0.36;
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2 - Math.PI / 2 + p * 0.3;
+      const inA = ease((p - i * 0.008) / 0.18);
+      const out = i === keep ? 0 : ease((p - 0.32 - ((i * 7) % n) / n * 0.38) / 0.08);
+      let x = W / 2 + Math.cos(ang) * rad, y = H / 2 + Math.sin(ang) * rad * 0.9, a = inA * (1 - out) * 0.9;
+      if (i === keep) { const k = ease((p - 0.78) / 0.2); x += (W / 2 + S * 0.16 - x) * k; y += (H / 2 - y) * k; a = inA; }
+      put(F.others[i], a, 0.2, x, y + H * 0.03);
+    }
+    if (p > 0.92) put(F.cross[0], ease((p - 0.92) / 0.08), 1);
+  } else if (id === 'match') {                // reasons appear one by one as lines across the seam
+    put(pick(F.cross, ease(p / 0.8)), 1);
+  } else if (id === 'hold') {                 // your half inks in while you hold
+    put(pick(F.hold, p), 1);
+  } else if (id === 'both') {
+    put(F.hold[F.hold.length - 1], 1 - ease(p / 0.4)); put(F.both, ease(p / 0.4));
+  } else if (id === 'conn') {                 // their half fills in with what relates to why you met
+    put(F.both, 1 - ease(p / 0.5)); put(F.conn, ease(p / 0.5));
+  } else if (id === 'after') {
+    put(F.conn, 1 - ease(p / 0.4)); put(F.after, ease((p - 0.2) / 0.4)); if (p > 0.85) put(F.reveal[0], 1);
+  }
+  g.globalAlpha = 1;
+}
+
+function size() {
+  W = innerWidth; H = innerHeight; cv.width = W * RS; cv.height = H * RS; g.setTransform(RS, 0, 0, RS, 0, 0);
+  const s = Math.round(Math.min(W * 0.92, H * 0.78, 640));
+  if (s !== S) { S = s; plan(); work(); }
+}
+const press = (on) => (ev) => { ev.preventDefault(); if (SCENES[si].id === 'hold') { holding = on; idle = on ? 0 : idle; if (!on) idle = 0; } };
+addEventListener('pointerdown', press(true)); addEventListener('pointerup', press(false)); addEventListener('pointercancel', press(false));
+document.getElementById('mode').addEventListener('pointerdown', (ev) => { ev.stopPropagation(); paper = !paper; document.body.classList.toggle('paper', paper); S = 0; size(); si = 0; st = 0; });
+addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(() => { S = 0; size(); }, 200); });
+size(); requestAnimationFrame(tick);
+</script>
+</body></html>
