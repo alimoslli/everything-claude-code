@@ -1,9 +1,9 @@
-seed 141 static      value/member 0.403  met 0.407
+seed 141 static      value/member 0.393  met 0.397
 seed 141 ready_only  value/member 0.450  met 0.463
-seed 141 time_aware  value/member 0.493  met 0.520
-seed 142 static      value/member 0.423  met 0.427
-seed 142 ready_only  value/member 0.437  met 0.450
-seed 142 time_aware  value/member 0.438  met 0.463
+seed 141 time_aware  value/member 0.495  met 0.523
+seed 142 static      value/member 0.419  met 0.423
+seed 142 ready_only  value/member 0.440  met 0.453
+seed 142 time_aware  value/member 0.442  met 0.467
 seed 143 static      value/member 0.371  met 0.377
 seed 143 ready_only  value/member 0.442  met 0.450
 seed 143 time_aware  value/member 0.460  met 0.477
@@ -12,43 +12,43 @@ Attempts per member: 1
 200 members x 3 networks x 3 outcome draws, 16 weeks
 
 policy        value_per_member         needs_met      success_rate     introductions  wasted_introduct  mean_weeks_to_me  dated_needs_met_         vs_static
-static                   0.399             0.403             0.425            95.000            18.667             0.142             0.379             1.000
-ready_only               0.443             0.454             0.492            92.333             0.000             0.310             0.437             1.111
-time_aware               0.464             0.487             0.539            90.333             0.000             0.698             0.487             1.162
+static                   0.394             0.399             0.420            95.000            18.667             0.143             0.374             1.000
+ready_only               0.444             0.456             0.493            92.333             0.000             0.310             0.437             1.126
+time_aware               0.466             0.489             0.541            90.333             0.000             0.701             0.492             1.181
 
-seed 141 static      value/member 0.588  met 0.607
-seed 141 ready_only  value/member 0.675  met 0.713
-seed 141 time_aware  value/member 0.691  met 0.737
-seed 142 static      value/member 0.571  met 0.590
-seed 142 ready_only  value/member 0.631  met 0.663
-seed 142 time_aware  value/member 0.642  met 0.687
-seed 143 static      value/member 0.540  met 0.560
-seed 143 ready_only  value/member 0.643  met 0.677
-seed 143 time_aware  value/member 0.640  met 0.683
+seed 141 static      value/member 0.581  met 0.600
+seed 141 ready_only  value/member 0.655  met 0.697
+seed 141 time_aware  value/member 0.689  met 0.733
+seed 142 static      value/member 0.544  met 0.563
+seed 142 ready_only  value/member 0.645  met 0.680
+seed 142 time_aware  value/member 0.658  met 0.703
+seed 143 static      value/member 0.550  met 0.573
+seed 143 ready_only  value/member 0.652  met 0.687
+seed 143 time_aware  value/member 0.643  met 0.690
 
 Attempts per member: 2
 200 members x 3 networks x 3 outcome draws, 16 weeks
 
 policy        value_per_member         needs_met      success_rate     introductions  wasted_introduct  mean_weeks_to_me  dated_needs_met_         vs_static
-static                   0.566             0.586             0.397           147.778            35.778             0.417             0.545             1.000
-ready_only               0.650             0.684             0.500           137.000             0.000             0.641             0.643             1.148
-time_aware               0.658             0.702             0.526           133.778             0.000             0.876             0.688             1.162
+static                   0.558             0.579             0.387           149.889            37.333             0.438             0.539             1.000
+ready_only               0.651             0.688             0.498           138.222             0.000             0.688             0.666             1.165
+time_aware               0.663             0.709             0.525           135.111             0.000             0.934             0.688             1.188
 
-seed 141 static      value/member 0.673  met 0.713
-seed 141 ready_only  value/member 0.744  met 0.797
-seed 141 time_aware  value/member 0.763  met 0.820
-seed 142 static      value/member 0.634  met 0.670
-seed 142 ready_only  value/member 0.702  met 0.750
-seed 142 time_aware  value/member 0.711  met 0.763
-seed 143 static      value/member 0.650  met 0.687
-seed 143 ready_only  value/member 0.713  met 0.763
+seed 141 static      value/member 0.663  met 0.703
+seed 141 ready_only  value/member 0.738  met 0.797
+seed 141 time_aware  value/member 0.746  met 0.803
+seed 142 static      value/member 0.649  met 0.687
+seed 142 ready_only  value/member 0.716  met 0.767
+seed 142 time_aware  value/member 0.733  met 0.793
+seed 143 static      value/member 0.654  met 0.690
+seed 143 ready_only  value/member 0.708  met 0.753
 seed 143 time_aware  value/member 0.718  met 0.770
 
 Attempts per member: 3
 200 members x 3 networks x 3 outcome draws, 16 weeks
 
 policy        value_per_member         needs_met      success_rate     introductions  wasted_introduct  mean_weeks_to_me  dated_needs_met_         vs_static
-static                   0.652             0.690             0.376           183.667            53.111             0.659             0.640             1.000
-ready_only               0.720             0.770             0.484           159.889             0.000             0.863             0.719             1.103
-time_aware               0.731             0.784             0.509           154.333             0.000             0.987             0.751             1.120
+static                   0.655             0.693             0.376           184.889            54.444             0.683             0.650             1.000
+ready_only               0.721             0.772             0.492           157.444             0.000             0.844             0.725             1.100
+time_aware               0.733             0.789             0.512           154.333             0.000             0.997             0.762             1.118
 

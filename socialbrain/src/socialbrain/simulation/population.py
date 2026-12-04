@@ -228,7 +228,7 @@ def generate(
                 offering = [s for s in sorted(p["skills"])[:3]] if kind in ("mentee", "helper", "job") else []
                 goal = GOALS[kind][int(rng.integers(len(GOALS[kind])))].format(area=area, hobby=hobby, genre=genre)
                 identity.set_intent(db, u.id, kind, goal, seeking, offering)
-                identity.add_attribute(db, u.id, "goal", goal)
+                identity.add_attribute(db, u.id, "goal", goal, confirm_sensitive=True)  # a personal one is their own choice
 
     # --- ties known to the network (first-party connections) and to external contact lists
     neighbours: dict[int, list[int]] = {}

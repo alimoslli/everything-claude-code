@@ -38,7 +38,7 @@ DEFAULTS: dict[str, bool] = {
 }
 for _d in Dimension:
     DEFAULTS[f"category:{_d.value}:matching"] = True
-    DEFAULTS[f"category:{_d.value}:sharing"] = _d.value in {"interest", "music", "skill", "project"}
+    DEFAULTS[f"category:{_d.value}:sharing"] = _d.value in {"interest", "music", "skill", "project", "perk"}
 
 DESCRIPTIONS: dict[str, str] = {
     "feature:matching": "Include me in matching (I can be suggested to others and receive suggestions).",

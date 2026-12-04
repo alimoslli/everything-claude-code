@@ -140,6 +140,14 @@ Decided in [ADR 9](adr/0009-data-zones-and-safety.md); the full table is the
 | Adults and identity | `safety/verification.py` | Confirmation at sign-up; a provider-neutral check for a real adult and one account per person. Only the outcome and a keyed hash are kept. |
 | Reports and holds | `safety/service.py` | Private reports, limited to people you were introduced to; permanent separation; holds; removal that blocks rejoining. |
 
+## After the introduction
+
+| Piece | Where | What it does |
+|---|---|---|
+| Staged profiles | `introductions/reveal.py` | Three stages: `suggested` (nothing to browse), `connected` (shareable items in the dimensions the match reasons point at, plus what each offers in return), `open` (all shareable items and the bio, once both set their flag on the `introduced` tie). Personal choices are in no slice. |
+| Something in return | `models.Dimension.PERK`, `matching/engine.py` | A member's own short description of what they can give that is not a skill. If the person who gains more from a match offers one, the other side's value rises by 15%, capped at parity. Not applied when the one who gains more is looking for a friend, an activity partner or a music friend. |
+| First message | `introductions/opener.py` | `draft(reason, name)` writes a short opening from the stored reasons (need, shared interests, common free time, what is offered in return). Returned with a mutual introduction; never sent by the system. The function is the seam for a language model. |
+
 The structure of the product carries most of the safety: nobody can browse or search for
 people, nobody can write to anyone before both said yes, and a no is never revealed.
 

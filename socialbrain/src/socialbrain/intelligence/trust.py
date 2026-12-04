@@ -65,7 +65,7 @@ def trust_scores(db: Session, user_ids: list[str] | None = None) -> dict[str, Tr
     for uid, n in db.execute(select(Report.reported_id, func.count()).where(Report.status.in_(("open", "upheld"))).group_by(Report.reported_id)):
         reports[uid] = n
     filled: dict[str, set[str]] = defaultdict(set)
-    for uid, dim in db.execute(select(Attribute.user_id, Attribute.dimension).where(Attribute.review != "rejected", Attribute.dimension != "identity").distinct()):
+    for uid, dim in db.execute(select(Attribute.user_id, Attribute.dimension).where(Attribute.review != "rejected", Attribute.dimension.not_in(("identity", "perk"))).distinct()):
         filled[uid].add(dim)
     good_intros: dict[str, int] = defaultdict(int)
     for intro, out in db.execute(

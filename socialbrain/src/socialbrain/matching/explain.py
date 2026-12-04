@@ -173,6 +173,12 @@ def explain(engine: Engine, m: Match, viewer: str) -> dict:
         context.append({"feature": "geo", "title": "Remote", "detail": "You are in different places; both of you are open to meeting remotely."})
     else:
         context.append({"feature": "geo", "title": "Distance", "detail": "You are in different places and at least one of you prefers meeting in person."})
+    got = [x["label"] for x in mine.evidence.get("perk") or []]
+    if got:
+        context.append({"feature": "perk", "title": "Something in return", "detail": f"They offer: {_join(got)}.", "labels": got})
+    give = [x["label"] for x in theirs.evidence.get("perk") or []]
+    if give:
+        context.append({"feature": "perk_from_you", "title": "What you offer in return", "detail": f"You offer: {_join(give)}. This makes the exchange fairer for them.", "labels": give})
     both = mine.evidence.get("chosen") or []
     if both:
         context.append({

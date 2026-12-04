@@ -5,58 +5,58 @@
   "scenarios": {
     "all sources available": {
       "accounts_removed": 0,
-      "mv@k": 0.5474,
-      "ndcg@k": 0.7242,
+      "mv@k": 0.5475,
+      "ndcg@k": 0.724,
       "coverage": 0.925,
-      "jaccard_mv@k": 0.1709,
+      "jaccard_mv@k": 0.1713,
       "retained": 1.0
     },
     "without github": {
       "accounts_removed": 64,
-      "mv@k": 0.5457,
-      "ndcg@k": 0.7244,
+      "mv@k": 0.5456,
+      "ndcg@k": 0.7242,
       "coverage": 0.925,
-      "jaccard_mv@k": 0.173,
+      "jaccard_mv@k": 0.1737,
       "retained": 0.997
     },
     "without linkedin": {
       "accounts_removed": 125,
-      "mv@k": 0.5495,
-      "ndcg@k": 0.7256,
-      "coverage": 0.915,
+      "mv@k": 0.5499,
+      "ndcg@k": 0.7259,
+      "coverage": 0.91,
       "jaccard_mv@k": 0.1819,
       "retained": 1.004
     },
     "without spotify": {
       "accounts_removed": 98,
-      "mv@k": 0.5442,
+      "mv@k": 0.5443,
       "ndcg@k": 0.7185,
       "coverage": 0.935,
-      "jaccard_mv@k": 0.1759,
+      "jaccard_mv@k": 0.1748,
       "retained": 0.994
     },
     "without instagram": {
       "accounts_removed": 96,
-      "mv@k": 0.5449,
-      "ndcg@k": 0.7216,
+      "mv@k": 0.5443,
+      "ndcg@k": 0.721,
       "coverage": 0.93,
-      "jaccard_mv@k": 0.1779,
-      "retained": 0.995
+      "jaccard_mv@k": 0.1776,
+      "retained": 0.994
     },
     "without reddit": {
       "accounts_removed": 31,
-      "mv@k": 0.5479,
-      "ndcg@k": 0.7245,
+      "mv@k": 0.548,
+      "ndcg@k": 0.7243,
       "coverage": 0.93,
-      "jaccard_mv@k": 0.1719,
+      "jaccard_mv@k": 0.1723,
       "retained": 1.001
     },
     "no external source at all": {
       "accounts_removed": 414,
       "mv@k": 0.5424,
-      "ndcg@k": 0.7163,
+      "ndcg@k": 0.7161,
       "coverage": 0.925,
-      "jaccard_mv@k": 0.1907,
+      "jaccard_mv@k": 0.1906,
       "retained": 0.991
     }
   },

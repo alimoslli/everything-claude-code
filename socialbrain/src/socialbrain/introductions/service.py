@@ -171,6 +171,10 @@ def view_for(db: Session, intro: Introduction, user_id: str) -> dict | None:
     }
     if state == "mutual":
         out["contact"] = {"email": other.email}  # shared only after both said yes
+        from . import opener, reveal
+
+        out["opener"] = opener.draft(out["reason"] or {}, other.display_name)
+        out["profile"] = reveal.profile_for(db, user_id, other_id)
         fb = db.scalar(select(IntroOutcome).where(IntroOutcome.intro_id == intro.id, IntroOutcome.user_id == user_id))
         out["feedback"] = None if fb is None else {
             "conversed": fb.conversed, "met": fb.met, "collaborated": fb.collaborated, "rating": fb.rating, "use_for_learning": fb.use_for_learning,

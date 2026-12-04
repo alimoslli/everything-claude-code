@@ -61,6 +61,8 @@ class Dimension(str, enum.Enum):
     # Things a member chose to be matched on that the system would never derive (faith,
     # health, orientation, origin...). Stated by the member, used only when both people chose it.
     IDENTITY = "identity"
+    # Something a member can give back that is not a skill: a discount, a favour, an introduction.
+    PERK = "perk"
     LOCATION = "location"
     AVAILABILITY = "availability"
     LANGUAGE = "language"
@@ -266,6 +268,9 @@ class Relationship(Base):
     # Each side decides whether this tie may be used to suggest introduction paths.
     a_allows_path: Mapped[bool] = mapped_column(Boolean, default=True)
     b_allows_path: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Each side may offer their full profile to the other; it opens when both have (introductions/reveal.py).
+    a_opened: Mapped[bool] = mapped_column(Boolean, default=False)
+    b_opened: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

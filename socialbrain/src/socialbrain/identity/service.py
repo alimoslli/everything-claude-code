@@ -11,6 +11,7 @@ The identity is a set of attributes, each with an epistemic status. Three rules 
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -82,11 +83,17 @@ def add_attribute(
     if not text:
         raise IdentityError("empty value")
     categories = sensitive_categories(text)
+    if dimension == Dimension.PERK.value and categories:
+        # an offer is shown to a match as written, so it is not the place for something personal
+        raise IdentityError("Keep personal topics out of what you offer in return: it is shown to the people you are matched with.")
     if dimension == Dimension.IDENTITY.value or categories:
         cid, label = identity_concept(text)
         if not confirm_sensitive:
             raise NeedsConfirmation(label, categories)
         dimension, visibility = Dimension.IDENTITY.value, Visibility.MATCHING.value
+    elif dimension == Dimension.PERK.value:
+        # the member's own short description of what they can give back; shown to a match as written
+        cid, label = f"perk:~{re.sub(r'[^a-z0-9]+', '_', text.lower()).strip('_')[:80]}", text[:120]
     elif dimension == Dimension.AVAILABILITY.value:
         if text not in AVAILABILITY_SLOTS:
             raise IdentityError(f"availability must be one of {AVAILABILITY_SLOTS}")

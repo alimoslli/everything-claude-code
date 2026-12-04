@@ -129,6 +129,37 @@ function Chosen({ items, reload }) {
     <form class="row inline" style="margin-top:8px" onSubmit=${add}><input aria-label="Something personal to be matched on" placeholder="e.g. Muslim, LGBTQ, single parent, ADHD" value=${text} onInput=${(e) => setText(e.target.value)} /><button>Add</button></form></div>`;
 }
 
+// What the member can give back that is not a skill: a discount, a ticket, an introduction.
+function Perks({ items, reload }) {
+  const [text, setText] = useState("");
+  const add = async (e) => { e.preventDefault(); if (text.trim() && await addItem("perk", text)) { setText(""); reload(); } };
+  return html`<div class="card"><h2>What I can offer in return</h2>
+    <p class="muted">Not everything you can give is a skill. A staff discount, a spare ticket, a studio to borrow, an introduction. When someone would be doing you more of a favour than you can return with what you know, this is what evens it out. It is shown to them as part of the exchange.</p>
+    <div>${(items || []).map((a) => html`<${AttributeChip} a=${a} reload=${reload} />`)}</div>
+    <form class="row inline" style="margin-top:8px" onSubmit=${add}><input aria-label="Something you can offer in return" placeholder="e.g. my staff discount at a clothing store" maxlength="120" value=${text} onInput=${(e) => setText(e.target.value)} /><button>Add</button></form></div>`;
+}
+
+// A profile opens in stages. `p` is what the server lets this viewer see right now.
+const SLICE_LABEL = { interest: "Interests", music: "Music", skill: "Skills", project: "Projects", profession: "Work", goal: "Goals", perk: "Offers in return" };
+export function ProfileSlice({ p, person, reload }) {
+  if (!p) return null;
+  const dims = Object.entries(p.items || {});
+  const toggle = (on) => act(() => post(`/people/${person.id}/open`, { open: on }), on ? "Done. Your full profile opens to them when they do the same." : "Closed again.").then(reload);
+  return html`<div style="margin-top:10px">
+    <div class="row between"><b>${p.stage === "open" ? "Full profile" : p.stage === "connected" ? "What relates to why you met" : "Profile"}</b>
+      <span class=${"tag " + (p.stage === "open" ? "ok" : "")}>${p.stage === "open" ? "Open to each other" : p.stage === "connected" ? "Connected" : "Not introduced yet"}</span></div>
+    <small>${p.about}</small>
+    ${p.stage === "open" && p.bio ? html`<p style="margin:8px 0 0">${p.bio}</p>` : null}
+    ${dims.map(([dim, items]) => html`<h3 style="margin-top:8px">${SLICE_LABEL[dim] || title(dim)}</h3><div>${items.map((i) => html`<span class=${"chip plain s-" + i.status} title=${i.status === "verified" ? "Verified" : "They said"}>${i.label}</span>`)}</div>`)}
+    ${p.stage === "connected" && !dims.length ? html`<p class="muted" style="margin:6px 0 0"><small>They have not marked anything in this area as shareable.</small></p>` : null}
+    ${p.stage === "connected" ? html`<div class="row" style="margin-top:10px">
+      ${p.you_opened ? html`<small>You offered your full profile. It opens when ${person.display_name} does the same.</small><button class="small" onClick=${() => toggle(false)}>Take it back</button>`
+        : html`<button class="small" onClick=${() => toggle(true)}>${p.they_opened ? `${person.display_name} opened up. Open yours too` : "Open my full profile to them"}</button>
+          <small>The rest stays closed until you both choose to open it.</small>`}</div>` : null}
+    ${p.stage === "open" ? html`<div class="row" style="margin-top:10px"><button class="small ghost" onClick=${() => toggle(false)}>Close my full profile to them</button></div>` : null}
+  </div>`;
+}
+
 function Safety({ user, meta, reload }) {
   const verify = async () => { const s = await act(() => post("/safety/verify/start")); if (s && await act(() => post("/safety/verify/finish", { session: s.session }), "Checked: a real adult.")) reload(); };
   return html`<div class="card tight"><div class="row between"><span><b>Adults only.</b> ${user.verification === "id_checked" ? "Your identity is checked: a real person, 18 or older." : "You confirmed you are 18 or older."}
@@ -220,6 +251,7 @@ export function Me({ meta }) {
       ${DIMS.map(([dim, label]) => { const items = (d.attributes[dim] || []).filter((a) => a.review !== "pending"); return items.length ? html`<h3 style="margin-top:12px">${label}</h3><div>${items.map((a) => html`<${AttributeChip} a=${a} reload=${s.reload} />`)}</div>` : null; })}
       <hr/><${AddAttribute} meta=${meta} reload=${s.reload} />
     </div>
+    <${Perks} items=${d.attributes.perk} reload=${s.reload} />
     <${Chosen} items=${d.attributes.identity} reload=${s.reload} />
     <${Intents} meta=${meta} intents=${d.intents} reload=${s.reload} />
     <${RightNow} />
@@ -298,8 +330,8 @@ export function PersonPanel({ id, onClose }) {
   const d = s.data;
   return html`<div class="card" style="border-color:var(--accent)"><div class="row between"><h2 style="margin:0">Profile</h2><button class="small" onClick=${onClose}>Close</button></div>
     <${Loading} state=${s}>${d ? html`<div style="margin-top:10px"><${Person} p=${d.person} />
-      <p class="muted" style="margin-top:10px"><small>You see only what this person allows to be shared. Their viewing is logged in their access history, as yours is in yours.</small></p>
-      ${Object.entries(d.shared_by_them).map(([dim, items]) => html`<h3>${title(dim)}</h3><div>${items.map((i) => html`<span class=${"chip plain s-" + i.status} title=${i.status === "verified" ? "Verified" : "They said"}>${i.label}</span>`)}</div>`)}
+      <${ProfileSlice} p=${d.profile} person=${d.person} reload=${s.reload} />
+      <p class="muted" style="margin-top:10px"><small>You only ever see what this person marked as shareable. Their viewing is logged in their access history, as yours is in yours.</small></p>
       ${d.paths && d.paths.length ? html`<h3 style="margin-top:10px">Ways to be introduced</h3>${d.paths.map((p) => html`<div class="reason">Through ${p.via.map((v) => v.display_name).join(" → ") || "a direct connection"} <small>(${p.hops} step${p.hops > 1 ? "s" : ""}, strength ${pct(p.strength)}%)</small></div>`)}
         <small>Only connections whose both ends allow path discovery are used.</small>` : null}
       ${d.explanation ? html`<h3 style="margin-top:10px">Why you two might matter to each other</h3><${Explanation} e=${d.explanation} />` : null}</div>` : null}<//></div>`;

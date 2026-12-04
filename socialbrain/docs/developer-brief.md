@@ -48,7 +48,10 @@ These are decisions, not preferences. Code that breaks one is a bug.
    produced the score.
 9. **Consent per feature and per kind of information**, changeable at any time, with a
    tamper-evident history of everything that touched the member's data.
-10. **No advertising model.** The system knows a lot about people. That only works if it has
+10. **A profile opens in stages.** Before both said yes: a name and why you might matter to
+   each other. After: only the part of each profile that relates to why you met. The whole
+   profile only when both chose to open it to each other. Nobody browses anybody.
+11. **No advertising model.** The system knows a lot about people. That only works if it has
    no reason to use it against them.
 
 ## How the engine works
@@ -81,7 +84,7 @@ The diagram is in [architecture.md](architecture.md), section "The engine loop".
 ## What exists today
 
 A working prototype of about 14,000 lines: a Python package, an HTTP API, a small web app and
-138 tests. It runs offline on a laptop with synthetic members.
+141 tests. It runs offline on a laptop with synthetic members.
 
 | Area | State |
 |---|---|
@@ -93,6 +96,7 @@ A working prototype of about 14,000 lines: a Python package, an HTTP API, a smal
 | "Ask" in plain language | Working with rules for a set of phrasings; no language model yet |
 | Privacy: per-member encryption keys, consent, export, deletion, audit chain | Working; key storage is development-grade |
 | Data map and vault: members' own words encrypted and kept out of the engine | Working, enforced by tests |
+| Profiles that open in stages; offers in return; a suggested first message | Working; the message is written from templates |
 | Safety: adults only, reports, holds, removal, identity-check slot | Working; the identity check provider is a stand-in |
 | Importing from other platforms | Framework only, against fixtures. One usable API (GitHub); the rest are the member's own export files |
 | Interface | A functional web app for testing the engine. Not the product design |

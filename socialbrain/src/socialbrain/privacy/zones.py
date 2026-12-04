@@ -15,7 +15,9 @@ encrypted, or when free text turns up in the zone the engine reads.
            the system from tags, not by the member.
   keys     The wrapped data keys themselves.
 
-One deliberate exception sits in the engine zone: an `attributes` row with dimension
+Two kinds of `attributes` row deserve a note. A `perk` (what a member offers in return) is the
+member's own short text and is shown to a match as written. And one deliberate exception sits
+in the engine zone: an `attributes` row with dimension
 `identity` is something personal (faith, health, orientation, origin) that the member typed
 and confirmed they want to be matched on. It is used only when the other person chose the
 same, never shown one-sidedly, never inferred, never used for hiring.

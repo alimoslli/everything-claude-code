@@ -33,7 +33,8 @@ A ten-minute tour:
    you said, inferred, or uncertain, and who may see it. Set how soon you need each thing,
    and under *Right now* say you are busy for a while. Under *Things I choose to be matched
    on*, add something personal: it asks before saving, and only people who chose the same
-   ever see it.
+   ever see it. Under *What I can offer in return*, add something that is not a skill (a
+   staff discount, a spare ticket).
 2. **Sources**: connect the sample GitHub account, import sample Spotify data. Go back to My
    SocialBrain: the new items sit in a review queue, not in your profile. Then press *simulate
    this provider shutting down* and see that everything else keeps working.
@@ -44,7 +45,10 @@ A ten-minute tour:
 5. **Introductions**: press *Run this week's cycle* to let the engine choose introductions for
    the whole network, accept one, then *Let synthetic members answer*. Use *Ask the 1w
    question now* to see the follow-up a member gets a week later. *Report* someone: they
-   are not told, and you are never matched with them again.
+   are not told, and you are never matched with them again. On an accepted introduction you
+   get a suggested first message and the part of their profile that relates to why you met;
+   press *Open my full profile to them*, let the synthetic members answer again, and the rest
+   opens on both sides.
 6. **Privacy**: switch matching off and watch Matches refuse; read the access history; download
    your data; issue a credential and reveal only part of it.
 7. **Evidence**: the benchmark against simple interest matching, with its limits.
@@ -52,7 +56,7 @@ A ten-minute tour:
 Other commands:
 
 ```bash
-python -m pytest                 # 138 tests
+python -m pytest                 # 141 tests
 socialbrain benchmark --learning # engine against baselines on fresh synthetic populations
 socialbrain resilience           # what survives when providers disappear
 socialbrain timeline             # weeks of joins, dates and busy periods: does timing matter?
@@ -80,6 +84,10 @@ migrations yet. `SOCIALBRAIN_DATABASE_URL` switches to PostgreSQL.
 | Personal choices and identity check | Reporting someone |
 |---|---|
 | ![Safety](docs/screenshots/safety.png) | ![Report](docs/screenshots/report.png) |
+
+| Connected: the part that relates to why you met | Open: both chose to show everything |
+|---|---|
+| ![Connected](docs/screenshots/connected.png) | ![Open](docs/screenshots/profile-open.png) |
 
 | Privacy and control | Evidence |
 |---|---|
@@ -109,11 +117,14 @@ More in [docs/screenshots](docs/screenshots/).
 | User controls | `privacy/`, API, web | Granular permissions, export, deletion, revocation, retention, access history. |
 | Data map | `privacy/zones.py`, `privacy/vault.py`, [doc](docs/data-map.md) | Working. Every stored field has a zone. A member's own words are stored only as ciphertext under their own key; the engine reads tags. Enforced by tests. |
 | Personal choices | `identity/`, `matching/engine.py` | Working. Faith, health, orientation, origin: never inferred; used only when the member confirmed it and the other person chose the same; never for hiring. |
+| Staged profiles | `introductions/reveal.py` | Working. Before both said yes: a name and the reasons. After: the part of each profile that relates to why the two met. Everything only when both chose to open up. |
+| Something in return | `matching/engine.py`, `identity/` | Working. A member can list what they offer that is not a skill. It evens out an exchange of help, up to parity at most; it never applies to friendship or activities. |
+| First message | `introductions/opener.py` | Working, from templates. Drafted from the reasons for the introduction, shown only after both said yes; the member edits and sends it. |
 | Safety | `safety/` | Working. Adults only, a slot for an identity check (real person, one account), private reports, account holds, removal with no way back. The identity check itself is simulated. |
 | Validation plan | [doc](docs/validation-plan.md) | Protocol for the 50–100 person study; the funnel metrics it needs are already recorded. |
 | API permission audit | [doc](docs/feasibility/api-permission-audit.md) | Eight platforms plus ten more, with verdicts and sources. |
 
-About 14,000 lines: Python package under `src/socialbrain`, a no-build web app under `web`,
+About 14,700 lines: Python package under `src/socialbrain`, a no-build web app under `web`,
 tests under `tests`.
 
 ## Results
@@ -125,15 +136,15 @@ tables and how to read them: [docs/results.md](docs/results.md).
 
 | Question | Result |
 |---|---|
-| Does it beat shared-interest matching? | Mutual value of the top 5 suggestions: **0.558** against 0.179 (about 3.1 times). |
-| Does reciprocity matter? | Ranking by two-way value: 0.558. Ranking by value to the requester only: 0.546. A small but consistent gain. |
-| Does optimisation help? | With three introductions per member, CP-SAT selection gives 161 expected successes and reaches all 200 members; best-score-first gives 157 and leaves one or two out; shared-interest matching gives 52. |
-| Does learning from outcomes help? | On an unseen population: 0.540 to 0.556. |
+| Does it beat shared-interest matching? | Mutual value of the top 5 suggestions: **0.557** against 0.179 (about 3.1 times). |
+| Does reciprocity matter? | Ranking by two-way value: 0.557. Ranking by value to the requester only: 0.545. A small but consistent gain. |
+| Does optimisation help? | With three introductions per member, CP-SAT selection gives 161 expected successes and reaches all 200 members; best-score-first gives 156 and leaves one or two out; shared-interest matching gives 52. |
+| Does learning from outcomes help? | On an unseen population: 0.539 to 0.558. |
 | What if a provider disappears? | Losing any one source keeps 99–100% of matching quality. Losing all of them keeps 99% (97% for members with sparse profiles). |
-| Does timing matter? | On networks not used during development: not introducing people while they are busy or past their date gives 10 to 15% more value. Waiting for a better fit on top of that adds about 5% when members tolerate one introduction and about 1% when they tolerate two or three. |
-| Does learning from what lasts help? | Yes, modestly. Share of top suggestions that are accepted and still valuable later: 0.257 with the engine alone, 0.266 when the model learns from who said yes, **0.279** when it learns from the follow-up answers. Same direction in all three populations. |
-| Is exploration worth it? | Close to a wash here: it cost about 0.5% of value while running and returned about 0.5% afterwards. Kept at a low rate because it is the only way to find mistakes outside the engine's top picks. |
-| Do the experiment tools work? | A real difference is found (60.5% against 15.9% accepted, interval +33 to +55 points). Two identical arms show none (interval −7 to +17). An earlier version of the analysis nearly called that one; the A/A check caught it. |
+| Does timing matter? | On networks not used during development: not introducing people while they are busy or past their date gives 10 to 17% more value. Waiting for a better fit on top of that adds about 5% when members tolerate one introduction and about 2% when they tolerate two or three. |
+| Does learning from what lasts help? | Yes, modestly. Share of top suggestions that are accepted and still valuable later: 0.257 with the engine alone, 0.265 when the model learns from who said yes, **0.278** when it learns from the follow-up answers. Same direction in all three populations. |
+| Is exploration worth it? | Close to a wash here: it cost 0.5 to 1% of value while running and returned about 0.5% afterwards, in one population of three. Kept at a low rate because it is the only way to find mistakes outside the engine's top picks. |
+| Do the experiment tools work? | A real difference is found (61.4% against 14.8% accepted, interval +36 to +56 points). Two identical arms show none (interval −12 to +12). An earlier version of the analysis nearly called a winner between identical arms; the A/A check caught it. |
 
 **How far these numbers go.** They come from a simulation in which the "true" value of a
 connection was written by the same author as the engine, with a different formula, hidden

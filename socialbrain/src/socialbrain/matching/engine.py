@@ -73,6 +73,10 @@ OUT_OF_REACH = 0.3  # doing an activity together needs both people within reach 
 # never applied to hiring.
 CHOSEN_BONUS = 0.25
 NO_CHOSEN_KINDS = frozenset({"hire", "job"})
+# Something in return. When one person stands to gain clearly more than the other (a newcomer
+# asking an expert for advice), a perk offered by the one who gains more raises what the other
+# gets, up to parity at most. It rebalances an exchange; it cannot buy a match that does not fit.
+PERK_LIFT = 0.15
 
 
 @dataclass
@@ -389,6 +393,14 @@ class Engine:
         shared = {"geo": geo, "availability": avail, "slots": slots, "path": 1.0 - math.exp(-0.9 * aa), "in_person": in_person, "chosen": chosen}
         ab = self._direction(a, b, a_intents, b.intents, shared, mission.focus if mission else None, explicit=mission is not None)
         ba = self._direction(b, a, b.intents, a_intents, shared)
+        # ...and only for an exchange of help. Company is not something to pay for: when the one
+        # who gains more is looking for a friend or someone to do things with, a perk does nothing.
+        if a.perks and ab.value > ba.value and ab.intent_pair[0] not in IN_PERSON_KINDS:
+            ba.value = round(min(ab.value, ba.value * (1.0 + PERK_LIFT)), 5)
+            ba.evidence["perk"] = [{"label": x} for x in a.perks[:3]]
+        elif b.perks and ba.value > ab.value and ba.intent_pair[0] not in IN_PERSON_KINDS:
+            ab.value = round(min(ba.value, ab.value * (1.0 + PERK_LIFT)), 5)
+            ab.evidence["perk"] = [{"label": x} for x in b.perks[:3]]
         s = reciprocal(ab.value, ba.value, self.aggregate)
         return Match(a_id, b_id, round(s, 5), ab, ba, dist, in_person, mutuals)
 

@@ -80,7 +80,7 @@ Tags, numbers, dates and yes/no answers. All the matching code reads.
 | `intents` | id, user_id, kind, seeking, offering, active, status, created_at, expires_at, patience, needed_by |
 | `intro_outcomes` | id, intro_id, user_id, conversed, met, collaborated, rating, use_for_learning, created_at |
 | `life_events` | id, user_id, kind, starts_at, ends_at, created_at |
-| `relationships` | id, user_a, user_b, kind, source, status, strength, a_allows_path, b_allows_path, created_at |
+| `relationships` | id, user_a, user_b, kind, source, status, strength, a_allows_path, b_allows_path, a_opened, b_opened, created_at |
 | `users` | discoverable, lat, lon, remote_ok, max_distance_km, created_at |
 
 ### shown

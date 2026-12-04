@@ -64,6 +64,8 @@ class PersonProfile:
     # vectors, the features or the learned model: they count only when the other person chose
     # the same (see Engine.score_pair).
     chosen: dict[str, str] = field(default_factory=dict)
+    # What the member can give back that is not a skill (labels, shareable only).
+    perks: list[str] = field(default_factory=list)
 
     def dim(self, name: str) -> dict[str, Item]:
         return self.items.get(name, {})
@@ -165,6 +167,8 @@ def load_profiles(db: Session, user_ids: list[str] | None = None, embedder: Embe
                 a.concept: a.label for a in attrs[u.id]
                 if a.dimension == "identity" and a.visibility == "matching" and a.status == "user_provided" and a.source == "native"
             }
+        if ok(u.id, "category:perk:matching") and ok(u.id, "category:perk:sharing"):
+            p.perks = [a.label for a in attrs[u.id] if a.dimension == "perk" and a.visibility == "shareable" and a.source == "native"]
         p.seniority = seniority_of(u.headline, [it.label for it in p.dim("profession").values()])
         # tags only: the member's own description of a need stays sealed in their vault
         p.intents = [IntentView(i.kind, list(i.seeking), list(i.offering)) for i in intents[u.id]]

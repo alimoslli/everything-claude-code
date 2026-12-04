@@ -143,4 +143,16 @@ def simulate_responses(db: Session, engine: Engine, user_id: str | None = None) 
             intros.respond(db, uid, i.id, yes)
             answered += 1
             accepted += yes
-    return {"answered": answered, "accepted": accepted}
+    # A synthetic member whose connection offered their full profile offers theirs back, so the
+    # demo can show a profile opening all the way.
+    opened = 0
+    for tie in db.scalars(select(Relationship).where(Relationship.kind == "introduced")):
+        if user_id and user_id not in (tie.user_a, tie.user_b):
+            continue
+        for mine, theirs, uid in (("a_opened", "b_opened", tie.user_a), ("b_opened", "a_opened", tie.user_b)):
+            u = db.get(User, uid)
+            if u is not None and u.is_synthetic and getattr(tie, theirs) and not getattr(tie, mine):
+                setattr(tie, mine, True)
+                opened += 1
+    db.flush()
+    return {"answered": answered, "accepted": accepted, "opened": opened}

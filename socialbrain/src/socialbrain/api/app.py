@@ -30,7 +30,7 @@ from ..integrations.service import CONNECTORS, IntegrationService
 from ..intelligence.behavioral import interest_trends
 from ..intelligence.trust import trust_scores
 from ..introductions import cycle as intro_cycle
-from ..introductions import followups
+from ..introductions import followups, reveal
 from ..introductions import service as intros
 from ..learning import outcomes as learning
 from ..matching.engine import Engine
@@ -315,7 +315,7 @@ def create_app() -> FastAPI:
             "name": "SocialBrain", "version": app.version, "demo_mode": settings.demo_mode, "llm": get_llm().name,
             "connectors_live": settings.connectors_live,
             "intent_kinds": INTENT_KINDS, "availability_slots": identity.AVAILABILITY_SLOTS,
-            "dimensions": ["interest", "music", "skill", "goal", "project", "profession", "availability"],
+            "dimensions": ["interest", "music", "skill", "goal", "project", "profession", "availability", "perk"],
             "report_reasons": safety.REASONS, "id_check_required": settings.require_id_check,
             "statuses": {
                 "verified": "Confirmed by a source you authorized or by a check SocialBrain ran.",
@@ -379,6 +379,8 @@ def create_app() -> FastAPI:
     def add_attribute(body: AttributeIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
         a = identity.add_attribute(db, user.id, body.dimension, body.text, weight=body.weight, visibility=body.visibility,
                                    confirm_sensitive=body.confirm_sensitive)
+        if a.dimension == "perk":  # the one profile item kept in the member's own words
+            safety.screen(db, user, body.text)
         changed()
         return identity.attribute_dict(a)
 
@@ -580,11 +582,9 @@ def create_app() -> FastAPI:
         p = engine.profiles.get(person_id)
         if p is None or not p.matchable or engine.graph.blocked(user.id, person_id):
             raise HTTPException(404, "person not available")
-        shared = {
-            dim: [{"label": it.label, "status": it.status} for it in items.values() if it.shareable and not it.pending]
-            for dim, items in p.items.items() if dim in ("interest", "music", "skill", "project")
-        }
-        out = {"person": person_card(p), "shared_by_them": {d: v for d, v in shared.items() if v}}
+        # a profile opens in stages: nothing to browse before both said yes, then the slice that
+        # relates to why these two were introduced, then everything once both have opened up
+        out = {"person": person_card(p), "profile": reveal.profile_for(db, user.id, person_id)}
         if user.id in engine.profiles and person_id != user.id:
             m = engine.score_pair(user.id, person_id)
             out["explanation"] = explain(engine, m, user.id)
@@ -593,8 +593,13 @@ def create_app() -> FastAPI:
                     {"via": [person_card(engine.profiles[b]) for b in path.bridges if b in engine.profiles], "strength": round(path.strength, 2), "hops": path.hops}
                     for path in engine.graph.introduction_paths(user.id, person_id)
                 ]
-        audit.record(db, person_id, f"user:{user.id}", "profile.view", "shareable")
+        audit.record(db, person_id, f"user:{user.id}", "profile.view", out["profile"]["stage"])
         return out
+
+    @app.post("/api/people/{person_id}/open")
+    def open_profile(person_id: str, open: bool = Body(embed=True, default=True), user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        """Offer your full profile to someone you are connected with; it opens when they do the same."""
+        return reveal.open_up(db, user.id, person_id, open)
 
     @app.post("/api/people/{person_id}/block")
     def block(person_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:

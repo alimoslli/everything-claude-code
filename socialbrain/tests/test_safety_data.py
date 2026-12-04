@@ -315,3 +315,124 @@ def test_the_published_data_map_matches_the_code():
 
     doc = Path(__file__).resolve().parents[1] / "docs" / "data-map.md"
     assert zones.as_markdown().strip() in doc.read_text(), "run `socialbrain datamap --save`"
+
+
+# ---- a profile opens in stages; something in return; the first message -------------------------------
+def test_a_profile_opens_in_stages_and_each_connection_sees_its_own_slice(db, make_user):
+    from socialbrain.introductions import reveal
+
+    def member(name, kind):
+        u = make_user(name, email_verified=True, **BERLIN)
+        for s in ("python", "design"):
+            identity.add_attribute(db, u.id, "skill", s)
+        for i in ("climbing", "chess"):
+            identity.add_attribute(db, u.id, "interest", i)
+        identity.add_attribute(db, u.id, "music", "jazz")
+        identity.add_attribute(db, u.id, "skill", "sales", visibility="matching")  # used, never shown
+        identity.add_attribute(db, u.id, "identity", "Muslim", confirm_sensitive=True)
+        identity.add_attribute(db, u.id, "availability", "weekend_morning")
+        identity.set_intent(db, u.id, kind, "", [], [])
+        u.bio = f"{name} wrote this about themselves"
+        return u
+
+    me, friend_ = member("Me", "friend"), member("Lucia", "friend")
+    assert reveal.profile_for(db, me.id, friend_.id) == {"stage": "suggested", "about": reveal.STAGES["suggested"], "items": {}}
+    introduced(db, me, friend_)  # asked, not yet answered: still nothing to browse
+    assert reveal.profile_for(db, friend_.id, me.id)["items"] == {}
+    with pytest.raises(reveal.RevealError):
+        reveal.open_up(db, me.id, friend_.id)
+
+    intro = introduced(db, friend_, member("Other", "friend"), accept=True)
+    seen = reveal.profile_for(db, intro.user_a, intro.user_b)
+    assert seen["stage"] == "connected" and set(seen["items"]) <= {"interest", "music"} and "interest" in seen["items"]
+    assert "bio" not in seen and "uslim" not in repr(seen) and "Sales" not in repr(seen)
+    assert intros.view_for(db, intro, intro.user_a)["profile"]["stage"] == "connected"
+
+    # met to build something: the slice is skills, not music
+    a, b = member("Builder", "cofounder"), member("Maker", "cofounder")
+    work = introduced(db, a, b, accept=True)
+    seen = reveal.profile_for(db, a.id, b.id)
+    assert "skill" in seen["items"] and "music" not in seen["items"] and "Sales" not in repr(seen)
+
+    # the full profile opens only when both have opened up, and closes when one changes their mind
+    assert reveal.open_up(db, a.id, b.id)["stage"] == "connected"
+    opened = reveal.open_up(db, b.id, a.id)
+    assert opened["stage"] == "open" and {"skill", "interest", "music"} <= set(opened["items"]) and opened["bio"].startswith("Builder")
+    assert "uslim" not in repr(opened) and "Sales" not in repr(opened)  # private stays private at every stage
+    assert reveal.open_up(db, a.id, b.id, False)["stage"] == "connected"
+    assert work.status == "mutual"
+
+
+def test_something_in_return_rebalances_a_lopsided_match_and_never_buys_one(db, make_user):
+    from socialbrain.matching.engine import PERK_LIFT
+
+    senior = make_user("Michael", email_verified=True, headline="Senior software engineer", **BERLIN)
+    for s in ("python", "machine learning"):
+        identity.add_attribute(db, senior.id, "skill", s)
+    identity.set_intent(db, senior.id, "helper", "", [], [])
+    newbie = make_user("Newbie", email_verified=True, headline="Junior developer", **BERLIN)
+    identity.add_attribute(db, newbie.id, "skill", "python", weight=0.3)
+    identity.set_intent(db, newbie.id, "advice", "", ["machine learning"], [])
+
+    before = Engine(db).score_pair(newbie.id, senior.id)
+    assert before.ab.value > before.ba.value  # the newcomer gains more than the expert
+    identity.add_attribute(db, newbie.id, "perk", "Ralph Lauren staff discount")
+    after = Engine(db).score_pair(newbie.id, senior.id)
+    assert after.ba.value == pytest.approx(min(before.ab.value, before.ba.value * (1 + PERK_LIFT)), abs=1e-4)
+    assert after.ab.value == before.ab.value and after.score > before.score and after.ba.value <= after.ab.value
+
+    e = Engine(db)
+    told_senior, told_newbie = explain(e, after, senior.id), explain(e, after, newbie.id)
+    assert any(c["feature"] == "perk" and "Ralph Lauren staff discount" in c["detail"] for c in told_senior["context"])
+    assert any(c["feature"] == "perk_from_you" for c in told_newbie["context"])
+
+    # a perk cannot buy a match with someone who does not fit, and does nothing when the giver gains less
+    stranger = make_user("Stranger", email_verified=True, **BERLIN)
+    identity.add_attribute(db, stranger.id, "interest", "chess")
+    identity.set_intent(db, stranger.id, "music_buddy", "", [], [])
+    cold = Engine(db).score_pair(newbie.id, stranger.id)
+    assert cold.score < 0.2 and cold.score <= max(cold.ab.value, cold.ba.value)
+
+    with pytest.raises(identity.IdentityError):  # an offer is shown as written: nothing personal in it
+        identity.add_attribute(db, newbie.id, "perk", "free tickets at the Muslim community centre")
+
+    # company is not paid for: between people looking for friends, a perk changes nothing
+    x = make_user("Xavi", email_verified=True, **BERLIN)
+    y = make_user("Yara", email_verified=True, **BERLIN)
+    for u, things in ((x, ("climbing",)), (y, ("climbing", "chess", "jazz"))):
+        for t in things:
+            identity.add_attribute(db, u.id, "interest", t)
+        identity.set_intent(db, u.id, "friend", "", [], [])
+    plain = Engine(db).score_pair(x.id, y.id)
+    for u in (x, y):
+        identity.add_attribute(db, u.id, "perk", "spare concert tickets")
+    paid = Engine(db).score_pair(x.id, y.id)
+    assert (paid.ab.value, paid.ba.value) == (plain.ab.value, plain.ba.value)
+    assert "perk" not in paid.ab.evidence and "perk" not in paid.ba.evidence
+
+
+def test_a_first_message_is_drafted_from_the_reasons(db, make_user):
+    a = make_user("Ali Hassan", email_verified=True, **BERLIN)
+    b = make_user("Lucia Marino", email_verified=True, **BERLIN)
+    for u in (a, b):
+        for i in ("climbing", "chess"):
+            identity.add_attribute(db, u.id, "interest", i)
+        identity.add_attribute(db, u.id, "availability", "weekend_morning")
+        identity.set_intent(db, u.id, "activity_partner", "", [], [])
+    intro = introduced(db, a, b)
+    assert "opener" not in intros.view_for(db, intro, b.id)  # only once both said yes
+    intros.respond(db, b.id, intro.id, True)
+    text = intros.view_for(db, intro, a.id)["opener"]["text"]
+    assert text.startswith("Hi Lucia,") and "climbing" in text and "weekend morning" in text and text.endswith("?")
+    assert intros.view_for(db, intro, b.id)["opener"]["text"].startswith("Hi Ali,")
+
+    c = make_user("Cara Founder", email_verified=True, **BERLIN)
+    d = make_user("Dev Person", email_verified=True, **BERLIN)
+    identity.add_attribute(db, d.id, "skill", "python")
+    identity.add_attribute(db, c.id, "skill", "sales")
+    identity.add_attribute(db, c.id, "perk", "free desk at our office")
+    identity.set_intent(db, c.id, "cofounder", "", ["python"], [])
+    identity.set_intent(db, d.id, "cofounder", "", [], [])
+    work = introduced(db, c, d, accept=True)
+    text = intros.view_for(db, work, c.id)["opener"]["text"]
+    assert "cofounder" in text and "python" in text.lower() and "20-minute call" in text and "free desk at our office" in text

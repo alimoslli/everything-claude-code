@@ -1,6 +1,6 @@
 // Missions, Introductions, Network, Search, Privacy, Evidence.
 import { html, useState, useEffect, api, get, post, act, toast, useLoad, Loading, Switch, Person, Explanation, title, pct, when } from "/lib.js";
-import { MatchCard, PersonPanel } from "/pages-a.js";
+import { MatchCard, PersonPanel, ProfileSlice } from "/pages-a.js";
 
 // ---- Missions --------------------------------------------------------------------------------
 const EXAMPLES = ["Find a cofounder who is strong in sales", "Put together a group of 4 for bouldering this weekend", "Find a mentor in product management",
@@ -74,6 +74,16 @@ function Feedback({ intro, reload }) {
     <div class="row" style="margin-top:8px">${box("use_for_learning", "Use this to improve matching (needs outcome learning on in Privacy)")}<span class="spacer"></span><button class="small primary" onClick=${save}>Save feedback</button></div></div>`;
 }
 
+// A first message drafted from the reasons for the introduction. The member edits and sends it
+// themselves; SocialBrain never writes to anyone on their behalf.
+function Opener({ o }) {
+  const [text, setText] = useState(o.text);
+  const copy = async () => { try { await navigator.clipboard.writeText(text); toast("Copied."); } catch { toast("Select the text and copy it.", true); } };
+  return html`<div class="note" style="margin-top:10px"><b>Not sure how to start?</b>
+    <textarea aria-label="Suggested first message" rows="4" style="margin-top:6px" value=${text} onInput=${(e) => setText(e.target.value)}></textarea>
+    <div class="row between" style="margin-top:6px"><small>${o.note}</small><button class="small" onClick=${copy}>Copy</button></div></div>`;
+}
+
 // Report someone you were introduced to. Private: they are never told.
 function Report({ meta, person, reload }) {
   const [open, setOpen] = useState(false);
@@ -118,7 +128,7 @@ export function Introductions({ meta, onChange }) {
     <p class="lead">Both people decide privately. Contact details are shared only when both say yes. If someone declines, the other person is never told: the request simply lapses.</p>
     ${meta.demo_mode ? html`<div class="card tight row between"><span><b>Demo:</b> the other members are synthetic and will not answer on their own.</span>
       <span class="row"><button onClick=${() => act(() => post("/demo/cycle")).then((r) => { if (r) toast(`Weekly cycle: ${r.proposed} introductions proposed across the network (${r.explored} exploratory); ${r.decisions.better_to_wait ?? 0} pairs held back to wait`); reload(); })}>Run this week's cycle</button>
-      <button onClick=${() => act(() => post("/demo/simulate-responses")).then((r) => { if (r) toast(`${r.answered} synthetic member(s) answered, ${r.accepted} said yes`); reload(); })}>Let synthetic members answer</button></span></div>` : null}
+      <button onClick=${() => act(() => post("/demo/simulate-responses")).then((r) => { if (r) toast(`${r.answered} synthetic member(s) answered, ${r.accepted} said yes` + (r.opened ? `; ${r.opened} opened their full profile back` : "")); reload(); })}>Let synthetic members answer</button></span></div>` : null}
     <${FollowUps} meta=${meta} reload=${reload} />
     ${d.length ? groups.map(([key, label]) => { const items = d.filter((i) => i.state === key); return items.length ? html`<h2 style="margin-top:18px">${label} (${items.length})</h2>
       <div class="grid two">${items.map((i) => html`<div class="card">
@@ -126,7 +136,8 @@ export function Introductions({ meta, onChange }) {
         <${Explanation} e=${i.reason} compact=${i.state !== "awaiting_you"} />
         ${i.state === "awaiting_you" ? html`<div class="row" style="margin-top:12px"><button class="primary" onClick=${() => respond(i, true)}>Yes, introduce us</button><button onClick=${() => respond(i, false)}>No thanks</button>
           <small>Expires ${when(i.expires_at)}</small></div>` : null}
-        ${i.state === "mutual" ? html`<div class="note" style="margin-top:10px">You are introduced. Reach them at <b>${i.contact.email}</b></div><${Feedback} intro=${i} reload=${reload} />` : null}
+        ${i.state === "mutual" ? html`<div class="note" style="margin-top:10px">You are introduced. Reach them at <b>${i.contact.email}</b></div>${i.opener ? html`<${Opener} o=${i.opener} />` : null}
+          <${ProfileSlice} p=${i.profile} person=${i.other} reload=${reload} /><${Feedback} intro=${i} reload=${reload} />` : null}
         ${i.state === "mutual" || i.state === "awaiting_you" ? html`<${Report} meta=${meta} person=${i.other} reload=${reload} />` : null}
       </div>`)}</div>` : null; }) : html`<div class="card empty">Nothing here yet. Ask for an introduction from Matches or run a mission.</div>`}
   <//>`;
