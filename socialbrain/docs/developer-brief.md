@@ -84,7 +84,7 @@ The diagram is in [architecture.md](architecture.md), section "The engine loop".
 ## What exists today
 
 A working prototype of about 15,000 lines: a Python package, an HTTP API, a small web app and
-144 tests. It runs offline on a laptop with synthetic members.
+146 tests. It runs offline on a laptop with synthetic members.
 
 | Area | State |
 |---|---|
@@ -144,7 +144,9 @@ risk, and closing it is the next milestone.
 - Where to launch first. A single dense group beats a thin spread: the engine needs enough
   people with matching needs in one place.
 - Romantic introductions. Designed for, switched off. They raise the stakes on safety and
-  should come after the model is trusted for lower-stakes needs.
+  should come after the model is trusted for lower-stakes needs. Today a request for one
+  ("find my soulmate") is answered with exactly that and searches nobody. Whether the word
+  belongs in the front-door line is open; see [design/](design/README.md).
 - Business model. Not advertising. Candidates: members pay, or organisations pay for their
   cohort. Working idea for members paying (not decided, not built): the three-minute
   conversation and the first connection are free; continuing after that, and attaching

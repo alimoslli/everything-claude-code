@@ -217,3 +217,37 @@ def test_search_filters_by_skill_topic_and_city_on_shareable_items(db, make_user
     consent.set_scope(db, me.id, "feature:matching", False)
     with pytest.raises(consent.ConsentDenied):
         search(db, me, "people into chess")
+
+
+def test_plain_ways_of_asking_are_understood(db, make_user):
+    from socialbrain.agents.llm import OfflineLLM
+
+    parse = OfflineLLM().parse_mission
+    assert parse("find me a gym partner")["kind"] == "activity_partner" and parse("find me a gym partner")["in_person"]
+    assert parse("someone to run with")["kind"] == "activity_partner"
+    tutor = parse("I need a tutor for statistics")
+    assert tutor["kind"] == "mentor" and tutor["seeking"]
+    assert parse("I can tutor people in python")["kind"] == "mentee"
+    for text in ("I wish I knew somebody for sales", "somebody for sales"):
+        got = parse(text)
+        assert got["kind"] == "advice" and got["seeking"] == ["sales"]
+    assert parse("find my future cofounder")["kind"] == "cofounder"
+    assert parse("just someone nice to talk to")["kind"] == "friend"
+
+    me, seller, *_ = _world(db, make_user)
+    m = missions.MissionRunner(db, me).run("I wish I knew somebody for sales")
+    assert m.spec["kind"] == "advice" and m.spec["seeking"] == ["sales"]
+    assert [x["candidate"]["id"] for x in m.result["matches"]] == [seller.id]
+
+
+def test_a_request_for_romance_is_answered_plainly_and_searches_nobody(db, make_user):
+    from socialbrain.agents.llm import asks_for_romance
+
+    me, *_ = _world(db, make_user)
+    for text in ("find my soulmate", "I want a girlfriend", "looking for a date this weekend", "someone to fall in love with"):
+        m = missions.MissionRunner(db, me).run(text)
+        assert m.status == "not_offered" and not m.result["matches"] and not m.spec
+        assert "not switched on" in m.result["notes"][0]
+        assert missions.trace(db, m.id) == []  # no agent read anything for it
+    for text in ("a mentoring relationship with someone in product", "keep me up to date on fundraising people", "set a date to climb with someone"):
+        assert not asks_for_romance(text)

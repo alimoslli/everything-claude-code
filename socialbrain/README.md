@@ -57,7 +57,7 @@ A ten-minute tour:
 Other commands:
 
 ```bash
-python -m pytest                 # 144 tests
+python -m pytest                 # 146 tests
 socialbrain benchmark --learning # engine against baselines on fresh synthetic populations
 socialbrain resilience           # what survives when providers disappear
 socialbrain timeline             # weeks of joins, dates and busy periods: does timing matter?
@@ -112,7 +112,7 @@ More in [docs/screenshots](docs/screenshots/).
 | Experiments | `experiments/` | Working. Interleaving or assignment, planned sample size, member-level resampling, A/A check. |
 | Long-term outcomes | `introductions/followups.py` | Working. Private questions at one week, one month and six months; lasting value becomes the training label. |
 | Agent ecosystem (11 agents) | `agents/` | Working, with tool allowlists, consent checks, approvals and a full action log. Language understanding is rule-based offline; a Claude provider is included but untested. |
-| Intelligence Missions | `agents/missions.py` | Working for the phrasings in the brief and close variants. |
+| Intelligence Missions | `agents/missions.py` | Working for the phrasings in the brief and close variants, including plain ones: "a gym partner", "a tutor for statistics", "somebody for sales". A request for a romantic partner is answered plainly (not switched on yet) and searches nobody. |
 | Identity protocol | `privacy/credentials.py`, [doc](docs/identity-protocol.md) | Prototype: SD-JWT selective disclosure with a did:key issuer. |
 | Security and cryptography | `privacy/`, [doc](docs/security.md) | AES-256-GCM, envelope encryption, rotation, hybrid post-quantum key wrapping, crypto-shredding, tamper-evident audit log. |
 | User controls | `privacy/`, API, web | Granular permissions, export, deletion, revocation, retention, access history. |

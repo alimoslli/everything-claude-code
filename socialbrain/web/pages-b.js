@@ -10,7 +10,7 @@ function MissionResult({ m, reload }) {
   const decide = (id, approve) => act(() => post(`/approvals/${id}`, { approve }), approve ? "Approved. The request was sent; they decide privately." : "Rejected. Nothing was sent.").then(reload);
   const r = m.result || {};
   return html`<div class="card">
-    <div class="row between"><h2 style="margin:0">“${m.text}”</h2><span class=${"tag " + (m.status === "failed" || m.status === "blocked" ? "bad" : "ok")}>${title(m.status)}</span></div>
+    <div class="row between"><h2 style="margin:0">“${m.text}”</h2><span class=${"tag " + (m.status === "failed" || m.status === "blocked" || m.status === "not_offered" ? "bad" : "ok")}>${title(m.status)}</span></div>
     ${m.spec && m.spec.kind ? html`<p class="muted" style="margin:.4rem 0">Understood as: <b>${m.spec.title}</b>
       ${m.spec.seeking.length ? html` · skills wanted: ${m.spec.seeking.join(", ")}` : null}${m.spec.focus.length ? html` · about: ${m.spec.focus.join(", ")}` : null}
       ${m.spec.in_person ? " · in person" : ""}${m.spec.group_size ? ` · group of ${m.spec.group_size}` : ""} <span class="tag">${m.spec.interpreted_by}</span></p>` : null}

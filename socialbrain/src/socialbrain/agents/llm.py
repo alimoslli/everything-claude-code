@@ -66,17 +66,31 @@ class LLM(Protocol):
 
 _KIND_RULES: list[tuple[str, str]] = [
     (r"co-?founder|founding team|start (a|my) (company|startup) with", "cofounder"),
-    (r"\bmentor (someone|others|people)|offer mentoring|be a mentor|mentee", "mentee"),
-    (r"\bmentor\b|someone (more )?experienced|guide me|career advice", "mentor"),
+    (r"\b(mentor|tutor|teach|coach) (someone|others|people)|offer (mentoring|tutoring)|be a (mentor|tutor)|mentee", "mentee"),
+    (r"\bmentor\b|\btutor\b|teach me|\bcoach\b|someone (more )?experienced|guide me|career advice", "mentor"),
     (r"\bhir(e|ing)\b|recruit|looking to employ", "hire"),
     (r"\b(new )?(job|role|position)\b|work for|join a (team|startup)", "job"),
     (r"study|learn .* (together|with others)|reading group|study group", "study_group"),
     (r"\bmusic\b|gigs?|concerts?|listen(s|ing)? to|bands?|playlist|festival", "music_buddy"),
-    (r"play|sport|team to|group to|climb|boulder|run with|hike with|cycle with|train with|activity|activities|workout|match(es)? with|this weekend|tonight|game of", "activity_partner"),
+    (r"play|sport|team to|group to|climb|boulder|run with|hike with|cycle with|train with|activity|activities|workout|match(es)? with|this weekend|tonight|game of"
+     r"|\bgym\b|lifting|\b(running|training|tennis|hiking|cycling|swimming|yoga|padel|squash) (partner|buddy)|someone to (run|train|lift|hike|cycle|swim) with", "activity_partner"),
     (r"help (me )?with|can help|advice|expert in|expertise|someone who knows|consult", "advice"),
     (r"collaborat|side project|build .* with|work on .* (together|with)|partner (on|for)", "collaborator"),
     (r"friend|hang out|meet (new )?people|social", "friend"),
 ]
+# Romantic introductions are designed for and switched off. A request for one is answered
+# plainly instead of being quietly turned into "make friends".
+_ROMANTIC = re.compile(
+    r"\bsoul ?mates?\b|\b(girl|boy)friend\b|\bromantic|\bromance\b|\bdating\b|\b(find|need|want|looking for)( me)? a date\b"
+    r"|\bgo on a date\b|\bsomeone to date\b|\blove of my life\b|\bfall in love\b|\bsomeone to love\b|\bto marry\b"
+    r"|\b(find|need|want|looking for)( me)? a (wife|husband|relationship)\b|\blife partner\b|\bhook ?up\b"
+)
+
+
+def asks_for_romance(text: str) -> bool:
+    return bool(_ROMANTIC.search(text.lower()))
+
+
 _GROUP = re.compile(r"\b(group|team|crew|squad|people to|a few people|others to|band)\b")
 _NUM = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 
@@ -89,11 +103,15 @@ class OfflineLLM:
 
     def parse_mission(self, text: str) -> dict:
         t = text.lower()
-        kind = next((k for pat, k in _KIND_RULES if re.search(pat, t)), "friend")
+        kind = next((k for pat, k in _KIND_RULES if re.search(pat, t)), None)
         tax = get_taxonomy()
         seeking, focus = [], []
         for cid, _ in tax.extract(t):
             (seeking if tax.get(cid).dimension == "skill" else focus).append(tax.label(cid))
+        if kind is None:
+            # "Somebody for sales": no kind named, a skill named. That is a request for help with
+            # the skill, not for a friend.
+            kind = "advice" if seeking else "friend"
         if kind in ("friend", "activity_partner", "music_buddy"):
             seeking = []
         m = re.search(r"\b(\d+|two|three|four|five|six)\s+(people|others|players|friends|person)", t)

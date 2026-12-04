@@ -35,7 +35,7 @@ from ..matching.narrow import narrow
 from ..matching.optimize import form_group
 from ..models import AgentAction, ApprovalRequest, MemoryItem, Mission, User, utcnow
 from ..privacy import audit, consent
-from .llm import get_llm
+from .llm import asks_for_romance, get_llm
 from .orchestrator import Orchestrator, Tool
 
 AGENTS = {
@@ -226,6 +226,11 @@ class MissionRunner:
         if not consent.allowed(db, user.id, "feature:agent_missions"):
             notes.append("Agent missions are switched off in your privacy settings.")
             return finish("blocked")
+
+        if asks_for_romance(text):
+            notes.append("Romantic introductions are not switched on yet. They will be something both people choose to turn on, "
+                         "never the default. Nothing was searched and nobody was told.")
+            return finish("not_offered")
 
         o.call("memory", "memory.recall")
         profile = o.call("identity", "identity.read_profile").value or {}
