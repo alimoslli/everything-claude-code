@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line and direction</title>
+<style>
+  html,body{margin:0;height:100%;background:var(--bg);}
+  :root{--bg:#0b0c0f;--ink:#f3efe8;--accent:#ffb26b;--faint:#3a3a40;}
+  body.paper{--bg:#f7f2e8;--ink:#1d1a16;--accent:#e4472b;--faint:#c9c0ad;}
+  canvas{display:block;width:100vw;height:100vh;}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Each person is a fan of straight lines from one point, each at its own angle. A line's
+// direction is what it is about. Accent = what they are looking for, ink = what they bring,
+// faint = not in use here. A match is one unbroken straight line that runs from one side of
+// the space to the other. Nothing is written and nothing is counted.
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let W, H, DPR = Math.min(2, window.devicePixelRatio || 1);
+function size() { W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); draw(); }
+
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+// angle is measured from the horizontal toward the other person (0 = straight across)
+function fan(seed, n) {
+  const r = rng(seed), out = [];
+  for (let i = 0; i < n; i++) {
+    const kind = r() < 0.3 ? 'want' : r() < 0.5 ? 'bring' : 'idle';
+    out.push({ angle: (r() - 0.5) * 1.6, len: 0.3 + r() * 0.35, kind });
+  }
+  return out;
+}
+const A = fan(7, 16), B = fan(19, 16);
+
+// Each match: a straight line, with its slope and the height where it crosses the middle.
+const MATCHES = [{ mid: -0.22, slope: -0.16 }, { mid: 0.05, slope: 0.04 }, { mid: 0.3, slope: 0.2 }];
+
+function draw() {
+  const css = getComputedStyle(document.body);
+  const ink = css.getPropertyValue('--ink').trim(), accent = css.getPropertyValue('--accent').trim(), faint = css.getPropertyValue('--faint').trim();
+  g.globalAlpha = 1; g.fillStyle = css.getPropertyValue('--bg').trim(); g.fillRect(0, 0, W, H);
+
+  const cy = H * 0.5, ax = W * 0.1, bx = W * 0.9, span = bx - ax, unit = span * 0.5;
+  const colour = (k, side) => k === 'idle' ? faint : (k === 'want' ? accent : ink);
+
+  // Unmatched lines: each from its person's point, along its own angle.
+  for (const l of A) {
+    g.globalAlpha = l.kind === 'idle' ? 0.35 : 0.9; g.strokeStyle = colour(l.kind); g.lineWidth = 1; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(ax, cy); g.lineTo(ax + Math.cos(l.angle) * unit * l.len * 2, cy + Math.sin(l.angle) * unit * l.len * 2); g.stroke();
+  }
+  for (const l of B) {
+    g.globalAlpha = l.kind === 'idle' ? 0.35 : 0.9; g.strokeStyle = colour(l.kind); g.lineWidth = 1; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(bx, cy); g.lineTo(bx - Math.cos(l.angle) * unit * l.len * 2, cy + Math.sin(l.angle) * unit * l.len * 2); g.stroke();
+  }
+  // Matches: one unbroken line across the whole space.
+  for (const m of MATCHES) {
+    const y0 = cy + m.mid * H * 0.5 - m.slope * span * 0.5, y1 = cy + m.mid * H * 0.5 + m.slope * span * 0.5;
+    g.globalAlpha = 1; g.strokeStyle = accent; g.lineWidth = 2.4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(ax, y0); g.lineTo(bx, y1); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+
+addEventListener('resize', size);
+addEventListener('click', () => { document.body.classList.toggle('paper'); draw(); });
+size();
+</script>
+</body></html>
