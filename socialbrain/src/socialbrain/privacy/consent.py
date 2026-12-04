@@ -33,6 +33,8 @@ DEFAULTS: dict[str, bool] = {
     "feature:outcome_learning": False,
     "feature:agent_missions": True,
     "feature:network_stats": False,
+    # A few introductions the system is less sure about, so it can learn. Shares nothing extra.
+    "feature:exploration": True,
 }
 for _d in Dimension:
     DEFAULTS[f"category:{_d.value}:matching"] = True
@@ -45,6 +47,7 @@ DESCRIPTIONS: dict[str, str] = {
     "feature:outcome_learning": "Use my introduction feedback to improve matching.",
     "feature:agent_missions": "Let agents run Intelligence Missions for me.",
     "feature:network_stats": "Include me in privacy-protected aggregate statistics.",
+    "feature:exploration": "Now and then, show me a less certain introduction so matching keeps learning (always labelled).",
 }
 
 

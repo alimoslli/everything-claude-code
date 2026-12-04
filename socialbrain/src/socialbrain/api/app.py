@@ -6,6 +6,7 @@ import json
 import threading
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query, Request
@@ -16,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import db as dbmod
+from .. import experiments, timing
 from ..agents import missions as missions_mod
 from ..agents.llm import get_llm
 from ..config import get_settings
@@ -27,6 +29,8 @@ from ..integrations.base import ConnectorError
 from ..integrations.service import CONNECTORS, IntegrationService
 from ..intelligence.behavioral import interest_trends
 from ..intelligence.trust import trust_scores
+from ..introductions import cycle as intro_cycle
+from ..introductions import followups
 from ..introductions import service as intros
 from ..learning import outcomes as learning
 from ..matching.engine import Engine
@@ -59,6 +63,7 @@ class EngineCache:
         self._engine: Engine | None = None
         self._model: learning.OutcomeModel | None = None
         self._community: dict | None = None
+        self._planner: timing.Planner | None = None
         self._dirty = True
         self._lock = threading.Lock()
 
@@ -71,6 +76,7 @@ class EngineCache:
                 self._engine = Engine(db)
                 self._model = learning.train(db, self._engine)
                 self._community = self._release_community(db, self._engine)
+                self._planner = None
                 self._dirty = False
             return self._engine
 
@@ -115,6 +121,17 @@ class EngineCache:
     @property
     def model(self) -> learning.OutcomeModel | None:
         return self._model
+
+    def planner(self, db: Session) -> timing.Planner:
+        """Timing decisions for the current engine snapshot (clocks, life events, arrival rate)."""
+        engine = self.get(db)
+        with self._lock:
+            if self._planner is None:
+                model = self._model
+                success = (lambda m: float(model.predict([learning.features_of(m)])[0])) if model is not None else None
+                self._planner = timing.Planner(engine, timing.load_clocks(db), timing.arrival_rate(db), success=success,
+                                               attempts=get_settings().max_intros_per_user_per_cycle)
+            return self._planner
 
 
 cache = EngineCache()
@@ -184,6 +201,36 @@ class IntentIn(BaseModel):
     description: str = Field(default="", max_length=600)
     seeking: list[str] = Field(default_factory=list, max_length=12)
     offering: list[str] = Field(default_factory=list, max_length=12)
+    patience: str | None = None
+    needed_by: datetime | None = None
+
+
+class NeedClockIn(BaseModel):
+    patience: str | None = None
+    needed_by: datetime | None = None
+    clear_date: bool = False
+
+
+class LifeEventIn(BaseModel):
+    kind: str
+    note: str = Field(default="", max_length=200)
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
+
+
+class FollowUpIn(BaseModel):
+    in_touch: bool
+    valuable: bool
+    use_for_learning: bool | None = None
+
+
+class ExperimentIn(BaseModel):
+    key: str = Field(min_length=2, max_length=60, pattern=r"^[a-z0-9_\-]+$")
+    arms: list[str] = Field(min_length=2, max_length=4)
+    description: str = Field(default="", max_length=600)
+    primary_metric: str = "mutual"
+    baseline: float | None = Field(default=None, gt=0, lt=1)
+    minimum_lift: float | None = Field(default=None, gt=-1, lt=1)
 
 
 class ConnectIn(BaseModel):
@@ -336,9 +383,34 @@ def create_app() -> FastAPI:
 
     @app.post("/api/me/intents")
     def add_intent(body: IntentIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-        i = identity.set_intent(db, user.id, body.kind, body.description, body.seeking, body.offering)
+        i = identity.set_intent(db, user.id, body.kind, body.description, body.seeking, body.offering,
+                                patience=body.patience, needed_by=_naive(body.needed_by))
         changed()
         return identity.intent_dict(i)
+
+    @app.patch("/api/me/intents/{intent_id}")
+    def need_clock(intent_id: str, body: NeedClockIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        """How patient the member is about this need, and whether it has a date on it."""
+        i = timing.set_need_clock(db, user.id, intent_id, patience=body.patience, needed_by=_naive(body.needed_by), clear_date=body.clear_date)
+        changed()
+        return identity.intent_dict(i)
+
+    # ---- life events (stated by the member; they change when to introduce, never whom) ----
+    @app.get("/api/me/life-events")
+    def list_life_events(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        return {"events": timing.life_events(db, user.id), "kinds": timing.LIFE_EVENT_KINDS, "patience": timing.PATIENCE}
+
+    @app.post("/api/me/life-events")
+    def add_life_event(body: LifeEventIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        ev = timing.add_life_event(db, user.id, body.kind, note=body.note, starts_at=_naive(body.starts_at), ends_at=_naive(body.ends_at))
+        changed()
+        return timing.life_event_dict(ev)
+
+    @app.delete("/api/me/life-events/{event_id}")
+    def delete_life_event(event_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        timing.remove_life_event(db, user.id, event_id)
+        changed()
+        return {"ok": True}
 
     @app.delete("/api/me/intents/{intent_id}")
     def delete_intent(intent_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
@@ -447,6 +519,7 @@ def create_app() -> FastAPI:
         found = engine.recommend(user.id, k=max(k * 3, 30))
         model = cache.model
         found = learning.rerank(found, model)[:k]
+        planner = cache.planner(db)
         audit.record(db, user.id, "agent:matching", "matches.compute", "", {"count": len(found)})
         me_profile = engine.profiles[user.id]
         hint = None
@@ -455,7 +528,8 @@ def create_app() -> FastAPI:
         elif sum(len(v) for v in me_profile.items.values()) < 4:
             hint = "Your profile is thin. Add interests and skills, or connect a source, for better matches."
         return {
-            "matches": [{"person": person_card(engine.profiles[m.b]), "score": round(m.score, 3), "explanation": explain(engine, m, user.id)} for m in found],
+            "matches": [{"person": person_card(engine.profiles[m.b]), "score": round(m.score, 3), "explanation": explain(engine, m, user.id),
+                         "timing": planner.decide(m).view(m, user.id)} for m in found],
             "ranking": "engine + learned from consented outcomes" if model else "engine",
             "hint": hint,
         }
@@ -565,6 +639,22 @@ def create_app() -> FastAPI:
     def feedback(intro_id: str, body: FeedbackIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
         intros.record_outcome(db, user.id, intro_id, **body.model_dump())
         changed()
+        return {"ok": True}
+
+    # ---- long-term follow-ups ----------------------------------------------------------------
+    @app.get("/api/follow-ups")
+    def follow_ups(user: User = Depends(current_user), db: Session = Depends(get_db)) -> list[dict]:
+        return followups.due(db, user.id)
+
+    @app.post("/api/follow-ups/{followup_id}")
+    def answer_follow_up(followup_id: str, body: FollowUpIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        followups.answer(db, user.id, followup_id, **body.model_dump())
+        changed()
+        return {"ok": True}
+
+    @app.delete("/api/follow-ups/{followup_id}")
+    def skip_follow_up(followup_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        followups.skip(db, user.id, followup_id)
         return {"ok": True}
 
     # ---- graph, search, insights -----------------------------------------------------------
@@ -695,6 +785,50 @@ def create_app() -> FastAPI:
         changed()
         return out
 
+    # The operator's controls. In this prototype they sit behind demo mode; a real deployment
+    # puts them behind staff authentication, not member accounts.
+    @app.post("/api/demo/cycle", dependencies=[Depends(demo_only)])
+    def run_cycle(experiment: str | None = Body(default=None, embed=True), dry_run: bool = Body(default=False, embed=True),
+                  _user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        """Run the weekly cycle now: timing, exploration and (optionally) an experiment."""
+        out = intro_cycle.run_cycle(db, cache.get(db), model=cache.model, experiment_key=experiment, dry_run=dry_run)
+        if not dry_run:
+            changed()
+        out.pop("introductions")
+        return out
+
+    @app.post("/api/demo/advance-follow-ups", dependencies=[Depends(demo_only)])
+    def advance_follow_ups(stage: str = Body(default="1w", embed=True), user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        """Demo shortcut: make this member's follow-ups of one stage due now instead of in a week or a month."""
+        from ..models import FollowUp
+
+        n = 0
+        for f in db.scalars(select(FollowUp).where(FollowUp.user_id == user.id, FollowUp.stage == stage, FollowUp.answered_at.is_(None))):
+            f.due_at = utcnow()
+            n += 1
+        return {"due_now": n}
+
+    @app.get("/api/demo/experiments", dependencies=[Depends(demo_only)])
+    def list_experiments(_user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        return {"experiments": experiments.list_experiments(db), "arms": intro_cycle.ARMS, "metrics": experiments.METRICS}
+
+    @app.post("/api/demo/experiments", dependencies=[Depends(demo_only)])
+    def create_experiment(body: ExperimentIn, _user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        unknown = [a for a in body.arms if a not in intro_cycle.ARMS]
+        if unknown:
+            raise HTTPException(400, f"unknown arm: {', '.join(unknown)}")
+        exp = experiments.create(db, body.key, body.arms, description=body.description, primary_metric=body.primary_metric,
+                                 baseline=body.baseline, minimum_lift=body.minimum_lift)
+        return experiments.experiment_dict(exp)
+
+    @app.get("/api/demo/experiments/{key}", dependencies=[Depends(demo_only)])
+    def experiment_results(key: str, metric: str | None = None, _user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        return experiments.results(db, key, metric=metric)
+
+    @app.post("/api/demo/experiments/{key}/stop", dependencies=[Depends(demo_only)])
+    def stop_experiment(key: str, _user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        return experiments.experiment_dict(experiments.stop(db, key))
+
     @app.post("/api/demo/provider/{provider}/shutdown", dependencies=[Depends(demo_only)])
     def provider_shutdown(provider: str, _user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
         if provider not in CONNECTORS:
@@ -734,6 +868,15 @@ def create_app() -> FastAPI:
             return FileResponse(WEB_DIST / "index.html", headers={"cache-control": "no-cache"})
 
     return app
+
+
+def _naive(dt: datetime | None) -> datetime | None:
+    """Times are stored as naive UTC; accept either form from clients."""
+    if dt is None or dt.tzinfo is None:
+        return dt
+    from datetime import UTC
+
+    return dt.astimezone(UTC).replace(tzinfo=None)
 
 
 def _actor(actor: str, me: str) -> str:

@@ -56,8 +56,9 @@ def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
         ("availability", "weekday_evening"), ("availability", "weekend_morning"),
     ):
         identity.add_attribute(db, me.id, dim, text)
-    identity.set_intent(db, me.id, "cofounder", "Build a climate-data product with a commercial cofounder", ["sales", "marketing", "product management"], [])
-    identity.set_intent(db, me.id, "activity_partner", "Find people to climb with at the weekend", [], [])
+    identity.set_intent(db, me.id, "cofounder", "Build a climate-data product with a commercial cofounder", ["sales", "marketing", "product management"], [],
+                        patience="patient")
+    identity.set_intent(db, me.id, "activity_partner", "Find people to climb with at the weekend", [], [], patience="urgent")
     identity.add_attribute(db, me.id, "goal", "Build a climate-data product with a commercial cofounder")
     consent.set_scope(db, me.id, "feature:path_discovery", True)
     # Most synthetic members opt in to aggregate statistics, so the noised "popular in the
@@ -65,6 +66,8 @@ def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
     for u in db.scalars(select(User).where(User.is_synthetic.is_(True)).order_by(User.id)):
         if int(hashlib.sha256(f"stats|{u.id}".encode()).hexdigest()[:8], 16) % 10 < 7:
             consent.set_scope(db, u.id, "feature:network_stats", True)
+
+    _situations(db)
 
     # A handful of first-party connections in the same city, so path discovery has something to show.
     berlin = [u for u in db.scalars(select(User).where(User.city == "Berlin", User.is_synthetic.is_(True)).order_by(User.id))][:6]
@@ -87,6 +90,33 @@ def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
             continue
     db.flush()
     return {"created": True, "members": len(world.people), "demo_email": DEMO_EMAIL, "incoming_introductions": incoming}
+
+
+def _situations(db: Session) -> None:
+    """Give the synthetic network a past and a present, so timing has something to read: members
+    joined over the last twenty weeks rather than all at once, their needs differ in urgency,
+    some needs have a date on them, and a few members are busy right now."""
+    from datetime import timedelta
+
+    from ..models import Intent, LifeEvent, utcnow
+
+    now = utcnow()
+
+    def roll(uid: str, what: str) -> float:
+        return int(hashlib.sha256(f"{what}|{uid}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+
+    for u in db.scalars(select(User).where(User.is_synthetic.is_(True)).order_by(User.id)):
+        u.created_at = now - timedelta(days=int(roll(u.id, "joined") * 140))
+        r = roll(u.id, "patience")
+        patience = "urgent" if r < 0.25 else ("patient" if r > 0.75 else "normal")
+        for i in db.scalars(select(Intent).where(Intent.user_id == u.id)):
+            i.patience = patience
+            if roll(u.id, f"date|{i.kind}") < 0.3:
+                i.needed_by = now + timedelta(days=7 + int(roll(u.id, "when") * 28))
+        if roll(u.id, "busy") < 0.12:
+            db.add(LifeEvent(user_id=u.id, kind="busy", note="synthetic", starts_at=now - timedelta(days=2),
+                             ends_at=now + timedelta(days=5 + int(roll(u.id, "until") * 14))))
+    db.flush()
 
 
 def simulate_responses(db: Session, engine: Engine, user_id: str | None = None) -> dict:

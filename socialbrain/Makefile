@@ -1,4 +1,4 @@
-.PHONY: install demo test lint benchmark clean
+.PHONY: install demo test lint benchmark studies clean
 
 install:
 	python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
@@ -14,6 +14,9 @@ lint:
 
 benchmark:
 	. .venv/bin/activate && socialbrain benchmark --learning --save && socialbrain resilience --save
+
+studies:
+	. .venv/bin/activate && socialbrain timeline --save && socialbrain studies --save
 
 clean:
 	rm -rf data

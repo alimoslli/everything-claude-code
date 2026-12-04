@@ -5,6 +5,10 @@
   demo        seed (if the database is empty) and serve
   benchmark   compare the engine with simple baselines on synthetic populations
   resilience  measure what survives when a provider shuts down
+  timeline    simulate weeks of joins, deadlines and busy periods: does timing matter?
+  studies     simulated studies of exploration, long-term outcomes and experiments
+  cycle       run the weekly cycle on the local database (timing, exploration, experiment)
+  experiment  create an experiment, or print the result of one
   retention   delete raw source records past their retention period
   rewrap      re-wrap all data keys under a new key-encryption key (rotation / suite migration)
 """
@@ -31,6 +35,20 @@ def _seed(n: int, seed_value: int) -> dict:
         s.close()
 
 
+def _merge(update: dict) -> None:
+    """Merge results into docs/benchmarks/latest.json without touching the other sections."""
+    out = Path("docs/benchmarks/latest.json")
+    data = json.loads(out.read_text()) if out.exists() else {}
+    for key, value in update.items():
+        if isinstance(value, dict) and isinstance(data.get(key), dict):
+            data[key].update(value)
+        else:
+            data[key] = value
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, indent=2) + "\n")
+    print(f"saved {out}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="socialbrain", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -53,6 +71,25 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--members", type=int, default=200)
     p.add_argument("--seed", type=int, default=21)
     p.add_argument("--save", action="store_true", help="merge into docs/benchmarks/latest.json")
+    p = sub.add_parser("timeline")
+    p.add_argument("--members", type=int, default=200)
+    p.add_argument("--seeds", type=int, nargs="+", default=[41, 42, 43])
+    p.add_argument("--attempts", type=int, nargs="+", default=[1, 2, 3], help="introductions a member has patience for")
+    p.add_argument("--save", action="store_true", help="merge into docs/benchmarks/latest.json")
+    p.add_argument("--key", default="timing", help="section of latest.json to save under")
+    p = sub.add_parser("studies")
+    p.add_argument("--members", type=int, default=200)
+    p.add_argument("--only", choices=["exploration", "durable", "ab", "false_positive"], nargs="+")
+    p.add_argument("--save", action="store_true", help="merge into docs/benchmarks/latest.json")
+    p = sub.add_parser("cycle")
+    p.add_argument("--experiment", default=None, help="key of a running experiment to interleave")
+    p.add_argument("--dry-run", action="store_true", help="show what would be proposed without creating anything")
+    p = sub.add_parser("experiment")
+    p.add_argument("key")
+    p.add_argument("--create", nargs="+", metavar="ARM", help="create it with these arms (first is the control)")
+    p.add_argument("--metric", default=None)
+    p.add_argument("--baseline", type=float, default=None, help="expected rate in the control arm")
+    p.add_argument("--lift", type=float, default=None, help="smallest absolute change worth detecting")
     sub.add_parser("retention")
     p = sub.add_parser("rewrap")
     p.add_argument("--hybrid-pq", action="store_true", help="wrap under the hybrid X25519 + ML-KEM-768 suite")
@@ -95,6 +132,61 @@ def main(argv: list[str] | None = None) -> None:
             data["resilience"] = res
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(json.dumps(data, indent=2) + "\n")
+    elif args.cmd == "timeline":
+        from .simulation import timeline
+
+        res = {}
+        for k in args.attempts:
+            r = timeline.experiment(n=args.members, seeds=tuple(args.seeds), attempts=k, verbose=True)
+            print(f"\nAttempts per member: {k}\n" + timeline.format_table(r) + "\n")
+            res[f"attempts_{k}"] = r
+        if args.save:
+            _merge({args.key: res})
+    elif args.cmd == "studies":
+        from .simulation import studies
+
+        which = args.only or ["false_positive", "ab", "durable", "exploration"]
+        runs = {"false_positive": lambda: studies.false_positive_study(), "ab": lambda: studies.ab_study(n=args.members, verbose=True),
+                "durable": lambda: studies.durable_study(n=args.members, verbose=True),
+                "exploration": lambda: studies.exploration_study(n=args.members, verbose=True)}
+        res = {}
+        for name in which:
+            res[name] = runs[name]()
+            print(f"\n== {name} ==\n" + json.dumps(res[name], indent=2))
+        if args.save:
+            _merge({"studies": res})
+    elif args.cmd == "cycle":
+        import numpy as np
+
+        from .introductions import cycle
+        from .learning import outcomes
+        from .matching.engine import Engine
+
+        dbmod.create_all()
+        s = dbmod.new_session()
+        try:
+            engine = Engine(s)
+            out = cycle.run_cycle(s, engine, rng=np.random.default_rng(), model=outcomes.train(s, engine),
+                                  experiment_key=args.experiment, dry_run=args.dry_run)
+            s.commit()
+        finally:
+            s.close()
+        out["introductions"] = out["introductions"][:10]
+        print(json.dumps(out, indent=2))
+    elif args.cmd == "experiment":
+        from . import experiments
+
+        dbmod.create_all()
+        s = dbmod.new_session()
+        try:
+            if args.create:
+                exp = experiments.create(s, args.key, args.create, primary_metric=args.metric or "mutual", baseline=args.baseline, minimum_lift=args.lift)
+                s.commit()
+                print(json.dumps(experiments.experiment_dict(exp), indent=2))
+            else:
+                print(json.dumps(experiments.results(s, args.key, metric=args.metric), indent=2))
+        finally:
+            s.close()
     elif args.cmd == "retention":
         from .integrations.service import IntegrationService
 

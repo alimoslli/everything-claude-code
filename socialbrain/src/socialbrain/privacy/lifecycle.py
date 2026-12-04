@@ -20,10 +20,13 @@ from ..models import (
     ConnectorAccount,
     ConsentGrant,
     ContactHash,
+    ExperimentExposure,
+    FollowUp,
     GroupMember,
     Intent,
     Introduction,
     IntroOutcome,
+    LifeEvent,
     MemoryItem,
     Mission,
     Recommendation,
@@ -78,6 +81,16 @@ def export_user_data(db: Session, user: User) -> dict:
             for r in db.scalars(select(Relationship).where(or_(Relationship.user_a == uid, Relationship.user_b == uid)))
         ],
         "introductions": intros,
+        "life_events": [
+            {"kind": e.kind, "note": e.note, "starts_at": e.starts_at.isoformat(), "ends_at": e.ends_at.isoformat() if e.ends_at else None}
+            for e in db.scalars(select(LifeEvent).where(LifeEvent.user_id == uid))
+        ],
+        # only the user's own answers; the other person's are theirs
+        "follow_ups": [
+            {"introduction": f.intro_id, "stage": f.stage, "due_at": f.due_at.isoformat(), "answered_at": f.answered_at.isoformat() if f.answered_at else None,
+             "in_touch": f.in_touch, "valuable": f.valuable, "use_for_learning": f.use_for_learning}
+            for f in db.scalars(select(FollowUp).where(FollowUp.user_id == uid))
+        ],
         "missions": [{"text": m.text, "spec": m.spec, "status": m.status, "created_at": m.created_at.isoformat()} for m in db.scalars(select(Mission).where(Mission.user_id == uid))],
         "memory": [{"kind": m.kind, "text": m.text, "created_at": m.created_at.isoformat()} for m in db.scalars(select(MemoryItem).where(MemoryItem.user_id == uid))],
         "access_history": [
@@ -96,6 +109,8 @@ def delete_account(db: Session, user: User) -> dict:
     intro_ids = list(db.scalars(select(Introduction.id).where(or_(Introduction.user_a == uid, Introduction.user_b == uid))))
     if intro_ids:
         db.execute(delete(IntroOutcome).where(IntroOutcome.intro_id.in_(intro_ids)))
+        db.execute(delete(FollowUp).where(FollowUp.intro_id.in_(intro_ids)))
+        db.execute(delete(ExperimentExposure).where(ExperimentExposure.intro_id.in_(intro_ids)))
     for model, cond in (
         (SourceRecord, SourceRecord.user_id == uid), (ConnectorAccount, ConnectorAccount.user_id == uid),
         (Attribute, Attribute.user_id == uid), (Intent, Intent.user_id == uid), (ContactHash, ContactHash.user_id == uid),
@@ -104,7 +119,7 @@ def delete_account(db: Session, user: User) -> dict:
         (ConsentGrant, ConsentGrant.user_id == uid), (Recommendation, or_(Recommendation.user_id == uid, Recommendation.candidate_id == uid)),
         (Introduction, or_(Introduction.user_a == uid, Introduction.user_b == uid)), (AgentAction, AgentAction.user_id == uid),
         (ApprovalRequest, ApprovalRequest.user_id == uid), (Mission, Mission.user_id == uid), (MemoryItem, MemoryItem.user_id == uid),
-        (SessionToken, SessionToken.user_id == uid),
+        (SessionToken, SessionToken.user_id == uid), (LifeEvent, LifeEvent.user_id == uid),
     ):
         counts[model.__tablename__] = db.execute(delete(model).where(cond)).rowcount or 0
     db.execute(delete(User).where(User.id == uid))

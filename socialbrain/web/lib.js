@@ -102,6 +102,8 @@ export function Explanation({ e, compact }) {
       ${(e.reasons || []).map((r) => html`<div class="reason"><b>${r.title}</b>${r.detail}
         ${(r.evidence || []).some((x) => x.unconfirmed) ? html` <span class="tag warn" title="Based partly on an inference nobody has confirmed yet">includes unconfirmed inference</span>` : null}</div>`)}
       ${(e.context || []).map((r) => html`<div class="reason" style="border-color:var(--line)"><b>${r.title}</b>${r.detail}</div>`)}
+      ${(e.why_now || []).length ? html`<div class="reason" style="border-color:var(--line)"><b>Why now</b>${e.why_now.join(" ")}</div>` : null}
+      ${e.exploration ? html`<div class="caveat">${e.exploration}</div>` : null}
       ${(e.caveats || []).map((c) => html`<div class="caveat">${c}</div>`)}
       ${e.confidence ? html`<small>Confidence in this estimate: ${typeof e.confidence === "object" ? `${e.confidence.level} — ${e.confidence.why || ""}` : e.confidence}</small>` : null}`}
   </div>`;

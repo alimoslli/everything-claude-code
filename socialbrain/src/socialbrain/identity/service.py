@@ -251,7 +251,8 @@ def set_visibility(db: Session, user_id: str, attribute_id: str, visibility: str
 def set_intent(
     db: Session, user_id: str, kind: str, description: str = "", seeking: list[str] | None = None,
     offering: list[str] | None = None, *, status: str = Epistemic.USER_PROVIDED.value,
-    expires_at: datetime | None = None, actor: str | None = None,
+    expires_at: datetime | None = None, actor: str | None = None, patience: str | None = None,
+    needed_by: datetime | None = None,
 ) -> Intent:
     if kind not in INTENT_KINDS:
         raise IdentityError(f"unknown intent kind '{kind}'")
@@ -277,6 +278,14 @@ def set_intent(
         db.add(intent)
     intent.description, intent.seeking, intent.offering = description, seeking_c, offering_c
     intent.active, intent.status, intent.expires_at = True, status, expires_at
+    if patience is not None:
+        if patience not in ("urgent", "normal", "patient"):
+            raise IdentityError("patience must be urgent, normal or patient")
+        intent.patience = patience
+    elif intent.patience is None:
+        intent.patience = "normal"
+    if needed_by is not None:
+        intent.needed_by = needed_by
     db.flush()
     audit.record(db, user_id, actor or f"user:{user_id}", "intent.set", kind)
     return intent
@@ -399,4 +408,5 @@ def intent_dict(i: Intent) -> dict:
         "seeking": [{"concept": c, "label": tax.label(c)} for c in i.seeking],
         "offering": [{"concept": c, "label": tax.label(c)} for c in i.offering],
         "active": i.active, "status": i.status,
+        "patience": i.patience or "normal", "needed_by": i.needed_by.isoformat() if i.needed_by else None,
     }

@@ -76,6 +76,8 @@ function Review({ items, reload }) {
     </tbody></table></div></div>`;
 }
 
+const PATIENCE = { urgent: "I need this soon", normal: "No rush", patient: "I would rather wait for the right person" };
+
 function Intents({ meta, intents, reload }) {
   const [kind, setKind] = useState("collaborator");
   const [desc, setDesc] = useState("");
@@ -85,18 +87,44 @@ function Intents({ meta, intents, reload }) {
     const s = seeking.split(",").map((x) => x.trim()).filter(Boolean);
     if (await act(() => post("/me/intents", { kind, description: desc, seeking: s }))) { setDesc(""); setSeeking(""); reload(); }
   };
+  const clock = (i, body) => act(() => api("PATCH", `/me/intents/${i.id}`, body)).then(reload);
   return html`<div class="card"><h2>What you are looking for</h2>
-    <p class="muted">Matching starts here: you are only suggested to people whose intent answers yours, and the other way round.</p>
-    ${intents.length ? intents.map((i) => html`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)">
+    <p class="muted">Matching starts here: you are only suggested to people whose intent answers yours, and the other way round. How soon you need it decides when you are introduced, not to whom.</p>
+    ${intents.length ? intents.map((i) => html`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row between">
         <div><b>${i.title}</b> ${i.description ? html`<span class="muted">— ${i.description}</span>` : null}
           ${i.seeking.length ? html`<div><small>Looking for: ${i.seeking.map((s) => s.label).join(", ")}</small></div>` : null}</div>
-        <button class="small" onClick=${() => act(() => api("DELETE", `/me/intents/${i.id}`)).then(reload)}>Remove</button></div>`)
+        <button class="small" onClick=${() => act(() => api("DELETE", `/me/intents/${i.id}`)).then(reload)}>Remove</button></div>
+      <div class="row" style="margin-top:6px"><select aria-label=${`How soon: ${i.title}`} style="width:auto" value=${i.patience} onChange=${(e) => clock(i, { patience: e.target.value })}>
+          ${Object.entries(PATIENCE).map(([k, v]) => html`<option value=${k}>${v}</option>`)}</select>
+        <label class="row" style="margin:0;font-weight:500"><small>Needed by</small>
+          <input type="date" aria-label=${`Needed by: ${i.title}`} style="width:auto" value=${i.needed_by ? i.needed_by.slice(0, 10) : ""}
+            onChange=${(e) => clock(i, e.target.value ? { needed_by: e.target.value + "T23:59:00" } : { clear_date: true })} /></label></div></div>`)
       : html`<div class="note">No intent yet. Without one you will not get useful matches.</div>`}
     <form class="stack" style="margin-top:12px" onSubmit=${add}>
       <div class="row inline"><select aria-label="Intent" value=${kind} onChange=${(e) => setKind(e.target.value)}>${Object.entries(meta.intent_kinds || {}).map(([k, v]) => html`<option value=${k}>${v}</option>`)}</select>
         <input aria-label="Skills wanted, comma separated" placeholder="Skills wanted (optional, comma separated)" value=${seeking} onInput=${(e) => setSeeking(e.target.value)} /></div>
       <div class="row inline"><input aria-label="In your words" placeholder="In your words (optional)" value=${desc} onInput=${(e) => setDesc(e.target.value)} /><button class="primary">Add intent</button></div>
     </form></div>`;
+}
+
+function RightNow() {
+  const s = useLoad(() => get("/me/life-events"));
+  const [kind, setKind] = useState("busy");
+  const [until, setUntil] = useState("");
+  const d = s.data;
+  const add = async (e) => {
+    e.preventDefault();
+    if (await act(() => post("/me/life-events", { kind, ends_at: until ? until + "T23:59:00" : null }), "Saved.")) { setUntil(""); s.reload(); }
+  };
+  return html`<div class="card"><h2>Right now</h2>
+    <p class="muted">Tell SocialBrain what is going on and it will time introductions around it. Only you see this; a match is never told why the timing is off.</p>
+    ${d && d.events.length ? d.events.map((ev) => html`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)">
+        <span><b>${ev.title}</b> <small>${ev.ends_at ? `until ${when(ev.ends_at)}` : "until you remove it"}</small></span>
+        <button class="small" onClick=${() => act(() => api("DELETE", `/me/life-events/${ev.id}`)).then(s.reload)}>Remove</button></div>`)
+      : html`<small>Nothing set. Introductions arrive whenever there is a good one.</small>`}
+    <form class="row inline" style="margin-top:10px" onSubmit=${add}>
+      <select aria-label="What is going on" value=${kind} onChange=${(e) => setKind(e.target.value)}>${Object.entries((d && d.kinds) || {}).map(([k, v]) => html`<option value=${k}>${v}</option>`)}</select>
+      <input type="date" aria-label="Until" style="width:auto" value=${until} onInput=${(e) => setUntil(e.target.value)} /><button>Add</button></form></div>`;
 }
 
 function Basics({ user, slots, attrs, reload }) {
@@ -162,6 +190,7 @@ export function Me({ meta }) {
       <hr/><${AddAttribute} meta=${meta} reload=${s.reload} />
     </div>
     <${Intents} meta=${meta} intents=${d.intents} reload=${s.reload} />
+    <${RightNow} />
     <div class="grid two"><${Basics} user=${d.user} slots=${meta.availability_slots || []} attrs=${d.attributes.availability} reload=${s.reload} /><${Chat} reload=${s.reload} /></div>
     ${d.trends && (d.trends.emerging.length || d.trends.fading.length) ? html`<div class="card"><h2>How your interests are moving</h2>
       ${d.trends.emerging.length ? html`<p><b>Recent:</b> ${d.trends.emerging.map((t) => t.label).join(", ")}</p>` : null}
@@ -250,6 +279,7 @@ export function MatchCard({ m, onIntro, onOpen, action }) {
     <div class="row between" style="align-items:flex-start"><${Person} p=${m.person || m.candidate}><span class="tag" style="margin-top:4px;display:inline-block">${e.headline}</span><//>
       <div style="text-align:right"><div class="score" title="Reciprocal score: high only when both of you benefit">${pct(m.score)}</div><small>mutual value</small></div></div>
     <${Explanation} e=${e} />
+    ${m.timing ? html`<div class="reason" style="border-color:var(--line)"><b>${m.timing.headline}</b>${(m.timing.reasons || []).join(" ")}</div>` : null}
     <div class="row" style="margin-top:12px">${action || html`<button class="primary" onClick=${onIntro}>Ask for an introduction</button>`}
       ${onOpen ? html`<button onClick=${onOpen}>View profile</button>` : null}</div>
   </div>`;

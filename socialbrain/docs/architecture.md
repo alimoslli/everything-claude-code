@@ -90,6 +90,41 @@ which sources feed which capability and what remains if one is lost.
    a shared time slot; bipartite assignment for two-sided cases.
 6. **Learning** (`learning/outcomes.py`): logistic re-ranker on consented outcomes, used only
    past a minimum number of examples.
+7. **Timing, exploration, experiments, follow-ups**: see "The engine loop" below.
+
+## The engine loop
+
+Scoring says who fits whom. Four more mechanisms decide what actually happens, and they are
+connected: each one's output is another's input. ADR 8 has the reasoning.
+
+```
+ members state                 engine                         outcomes
+ ─────────────                 ──────                         ────────
+ needs, urgency, dates   ┐
+ busy / away / new here  ├─►  timing: now, wait or hold  ─┐
+ attention left          ┘                                │
+                                                          ├─► weekly selection ─► introductions
+ uncertainty of the model ──►  exploration picks (capped) ┤     (CP-SAT, under        │
+ experiment arms ──────────►   interleaved proposals     ─┘      attention budgets)   │
+                                                                                      ▼
+   outcome model  ◄── labels: lasting value ◄── follow-ups at 1 week, 1 month, 6 months
+        │                                         answers + accept / decline
+        └──► success estimates used by timing, ranking and exploration next week
+```
+
+| Step | Module | What it does |
+|---|---|---|
+| Timing | `timing/reservation.py`, `timing/service.py` | Value of acting now against value of waiting for each pair, from stated patience, an optional date, attempts left and the rate at which fitting people join. Busy, away (for in-person needs) and lapsed needs are held. |
+| Exploration | `learning/explore.py` | For a capped share of consenting members, one pick from outside the top five, above a quality floor, drawn in proportion to predicted value plus model uncertainty; stored with its propensity and labelled. |
+| Experiments | `experiments/` | Arms propose their own selections; proposals are interleaved and credited; analysis resamples members; sample size and sample-ratio checks. |
+| Weekly cycle | `introductions/cycle.py` | Reads everyone's situation, takes exploration picks out of the attention budget, selects the rest by gain from acting now (or interleaves arms), and creates pending introductions that say why now. |
+| Follow-ups | `introductions/followups.py` | Three private questions over six months per accepted introduction; retention per stage; a durability score per pair. |
+| Learning | `learning/outcomes.py` | The label is lasting value where known, acceptance otherwise; declines are negatives; fractional labels and example weights supported. |
+
+What a member can see of this: how urgent each need is and its date (My SocialBrain), a
+"Right now" card for life events, a line on every match saying whether now is a good time and
+why, a label on exploratory introductions, and the follow-up questions. What a member cannot
+see: anything about the other person's urgency, dates or life events.
 
 ## Agents
 

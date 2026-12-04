@@ -45,6 +45,7 @@ All of these are already recorded by the prototype (introductions, decisions, fe
 | Mutual acceptance | Share where both say yes. **Primary outcome.** |
 | Meeting | Share of accepted introductions where a conversation happened (self-report from both). |
 | Value | Rating after meeting, from both sides; "would you talk again?" |
+| Lasting value | The follow-up questions after one week and one month (and six months if the study runs on): still in touch, still valuable. **The outcome the product is built for.** |
 | Balance | Difference between the two sides' ratings (tests the reciprocity claim). |
 | Trust | "Did the explanation match your experience?"; any report of a suggestion feeling intrusive. |
 | Inference quality | Share of proposed inferences accepted, rejected, ignored. |
@@ -65,8 +66,19 @@ Also collected: a short interview with 10 to 15 participants, including some who
 With 80 participants, two rounds and three suggestions per arm there are about 480 suggestions
 per arm. Treated as independent, that is enough to detect a difference such as 15% against
 25% mutual acceptance. Suggestions are not independent (the same people decide many times, and
-each acceptance involves two participants), so the analysis should model the participant as a
-random effect and the real power is lower. It is not enough to compare subgroups reliably.
+each acceptance involves two participants), so the real power is lower. It is not enough to
+compare subgroups reliably.
+
+The machinery for this is built (`experiments/`): the two methods run as arms of one
+interleaved experiment, each introduction is counted once, and intervals come from resampling
+participants so that one person's many decisions and each shared outcome are handled. Before
+the real run, an A/A experiment (two identical arms) on the same participants should show no
+difference; in simulation that check is what caught an earlier version of the analysis
+producing intervals that were too narrow.
+
+Timing and exploration should be switched off for the first round, so the comparison is
+about who is suggested and nothing else, and switched on as a second experiment only if the
+first one supports continuing.
 
 ## Known threats to the result
 

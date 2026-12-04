@@ -74,6 +74,25 @@ function Feedback({ intro, reload }) {
     <div class="row" style="margin-top:8px">${box("use_for_learning", "Use this to improve matching (needs outcome learning on in Privacy)")}<span class="spacer"></span><button class="small primary" onClick=${save}>Save feedback</button></div></div>`;
 }
 
+function FollowUps({ meta, reload }) {
+  const s = useLoad(() => get("/follow-ups"));
+  const [learn, setLearn] = useState(false);
+  const answer = (f, in_touch, valuable) => act(() => post(`/follow-ups/${f.id}`, { in_touch, valuable, use_for_learning: learn }), "Thank you. Only you can see your answer.").then(() => { s.reload(); reload(); });
+  const d = s.data || [];
+  const demo = meta.demo_mode ? html`<div class="row" style="margin-top:8px"><small>Demo: follow-ups normally arrive after a week, a month and six months.</small>
+    ${["1w", "1m", "6m"].map((st) => html`<button class="small" onClick=${() => act(() => post("/demo/advance-follow-ups", { stage: st })).then((r) => { if (r) toast(`${r.due_now} follow-up(s) made due`); s.reload(); })}>Ask the ${st} question now</button>`)}</div>` : null;
+  if (!d.length) return demo ? html`<div class="card tight">${demo}</div>` : null;
+  return html`<div class="card"><h2>Looking back</h2>
+    <p class="muted">Whether an introduction was accepted says little. Whether it is still worth something later is what SocialBrain is judged on. Your answers are private.</p>
+    ${d.map((f) => html`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${f.title}: ${f.other.display_name}</b>
+      <div class="row" style="margin-top:6px"><button class="small primary" onClick=${() => answer(f, true, true)}>Still in touch, still valuable</button>
+        <button class="small" onClick=${() => answer(f, true, false)}>In touch, but not much in it</button>
+        <button class="small" onClick=${() => answer(f, false, false)}>It faded</button>
+        <button class="small" onClick=${() => act(() => api("DELETE", `/follow-ups/${f.id}`)).then(s.reload)}>Skip</button></div></div>`)}
+    <label class="row" style="font-weight:500;margin-top:8px"><input type="checkbox" style="width:auto" checked=${learn} onChange=${(e) => setLearn(e.target.checked)} /> Use my answers to improve matching (needs outcome learning on in Privacy)</label>
+    ${demo}</div>`;
+}
+
 export function Introductions({ meta, onChange }) {
   const s = useLoad(() => get("/introductions"));
   const reload = () => { s.reload(); onChange && onChange(); };
@@ -84,7 +103,9 @@ export function Introductions({ meta, onChange }) {
     <h1>Introductions</h1>
     <p class="lead">Both people decide privately. Contact details are shared only when both say yes. If someone declines, the other person is never told: the request simply lapses.</p>
     ${meta.demo_mode ? html`<div class="card tight row between"><span><b>Demo:</b> the other members are synthetic and will not answer on their own.</span>
-      <button onClick=${() => act(() => post("/demo/simulate-responses")).then((r) => { if (r) toast(`${r.answered} synthetic member(s) answered, ${r.accepted} said yes`); reload(); })}>Let synthetic members answer</button></div>` : null}
+      <span class="row"><button onClick=${() => act(() => post("/demo/cycle")).then((r) => { if (r) toast(`Weekly cycle: ${r.proposed} introductions proposed across the network (${r.explored} exploratory); ${r.decisions.better_to_wait ?? 0} pairs held back to wait`); reload(); })}>Run this week's cycle</button>
+      <button onClick=${() => act(() => post("/demo/simulate-responses")).then((r) => { if (r) toast(`${r.answered} synthetic member(s) answered, ${r.accepted} said yes`); reload(); })}>Let synthetic members answer</button></span></div>` : null}
+    <${FollowUps} meta=${meta} reload=${reload} />
     ${d.length ? groups.map(([key, label]) => { const items = d.filter((i) => i.state === key); return items.length ? html`<h2 style="margin-top:18px">${label} (${items.length})</h2>
       <div class="grid two">${items.map((i) => html`<div class="card">
         <div class="row between" style="align-items:flex-start"><${Person} p=${i.other} /><span class=${"tag " + STATE[i.state][1]}>${STATE[i.state][0]}</span></div>

@@ -55,22 +55,30 @@ class OutcomeModel:
         }
 
 
-def fit(rows: list[list[float]], labels: list[int], *, l2: float = 1.0, iters: int = 400, lr: float = 0.3) -> OutcomeModel | None:
-    if len(rows) < MIN_ROWS or len(set(labels)) < 2:
+def fit(rows: list[list[float]], labels: list[float], *, l2: float = 1.0, iters: int = 400, lr: float = 0.3,
+        weights: list[float] | None = None) -> OutcomeModel | None:
+    """Regularised logistic regression. Labels may be fractional (0.3 = "mostly did not last"),
+    which is how long-term follow-up answers enter: the loss is cross-entropy against the label.
+    `weights` are per-example weights (for instance inverse propensities of exploration picks)."""
+    if len(rows) < MIN_ROWS or min(labels) >= 0.5 or max(labels) < 0.5:
         return None
     x = np.asarray(rows, dtype=float)
-    y = np.asarray(labels, dtype=float)
+    y = np.clip(np.asarray(labels, dtype=float), 0.0, 1.0)
+    sw = np.ones(len(y)) if weights is None else np.asarray(weights, dtype=float)
+    sw = sw / sw.mean()
     mean, scale = x.mean(axis=0), x.std(axis=0)
     scale[scale < 1e-9] = 1.0
     z = (x - mean) / scale
     w = np.zeros(z.shape[1])
-    b = float(np.log(max(y.mean(), 1e-6) / max(1 - y.mean(), 1e-6)))
+    base = float(np.average(y, weights=sw))
+    b = float(np.log(max(base, 1e-6) / max(1 - base, 1e-6)))
     n = len(y)
     for _ in range(iters):
         p = 1 / (1 + np.exp(-(z @ w + b)))
-        w -= lr * (z.T @ (p - y) / n + l2 * w / n)
-        b -= lr * float(np.mean(p - y))
-    return OutcomeModel(coef=w, intercept=b, mean=mean, scale=scale, n=n, positives=int(y.sum()))
+        g = sw * (p - y)
+        w -= lr * (z.T @ g / n + l2 * w / n)
+        b -= lr * float(np.mean(g))
+    return OutcomeModel(coef=w, intercept=b, mean=mean, scale=scale, n=n, positives=int(round(float(y.sum()))))
 
 
 def auc(scores: np.ndarray, labels: np.ndarray) -> float:
@@ -80,22 +88,39 @@ def auc(scores: np.ndarray, labels: np.ndarray) -> float:
     return float(((pos[:, None] > neg[None, :]).sum() + 0.5 * (pos[:, None] == neg[None, :]).sum()) / (len(pos) * len(neg)))
 
 
-def training_rows(db: Session, engine: Engine) -> tuple[list[list[float]], list[int]]:
-    """Answered introductions between people who both consent to outcome learning."""
+MIN_DURABLE = 10  # follow-up answers needed before unanswered introductions are filled in from them
+
+
+def training_rows(db: Session, engine: Engine) -> tuple[list[list[float]], list[float]]:
+    """Answered introductions between people who both consent to outcome learning.
+
+    The label is how well the introduction turned out, in [0, 1]:
+      * declined by either person: 0 (an unanswered introduction is not counted at all)
+      * accepted by both, rated 1 or 2 by someone: 0
+      * accepted by both, with a later follow-up answer: how durable it proved (see followups)
+      * accepted by both, nothing known later: 1, or, once enough follow-ups exist, the average
+        durability of the ones that were answered. "They both said yes" then stops counting
+        as a full success on its own.
+    """
+    from ..introductions.followups import durable_scores
+
     allowed = consent.users_allowing(db, "feature:outcome_learning")
     rated: dict[str, list[int]] = {}
     for o in db.scalars(select(IntroOutcome).where(IntroOutcome.use_for_learning.is_(True))):
         if o.rating:
             rated.setdefault(o.intro_id, []).append(o.rating)
+    durable = durable_scores(db)
+    unknown = float(np.mean(list(durable.values()))) if len(durable) >= MIN_DURABLE else 1.0
     rows, labels = [], []
-    for i in db.scalars(select(Introduction).where(Introduction.status.in_(("mutual", "closed")))):
+    for i in db.scalars(select(Introduction).where(Introduction.status.in_(("mutual", "declined")))):
         if i.user_a not in allowed or i.user_b not in allowed:
             continue
         if i.user_a not in engine.profiles or i.user_b not in engine.profiles:
             continue
-        label = 1 if i.status == "mutual" else 0
-        if label and rated.get(i.id) and max(rated[i.id]) <= 2:
-            label = 0  # both said yes, but it went badly
+        if i.status != "mutual" or (rated.get(i.id) and max(rated[i.id]) <= 2):
+            label = 0.0  # never accepted by both, or both said yes and it went badly
+        else:
+            label = durable.get(i.id, unknown)
         rows.append(features_of(engine.score_pair(i.user_a, i.user_b)))
         labels.append(label)
     return rows, labels

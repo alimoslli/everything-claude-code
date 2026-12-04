@@ -95,3 +95,20 @@ def value_to(a: TruePerson, b: TruePerson, seed: int = 0) -> float:
 def mutual_value(a: TruePerson, b: TruePerson, seed: int = 0) -> float:
     """Probability both sides accept and the introduction is worthwhile to both."""
     return value_to(a, b, seed) * value_to(b, a, seed)
+
+
+def durable_value(a: TruePerson, b: TruePerson, seed: int = 0) -> float:
+    """Probability that an introduction both people accepted is still valuable months later.
+
+    Deliberately not the same thing as acceptance. People say yes to someone who fits what they
+    are looking for; a connection lasts when the practical side holds up: free time that
+    overlaps, living in the same place, both being reliable, and values that sit well together.
+    None of the first three plays any part in `value_to`, so a system that learns only from
+    who said yes cannot discover them.
+    """
+    shared_time = min(1.0, len(a.slots & b.slots) / 2)
+    same_city = 1.0 if a.city == b.city else 0.0
+    values = float(1.0 - np.linalg.norm(a.values - b.values) / 2.83)
+    reliable = (a.reliability + b.reliability) / 2
+    z = -3.4 + 1.8 * shared_time + 1.1 * same_city + 1.4 * values + 2.4 * (reliable - 0.5) + 0.6 * _jaccard(a.interests, b.interests)
+    return 1.0 / (1.0 + math.exp(-(z + _pair_noise(a.id, b.id, seed + 7919))))

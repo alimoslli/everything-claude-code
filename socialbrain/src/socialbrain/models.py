@@ -149,8 +149,31 @@ class Intent(Base):
     status: Mapped[str] = mapped_column(String(16), default=Epistemic.USER_PROVIDED.value)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # The need's clock (see timing/): how long the member is happy to wait for a better match,
+    # and, when there is one, the date after which the need is worth nothing.
+    patience: Mapped[str] = mapped_column(String(12), default="normal")  # urgent | normal | patient
+    needed_by: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     user: Mapped[User] = relationship(back_populates="intents")
+
+
+class LifeEvent(Base):
+    """Something about a member's situation right now that changes when to introduce them.
+
+    Stated by the member, never inferred. Kinds: `busy` (no introductions until it ends),
+    `away` (no in-person introductions until it ends), `new_in_town` (in-person needs are
+    treated as urgent while it lasts).
+    """
+
+    __tablename__ = "life_events"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(24))
+    note: Mapped[str] = mapped_column(String(200), default="")
+    starts_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class ConnectorAccount(Base):
@@ -395,6 +418,58 @@ class Introduction(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # How this introduction was chosen: {"explore": true, "propensity": 0.25} for a controlled
+    # exploration pick, {"experiment": key, "arm": name} when it belongs to an experiment.
+    meta: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class FollowUp(Base):
+    """A later question about an introduction both people accepted: is it still valuable?
+
+    One row per person per stage. Answers are private to the person who gave them.
+    """
+
+    __tablename__ = "follow_ups"
+    __table_args__ = (UniqueConstraint("intro_id", "user_id", "stage", name="uq_followup"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    intro_id: Mapped[str] = mapped_column(ForeignKey("introductions.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    stage: Mapped[str] = mapped_column(String(8))  # 1w | 1m | 6m
+    due_at: Mapped[datetime] = mapped_column(DateTime)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    skipped: Mapped[bool] = mapped_column(Boolean, default=False)
+    in_touch: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    valuable: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    use_for_learning: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Experiment(Base):
+    """A controlled comparison between ways of choosing introductions."""
+
+    __tablename__ = "experiments"
+
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    arms: Mapped[list] = mapped_column(JSON, default=list)  # [{"name": "...", "weight": 1.0}]
+    primary_metric: Mapped[str] = mapped_column(String(24), default="mutual")
+    planned_per_arm: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(12), default="running")  # running | stopped
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class ExperimentExposure(Base):
+    """One member's side of an introduction made under one arm. Analysis resamples by `user_id`."""
+
+    __tablename__ = "experiment_exposures"
+    __table_args__ = (UniqueConstraint("experiment_key", "intro_id", "user_id", name="uq_exposure"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    experiment_key: Mapped[str] = mapped_column(ForeignKey("experiments.key", ondelete="CASCADE"), index=True)
+    arm: Mapped[str] = mapped_column(String(40))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    intro_id: Mapped[str] = mapped_column(ForeignKey("introductions.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class IntroOutcome(Base):
