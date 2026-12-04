@@ -49,6 +49,27 @@ Three observations about what happens around an introduction.
   already had, so it cannot buy a match that does not fit.
 - The templates are plain. They are a seam for a language model, with the same inputs.
 
+## Addendum: something new
+
+Added after this decision, from the product owner: "we can always teach them something new",
+and an introduction should say so ("ask him about the piano, he's an expert").
+
+When one person gains more from a match, the other is not only owed a perk. The one who gains
+more nearly always knows something the other does not. The engine now looks for it
+(`Engine._something_new`): confirmed, shareable skills, interests and music of the person who
+gains more, which the other does not have and has nothing nearly identical to. Personal
+choices and unconfirmed inferences are never used. The best candidate raises the other side's
+value by up to 10%, more when it is known well and when it is near something they already
+like, never past parity, and not at all when either person is hiring or looking for a job.
+
+The explanation tells the one "Ask them about playing piano. They know it well, and it is not
+on yours." and the other "What you could show them". The drafted first message carries it:
+"In return, I'm happy to show you what I know about playing piano."
+
+It is deliberately small. In the benchmark it moves the ranking by about a thousandth; its
+job is to change what an introduction says, and to make a lopsided match a little less
+lopsided, not to change who is matched.
+
 ## Not decided: being open to more than friendship
 
 The product direction is that people who might suit each other romantically are introduced

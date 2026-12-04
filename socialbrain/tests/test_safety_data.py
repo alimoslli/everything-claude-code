@@ -436,3 +436,50 @@ def test_a_first_message_is_drafted_from_the_reasons(db, make_user):
     work = introduced(db, c, d, accept=True)
     text = intros.view_for(db, work, c.id)["opener"]["text"]
     assert "cofounder" in text and "python" in text.lower() and "20-minute call" in text and "free desk at our office" in text
+
+
+def test_the_one_who_gains_more_always_has_something_new_to_show(db, make_user):
+    """A mentor gets little from mentoring. The engine looks for what the mentee knows that the
+    mentor does not, names it to both, and lets it close part of the gap."""
+    from socialbrain.introductions import opener
+    from socialbrain.matching.engine import NEW_LIFT
+
+    mentor = make_user("Michael", email_verified=True, headline="Senior software engineer", **BERLIN)
+    for s in ("python", "machine learning"):
+        identity.add_attribute(db, mentor.id, "skill", s)
+    identity.add_attribute(db, mentor.id, "music", "classical")
+    identity.set_intent(db, mentor.id, "mentee", "", [], [])
+    mentee = make_user("Ali", email_verified=True, headline="Junior developer", **BERLIN)
+    identity.add_attribute(db, mentee.id, "skill", "python", weight=0.3)
+    identity.set_intent(db, mentee.id, "mentor", "", ["machine learning"], [])
+
+    before = Engine(db).score_pair(mentee.id, mentor.id)
+    assert before.ab.value > before.ba.value and "new" not in before.ba.evidence  # nothing to show yet
+
+    identity.add_attribute(db, mentee.id, "interest", "playing piano")
+    e = Engine(db)
+    after = e.score_pair(mentee.id, mentor.id)
+    new = after.ba.evidence["new"]
+    assert new[0]["label"].lower() == "playing piano" and new[0]["near"] > 0  # close to his classical music
+    assert before.ba.value < after.ba.value <= min(after.ab.value, before.ba.value * (1 + NEW_LIFT) + 1e-6)
+    assert after.ab.value == before.ab.value and after.score > before.score
+
+    told_mentor, told_mentee = explain(e, after, mentor.id), explain(e, after, mentee.id)
+    ask = next(c for c in told_mentor["context"] if c["feature"] == "new")
+    assert "Ask them about playing piano" in ask["detail"] and "classical" in ask["detail"]
+    show = next(c for c in told_mentee["context"] if c["feature"] == "new_from_you")
+    assert "playing piano" in show["detail"] and "classical" not in show["detail"]  # his side stays his
+    assert "hear about playing piano" in opener.draft(told_mentor, "Ali")["text"]
+    assert "show you what I know about playing piano" in opener.draft(told_mentee, "Michael")["text"]
+
+    # only what is openly shared is ever named, and hiring is left alone
+    piano = identity.add_attribute(db, mentee.id, "interest", "playing piano")  # the same row again
+    identity.set_visibility(db, mentee.id, piano.id, "matching")
+    assert "new" not in Engine(db).score_pair(mentee.id, mentor.id).ba.evidence
+    identity.set_visibility(db, mentee.id, piano.id, "shareable")
+    boss = make_user("Boss", email_verified=True, **BERLIN)
+    identity.add_attribute(db, boss.id, "skill", "sales")
+    identity.set_intent(db, boss.id, "hire", "", ["python"], [])
+    identity.set_intent(db, mentee.id, "job", "", [], [])
+    hire = Engine(db).score_pair(boss.id, mentee.id)
+    assert "new" not in hire.ab.evidence and "new" not in hire.ba.evidence

@@ -8,8 +8,8 @@
   "false_positive_rate_cluster_bootstrap": 0.058,
   "target": 0.05
 }
-engine_vs_baseline [{'arm': 'interest_overlap', 'observations': 432, 'members': 195, 'rate': 0.1481}, {'arm': 'score_only', 'observations': 417, 'members': 193, 'rate': 0.6139}] [{'arm': 'score_only', 'versus': 'interest_overlap', 'diff': 0.4658, 'low': 0.3639, 'high': 0.5587, 'p_value': 0.0, 'clusters': 200}] score_only beat interest_overlap.
-a_a_check [{'arm': 'A', 'observations': 430, 'members': 198, 'rate': 0.5395}, {'arm': 'B', 'observations': 428, 'members': 200, 'rate': 0.5327}] [{'arm': 'B', 'versus': 'A', 'diff': -0.0068, 'low': -0.1156, 'high': 0.115, 'p_value': 0.93, 'clusters': 200}] No difference from A that this much data can tell from chance.
+engine_vs_baseline [{'arm': 'interest_overlap', 'observations': 428, 'members': 193, 'rate': 0.1495}, {'arm': 'score_only', 'observations': 415, 'members': 191, 'rate': 0.6217}] [{'arm': 'score_only', 'versus': 'interest_overlap', 'diff': 0.4722, 'low': 0.3728, 'high': 0.5674, 'p_value': 0.0, 'clusters': 200}] score_only beat interest_overlap.
+a_a_check [{'arm': 'A', 'observations': 430, 'members': 198, 'rate': 0.5233}, {'arm': 'B', 'observations': 429, 'members': 199, 'rate': 0.5501}] [{'arm': 'B', 'versus': 'A', 'diff': 0.0269, 'low': -0.0819, 'high': 0.145, 'p_value': 0.642, 'clusters': 200}] No difference from A that this much data can tell from chance.
 
 == ab ==
 {
@@ -20,29 +20,29 @@ a_a_check [{'arm': 'A', 'observations': 430, 'members': 198, 'rate': 0.5395}, {'
     "arms": [
       {
         "arm": "interest_overlap",
-        "observations": 432,
-        "members": 195,
-        "rate": 0.1481
+        "observations": 428,
+        "members": 193,
+        "rate": 0.1495
       },
       {
         "arm": "score_only",
-        "observations": 417,
-        "members": 193,
-        "rate": 0.6139
+        "observations": 415,
+        "members": 191,
+        "rate": 0.6217
       }
     ],
     "comparisons": [
       {
         "arm": "score_only",
         "versus": "interest_overlap",
-        "diff": 0.4658,
-        "low": 0.3639,
-        "high": 0.5587,
+        "diff": 0.4722,
+        "low": 0.3728,
+        "high": 0.5674,
         "p_value": 0.0,
         "clusters": 200
       }
     ],
-    "sample_ratio_p": 0.6067,
+    "sample_ratio_p": 0.6543,
     "enough_data": true,
     "verdict": "score_only beat interest_overlap.",
     "planned_per_arm": 138
@@ -53,35 +53,35 @@ a_a_check [{'arm': 'A', 'observations': 430, 'members': 198, 'rate': 0.5395}, {'
         "arm": "A",
         "observations": 430,
         "members": 198,
-        "rate": 0.5395
+        "rate": 0.5233
       },
       {
         "arm": "B",
-        "observations": 428,
-        "members": 200,
-        "rate": 0.5327
+        "observations": 429,
+        "members": 199,
+        "rate": 0.5501
       }
     ],
     "comparisons": [
       {
         "arm": "B",
         "versus": "A",
-        "diff": -0.0068,
-        "low": -0.1156,
-        "high": 0.115,
-        "p_value": 0.93,
+        "diff": 0.0269,
+        "low": -0.0819,
+        "high": 0.145,
+        "p_value": 0.642,
         "clusters": 200
       }
     ],
-    "sample_ratio_p": 0.9456,
+    "sample_ratio_p": 0.9728,
     "enough_data": true,
     "verdict": "No difference from A that this much data can tell from chance.",
     "planned_per_arm": 138
   }
 }
-seed 61: engine 0.246  learned_from_acceptance 0.253  learned_from_follow_ups 0.264
-seed 62: engine 0.255  learned_from_acceptance 0.259  learned_from_follow_ups 0.270
-seed 63: engine 0.269  learned_from_acceptance 0.284  learned_from_follow_ups 0.299
+seed 61: engine 0.246  learned_from_acceptance 0.255  learned_from_follow_ups 0.265
+seed 62: engine 0.255  learned_from_acceptance 0.260  learned_from_follow_ups 0.272
+seed 63: engine 0.269  learned_from_acceptance 0.282  learned_from_follow_ups 0.300
 
 == durable ==
 {
@@ -95,134 +95,134 @@ seed 63: engine 0.269  learned_from_acceptance 0.284  learned_from_follow_ups 0.
   "per_seed": [
     {
       "train_examples": 1257,
-      "accepted_rate": 0.425,
-      "followups_answered": 318,
-      "lasting_rate_among_answered": 0.421,
+      "accepted_rate": 0.426,
+      "followups_answered": 327,
+      "lasting_rate_among_answered": 0.474,
       "engine": {
-        "accepted": 0.5466,
-        "accepted_and_lasting": 0.2465
+        "accepted": 0.5457,
+        "accepted_and_lasting": 0.2463
       },
       "learned_from_acceptance": {
-        "accepted": 0.5678,
-        "accepted_and_lasting": 0.2533
-      },
-      "learned_from_follow_ups": {
-        "accepted": 0.5655,
-        "accepted_and_lasting": 0.2639
-      },
-      "follow_up_model_weights": {
-        "geo": 0.347,
-        "intent": 0.291,
-        "weaker_side": 0.274,
-        "score": 0.25,
-        "trust": 0.132,
-        "stronger_side": 0.127
-      },
-      "acceptance_model_weights": {
-        "weaker_side": 0.504,
-        "intent": 0.432,
-        "score": 0.326,
-        "geo": 0.255,
-        "availability": -0.176,
-        "experience": 0.123
-      }
-    },
-    {
-      "train_examples": 1245,
-      "accepted_rate": 0.412,
-      "followups_answered": 312,
-      "lasting_rate_among_answered": 0.436,
-      "engine": {
-        "accepted": 0.573,
+        "accepted": 0.5663,
         "accepted_and_lasting": 0.2554
       },
-      "learned_from_acceptance": {
-        "accepted": 0.5923,
-        "accepted_and_lasting": 0.2586
-      },
       "learned_from_follow_ups": {
-        "accepted": 0.5901,
-        "accepted_and_lasting": 0.2696
+        "accepted": 0.5631,
+        "accepted_and_lasting": 0.2654
       },
       "follow_up_model_weights": {
-        "geo": 0.311,
-        "weaker_side": 0.311,
-        "score": 0.278,
-        "intent": 0.156,
-        "project_fit": -0.141,
-        "music": -0.105
+        "geo": 0.427,
+        "intent": 0.392,
+        "weaker_side": 0.33,
+        "score": 0.242,
+        "path": -0.143,
+        "trust": 0.12
       },
       "acceptance_model_weights": {
-        "weaker_side": 0.416,
-        "intent": 0.338,
-        "geo": 0.32,
-        "score": 0.29,
-        "availability": -0.157,
-        "skill_complement": 0.089
+        "weaker_side": 0.651,
+        "intent": 0.433,
+        "score": 0.406,
+        "geo": 0.294,
+        "skill_affinity": 0.14,
+        "availability": -0.111
       }
     },
     {
-      "train_examples": 1275,
-      "accepted_rate": 0.429,
-      "followups_answered": 333,
-      "lasting_rate_among_answered": 0.42,
+      "train_examples": 1239,
+      "accepted_rate": 0.417,
+      "followups_answered": 319,
+      "lasting_rate_among_answered": 0.417,
       "engine": {
-        "accepted": 0.5857,
-        "accepted_and_lasting": 0.2686
+        "accepted": 0.5712,
+        "accepted_and_lasting": 0.2545
       },
       "learned_from_acceptance": {
-        "accepted": 0.6035,
-        "accepted_and_lasting": 0.2843
+        "accepted": 0.5876,
+        "accepted_and_lasting": 0.2603
       },
       "learned_from_follow_ups": {
-        "accepted": 0.6028,
-        "accepted_and_lasting": 0.299
+        "accepted": 0.5838,
+        "accepted_and_lasting": 0.2722
       },
       "follow_up_model_weights": {
-        "intent": 0.476,
-        "geo": 0.463,
-        "stronger_side": 0.405,
-        "ambition": -0.143,
-        "skill_affinity": 0.137,
-        "experience": 0.121
+        "intent": 0.472,
+        "geo": 0.429,
+        "skill_affinity": 0.232,
+        "weaker_side": 0.168,
+        "experience": 0.166,
+        "trust": 0.134
       },
       "acceptance_model_weights": {
-        "intent": 0.578,
-        "geo": 0.516,
-        "stronger_side": 0.349,
-        "experience": 0.192,
-        "score": 0.176,
-        "availability": -0.176
+        "intent": 0.552,
+        "geo": 0.476,
+        "experience": 0.379,
+        "ambition": 0.273,
+        "skill_affinity": 0.181,
+        "skill_complement": 0.118
+      }
+    },
+    {
+      "train_examples": 1277,
+      "accepted_rate": 0.413,
+      "followups_answered": 323,
+      "lasting_rate_among_answered": 0.44,
+      "engine": {
+        "accepted": 0.5873,
+        "accepted_and_lasting": 0.2694
+      },
+      "learned_from_acceptance": {
+        "accepted": 0.5963,
+        "accepted_and_lasting": 0.2817
+      },
+      "learned_from_follow_ups": {
+        "accepted": 0.5986,
+        "accepted_and_lasting": 0.3
+      },
+      "follow_up_model_weights": {
+        "geo": 0.469,
+        "intent": 0.468,
+        "project_fit": 0.25,
+        "availability": 0.17,
+        "stronger_side": 0.131,
+        "weaker_side": 0.125
+      },
+      "acceptance_model_weights": {
+        "intent": 0.567,
+        "geo": 0.317,
+        "weaker_side": 0.288,
+        "project_fit": 0.208,
+        "score": 0.171,
+        "experience": 0.143
       }
     }
   ],
   "mean": {
     "engine": {
-      "accepted": 0.5684,
-      "accepted_and_lasting": 0.2568
+      "accepted": 0.5681,
+      "accepted_and_lasting": 0.2567
     },
     "learned_from_acceptance": {
-      "accepted": 0.5879,
-      "accepted_and_lasting": 0.2654
+      "accepted": 0.5834,
+      "accepted_and_lasting": 0.2658
     },
     "learned_from_follow_ups": {
-      "accepted": 0.5861,
-      "accepted_and_lasting": 0.2775
+      "accepted": 0.5818,
+      "accepted_and_lasting": 0.2792
     }
   }
 }
-seed 51 exploit_only               shown 0.528  test value 0.594  corr 0.651  explored 0
-seed 51 explore_12pct              shown 0.525  test value 0.594  corr 0.677  explored 82
-seed 51 explore_30pct              shown 0.518  test value 0.594  corr 0.679  explored 190
-seed 51 explore_30pct_reweighted   shown 0.512  test value 0.585  corr 0.614  explored 185
-seed 52 exploit_only               shown 0.538  test value 0.558  corr 0.648  explored 0
-seed 52 explore_12pct              shown 0.533  test value 0.567  corr 0.667  explored 76
-seed 52 explore_30pct              shown 0.537  test value 0.565  corr 0.664  explored 168
-seed 52 explore_30pct_reweighted   shown 0.531  test value 0.551  corr 0.612  explored 167
-seed 53 exploit_only               shown 0.489  test value 0.574  corr 0.690  explored 0
-seed 53 explore_12pct              shown 0.488  test value 0.572  corr 0.673  explored 70
-seed 53 explore_30pct              shown 0.484  test value 0.574  corr 0.682  explored 181
-seed 53 explore_30pct_reweighted   shown 0.480  test value 0.570  corr 0.658  explored 194
+seed 51 exploit_only               shown 0.526  test value 0.592  corr 0.651  explored 0
+seed 51 explore_12pct              shown 0.524  test value 0.591  corr 0.680  explored 88
+seed 51 explore_30pct              shown 0.518  test value 0.596  corr 0.671  explored 192
+seed 51 explore_30pct_reweighted   shown 0.519  test value 0.594  corr 0.656  explored 200
+seed 52 exploit_only               shown 0.537  test value 0.563  corr 0.644  explored 0
+seed 52 explore_12pct              shown 0.533  test value 0.567  corr 0.663  explored 82
+seed 52 explore_30pct              shown 0.539  test value 0.570  corr 0.659  explored 180
+seed 52 explore_30pct_reweighted   shown 0.523  test value 0.559  corr 0.590  explored 195
+seed 53 exploit_only               shown 0.487  test value 0.573  corr 0.693  explored 0
+seed 53 explore_12pct              shown 0.486  test value 0.576  corr 0.686  explored 70
+seed 53 explore_30pct              shown 0.481  test value 0.569  corr 0.690  explored 192
+seed 53 explore_30pct_reweighted   shown 0.483  test value 0.566  corr 0.648  explored 192
 
 == exploration ==
 {
@@ -234,58 +234,58 @@ seed 53 explore_30pct_reweighted   shown 0.480  test value 0.570  corr 0.658  ex
   ],
   "rounds": 4,
   "per_round": 2,
-  "engine_only_test_value": 0.5586,
+  "engine_only_test_value": 0.5582,
   "arms": {
     "exploit_only": {
       "examples": 1600.0,
       "explored": 0.0,
-      "shown_value": 0.5183,
-      "test_value": 0.5753,
-      "test_corr": 0.663,
+      "shown_value": 0.5166,
+      "test_value": 0.5759,
+      "test_corr": 0.6627,
       "shown_value_by_round": [
-        0.5894,
-        0.5417,
-        0.4882,
-        0.4537
+        0.5882,
+        0.539,
+        0.4924,
+        0.4467
       ]
     },
     "explore_12pct": {
       "examples": 1600.0,
-      "explored": 76.0,
-      "shown_value": 0.5153,
-      "test_value": 0.5774,
-      "test_corr": 0.6724,
+      "explored": 80.0,
+      "shown_value": 0.5144,
+      "test_value": 0.578,
+      "test_corr": 0.6765,
       "shown_value_by_round": [
-        0.5843,
-        0.5374,
-        0.483,
-        0.4564
+        0.5848,
+        0.5222,
+        0.4998,
+        0.4507
       ]
     },
     "explore_30pct": {
       "examples": 1600.0,
-      "explored": 179.6667,
-      "shown_value": 0.513,
-      "test_value": 0.5776,
-      "test_corr": 0.6749,
+      "explored": 188.0,
+      "shown_value": 0.5124,
+      "test_value": 0.5786,
+      "test_corr": 0.6737,
       "shown_value_by_round": [
-        0.5763,
-        0.539,
-        0.4853,
-        0.4513
+        0.5772,
+        0.5334,
+        0.4906,
+        0.4483
       ]
     },
     "explore_30pct_reweighted": {
       "examples": 1600.0,
-      "explored": 182.0,
-      "shown_value": 0.5081,
-      "test_value": 0.5685,
-      "test_corr": 0.6281,
+      "explored": 195.6667,
+      "shown_value": 0.5087,
+      "test_value": 0.5729,
+      "test_corr": 0.6314,
       "shown_value_by_round": [
-        0.5763,
-        0.5217,
-        0.4893,
-        0.4451
+        0.5772,
+        0.5174,
+        0.4848,
+        0.4553
       ]
     }
   }

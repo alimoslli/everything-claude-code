@@ -41,6 +41,8 @@ def draft(reason: dict, other_name: str) -> dict:
     slots = next((c["detail"] for c in reason.get("context", []) if c.get("feature") == "availability"), "")
     near = any(c.get("feature") == "geo" and c.get("title") != "Remote" and "apart" in c.get("detail", "") for c in reason.get("context", []))
     perk = next((c.get("labels") for c in reason.get("context", []) if c.get("feature") == "perk_from_you"), None)
+    ask_about = next((c.get("labels") for c in reason.get("context", []) if c.get("feature") == "new"), None)
+    can_show = next((c.get("labels") for c in reason.get("context", []) if c.get("feature") == "new_from_you"), None)
 
     if kind in OPENERS:
         body = OPENERS[kind].format(
@@ -62,6 +64,10 @@ def draft(reason: dict, other_name: str) -> dict:
     text = f"Hi {first}, SocialBrain introduced us. {body}"
     if perk:
         text += f" In return, I can offer {_join(perk)}."
+    elif can_show:
+        text += f" In return, I'm happy to show you what I know about {can_show[0]}."
+    if ask_about:
+        text += f" I'd also like to hear about {ask_about[0]}."
     if ask:
         text += " " + ask
     return {"text": text, "note": "A suggestion to get past the first line. Edit it, or write your own."}

@@ -65,6 +65,11 @@ def relevant_dims(reason: dict) -> list[str]:
         for d in FEATURE_DIMS.get(r.get("feature", ""), ()):
             if d not in dims:
                 dims.append(d)
+    for c in reason.get("context", []):  # what one of them could show the other is part of why they met
+        if c.get("feature") in ("new", "new_from_you"):
+            for d in c.get("dims", []):
+                if d not in dims:
+                    dims.append(d)
     if not dims:  # thin evidence: fall back on what the introduction was for
         dims = list(SOCIAL_DIMS if reason.get("for_intent") in SOCIAL_KINDS else WORK_DIMS)
     return [*dims, "perk"]  # what someone offers in return is always part of the exchange

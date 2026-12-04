@@ -38,11 +38,15 @@ first held-out run: the engine stopped suggesting activity partners in other cit
 ingestion stopped deriving sensitive categories (for example political interest) from imported
 data. A third change came later: personal topics (faith, politics, health and the like) are
 now saved only as something a member explicitly chose, which touched the few synthetic members
-who list one as an interest. Every figure here was regenerated with the final code; the second
-and third changes each moved the ranking figures by 0.002 at most. The simulated experiments
-(timing, exploration, the A/B check) are long chains of simulated decisions, so a small change
-to a few profiles shifts their figures by a little more; the text below describes the current
-run.
+who list one as an interest. A fourth added a scoring term: when one person gains more from a
+match and knows something the other does not (a skill, an interest, music), the other side's
+value rises by up to 10%, never past parity. Every figure here was regenerated with the final
+code. The second and third changes each moved the ranking figures by 0.002 at most; the
+fourth moved the reciprocal ranking from 0.557 to 0.556 and the requester-only ranking from
+0.545 to 0.547, both inside the spread between populations. The simulated experiments (timing,
+exploration, the A/B check) are long chains of simulated decisions, so a small change to the
+scores shifts their figures by more, and in one case changed a conclusion (see timing); the
+text below describes the current run.
 
 Metrics, per member, over the top 5 suggestions:
 
@@ -62,14 +66,17 @@ Metrics, per member, over the top 5 suggestions:
 | Most popular | 0.158 ± 0.015 | 0.215 | 0.129 | 0.040 | 0.974 |
 | Shared interests (Jaccard) | 0.179 ± 0.009 | 0.230 | 0.153 | 0.955 | 0.391 |
 | Profile embedding similarity | 0.188 ± 0.005 | 0.242 | 0.142 | 0.922 | 0.432 |
-| SocialBrain, value to requester only | 0.545 ± 0.004 | 0.717 | 0.065 | 0.917 | 0.443 |
-| **SocialBrain, reciprocal** | **0.557 ± 0.007** | **0.731** | **0.064** | **0.925** | **0.412** |
+| SocialBrain, value to requester only | 0.547 ± 0.004 | 0.720 | 0.065 | 0.917 | 0.436 |
+| **SocialBrain, reciprocal** | **0.556 ± 0.007** | **0.729** | **0.065** | **0.922** | **0.411** |
 
 - The engine reaches about 3.1 times the mutual value of shared-interest matching.
 - Most of that comes from scoring against intent and complementarity instead of similarity.
-  Reciprocity adds a further 0.012, which is small, about one and a half standard deviations,
-  and in the same direction in every population. It also spreads attention slightly more
-  evenly.
+  Reciprocity adds a further 0.008, which is small, about one standard deviation, and not
+  the same in every population: +0.017 and +0.010 in two, −0.002 in the third. Before the
+  "something new" term it was +0.012 and positive in all three; that term already gives the
+  requester-only ranking some of what reciprocity knows (it raises the value of a person who
+  has something to give back). Ranking by two-way value still spreads attention more evenly
+  (Gini 0.411 against 0.436).
 - Similarity baselines barely beat random here. That is partly real (similar people are not
   necessarily useful to each other) and partly a property of this simulation, where intent
   dominates the hidden value.
@@ -82,27 +89,27 @@ pairs chosen.
 | Strategy | Introductions | Expected successes | Members with at least one |
 |---|---|---|---|
 | Shared interests, best first | 282 | 52.3 | 196.7 / 200 |
-| SocialBrain scores, best first | 285 | 156.1 | 198.7 / 200 |
-| SocialBrain scores, CP-SAT | 300 | 161.1 | 200 / 200 |
+| SocialBrain scores, best first | 283 | 156.0 | 198.3 / 200 |
+| SocialBrain scores, CP-SAT | 300 | 161.5 | 200 / 200 |
 
-Optimisation makes 5% more introductions, yields 3% more expected successes and leaves nobody
-out. Its mean value per introduction is slightly lower (0.537 against 0.547): it trades a
+Optimisation makes 6% more introductions, yields 4% more expected successes and leaves nobody
+out. Its mean value per introduction is slightly lower (0.538 against 0.551): it trades a
 little quality at the top for covering everyone, which is what the coverage term asks for.
 
 ## Learning from outcomes
 
-A logistic model was trained on 1,241 simulated introduction outcomes in one population
+A logistic model was trained on 1,251 simulated introduction outcomes in one population
 (the member's top six plus two random people, accepted with probability equal to the hidden
 mutual value) and used to re-rank in a different population.
 
 | | Mutual value | nDCG | Correlation with hidden value |
 |---|---|---|---|
-| Engine alone | 0.539 | 0.710 | 0.604 |
-| Engine + learned re-ranker | 0.558 | 0.739 | 0.659 |
+| Engine alone | 0.538 | 0.710 | 0.604 |
+| Engine + learned re-ranker | 0.553 | 0.730 | 0.659 |
 
 A modest gain, from data that belongs to SocialBrain and survives any platform change. The
-largest learned weights are on intent answer, distance and experience gap, which says the
-hand-set engine under-weights those here.
+largest learned weights are on intent answer, distance, how much the person who gains more
+gains, and experience gap, which says the hand-set engine under-weights those here.
 
 ## If a platform disappears
 
@@ -112,15 +119,15 @@ statements). One population of 200.
 
 | Scenario | Accounts removed | Mutual value | Retained |
 |---|---|---|---|
-| All sources available | 0 | 0.547 | 100% |
-| Without GitHub | 64 | 0.546 | 99.7% |
-| Without LinkedIn | 125 | 0.550 | 100.4% |
-| Without Spotify | 98 | 0.544 | 99.4% |
-| Without Instagram | 96 | 0.544 | 99.4% |
-| Without Reddit | 31 | 0.548 | 100.1% |
-| No external source at all | 414 | 0.542 | 99.1% |
+| All sources available | 0 | 0.545 | 100% |
+| Without GitHub | 64 | 0.545 | 99.9% |
+| Without LinkedIn | 125 | 0.549 | 100.7% |
+| Without Spotify | 98 | 0.543 | 99.6% |
+| Without Instagram | 96 | 0.545 | 100.0% |
+| Without Reddit | 31 | 0.546 | 100.1% |
+| No external source at all | 414 | 0.542 | 99.4% |
 | Sparse native profiles, all sources | 0 | 0.540 | 100% |
-| Sparse native profiles, no external source | 420 | 0.523 | 96.9% |
+| Sparse native profiles, no external source | 420 | 0.523 | 97.0% |
 
 Differences of a few thousandths between single-provider rows are within noise.
 
@@ -128,7 +135,7 @@ Two readings, both true:
 
 1. The platform-independence requirement holds in this prototype. No provider is a single
    point of failure, and the system does not break or stall when one goes.
-2. External sources contribute very little here: about 1% for ordinary members and 3% for
+2. External sources contribute very little here: under 1% for ordinary members and 3% for
    members who state only a third as much about themselves. In this simulation native identity
    and stated intent carry the product.
 
@@ -157,49 +164,56 @@ used while the planner was being developed (seeds 141 to 143):
 
 | Introductions a member has patience for | static | ready only | time aware |
 |---|---|---|---|
-| 1 | 0.394 | 0.444 (+13%) | **0.466 (+18%)** |
-| 2 | 0.558 | 0.651 (+17%) | 0.663 (+19%) |
-| 3 | 0.655 | 0.721 (+10%) | 0.733 (+12%) |
+| 1 | 0.398 | 0.428 (+8%) | 0.441 (+11%) |
+| 2 | 0.563 | 0.652 (+16%) | 0.658 (+17%) |
+| 3 | 0.644 | **0.730 (+13%)** | 0.712 (+11%) |
 
 With three attempts, in detail:
 
 | | Needs met | Introductions that worked | Introductions made | Wasted on busy or lapsed | Dated needs met in time |
 |---|---|---|---|---|---|
-| static | 69.3% | 38% | 185 | 54 | 65.0% |
-| ready only | 77.2% | 49% | 157 | 0 | 72.5% |
-| time aware | 78.9% | 51% | 154 | 0 | 76.2% |
+| static | 68.1% | 37% | 186 | 55 | 63.8% |
+| ready only | 78.1% | 49% | 158 | 0 | 72.6% |
+| time aware | 77.0% | 49% | 158 | 0 | 74.2% |
 
 **Which networks these are.** The planner was debugged against three other networks (seeds 41
 to 43), so figures from those flatter it: every fix was judged on them. They are kept in
-`latest.json` for the record and read 0.412 / 0.435 / 0.474 with one attempt, 0.566 / 0.648 /
-0.652 with two and 0.661 / 0.709 / 0.714 with three. The table above is the honest one. It was
-first run once, after the planner was frozen, and regenerated when the rule on personal topics
-changed a few synthetic profiles; the planner was not touched in between
-(`docs/benchmarks/timing-heldout.log`).
+`latest.json` for the record and read 0.401 / 0.428 / 0.470 with one attempt, 0.561 / 0.624 /
+0.646 with two and 0.644 / 0.696 / 0.713 with three: on those the planner still leads
+everywhere. The table above is the honest one. It was first run once, after the planner was
+frozen, and regenerated twice since: when the rule on personal topics changed a few synthetic
+profiles, and when the "something new" term changed the scores. The planner was not touched in
+between (`docs/benchmarks/timing-heldout.log`).
 
 How to read it:
 
 1. **Readiness is the reliable gain.** Not introducing people while they are busy or after
-   their date is worth 10 to 17 percent, with fewer introductions made and none wasted. It
+   their date is worth 8 to 16 percent, with fewer introductions made and none wasted. It
    holds in every network at every number of attempts. This needs no model at all, only
    members saying what is going on.
-2. **Waiting for a better fit adds a little, and mostly when attention is scarce.** With one
-   attempt per member the planner adds about 5 percent over ready-only (0.466 against 0.444).
-   With two or three attempts it adds about 2 percent. The standard deviation between runs is
-   0.02 to 0.035 on this measure, and with one attempt the planner's edge over ready-only was
-   +0.045, +0.002 and +0.018 across the three. So: ahead in eight of nine comparisons, behind
-   by 0.009 in the ninth, and not large enough to call settled on three networks.
-3. **Dated needs benefit most.** Needs with a date are met in time 76% of the time against
-   73% for ready-only and 65% for static, because the planner gives scarce attention to
-   whoever loses most by waiting.
+2. **Waiting for a better fit is not shown to help.** An earlier run of this table had the
+   planner ahead of ready-only in eight of nine comparisons. In this run, with nothing changed
+   but a small scoring term, it is ahead in four of nine: by 3 percent on average with one
+   attempt (+0.049, −0.007, −0.004 across the three networks), by 1 percent with two, and
+   behind by 2.5 percent with three (0.712 against 0.730, behind in two networks of three).
+   The spread between runs is 0.02 to 0.035 on this measure, so both the earlier lead and
+   this deficit are within what chance produces on three networks. The honest reading is that
+   the cleverer part of the planner has no demonstrated value yet, and that the networks it
+   was developed on (where it leads everywhere) overstate it.
+3. **Dated needs still benefit.** Needs with a date are met in time 74% of the time against
+   73% for ready-only and 64% for static with three attempts, 68% against 65% and 53% with
+   two, and 46% against 42% and 39% with one, because the planner gives scarce attention to
+   whoever loses most by waiting. This is the one part of its edge that kept its direction.
 4. The first version of the planner treated every introduction as the member's only chance,
    waited too often, and scored below ready-only at three attempts. The number of attempts
-   became an input to the model because of that run.
+   became an input to the model because of that run. The fresh networks now show the same
+   weakness again at three attempts, so that fix was not enough.
 
-So the claim that survives is modest: timing is worth having, most of its value comes from
-respecting what members say about their lives, and the cleverer part is a small extra that
-matters most for people with dates or with little patience for introductions. How many
-attempts real members tolerate is unknown and decides which row of the table applies.
+So the claim that survives is narrower than before: respecting what members say about their
+lives (busy, dates) is worth having and is robust. Waiting for a better fit is unproven, and
+the product should not depend on it; the planner needs either more networks to measure it on
+or a simpler rule. How many attempts real members tolerate is unknown and decides which row
+of the table applies.
 
 ## Does learning from what lasts beat learning from who said yes?
 
@@ -216,12 +230,12 @@ Share of each member's top 5 that are both accepted and still valuable later:
 | Ranking | Accepted | Accepted and lasting |
 |---|---|---|
 | Engine alone | 0.568 | 0.257 |
-| Engine + model trained on who accepted | 0.588 | 0.266 (+3%) |
-| Engine + model trained on follow-up answers | 0.586 | **0.278 (+8%)** |
+| Engine + model trained on who accepted | 0.583 | 0.266 (+4%) |
+| Engine + model trained on follow-up answers | 0.582 | **0.279 (+9%)** |
 
-The follow-up model beat the acceptance model in each of the three populations (0.264 against
-0.253, 0.270 against 0.259, 0.299 against 0.284) and gave up nothing on acceptance. It did it
-from about 320 answered follow-ups out of 1,260 introductions. Distance is its largest or
+The follow-up model beat the acceptance model in each of the three populations (0.265 against
+0.255, 0.272 against 0.260, 0.300 against 0.282) and gave up almost nothing on acceptance. It
+did it from about 320 answered follow-ups out of 1,260 introductions. Distance is its largest or
 second-largest weight in every population, and in two of the three the acceptance model ranks
 distance lower: in this simulation living in the same place matters more for whether a
 connection lasts than for whether it starts, and only the follow-ups can reveal that.
@@ -240,18 +254,18 @@ populations.
 
 | Policy | Exploratory picks (of 1,600) | Value of what members were shown | Model's correlation with hidden value | Value of top 5 on a new population |
 |---|---|---|---|---|
-| Best guesses only | 0 | 0.518 | 0.663 | 0.575 |
-| 12% of members explore each round | 76 | 0.515 | 0.672 | 0.577 |
-| 30% explore | 180 | 0.513 | 0.675 | 0.578 |
-| 30% explore, examples reweighted by propensity | 182 | 0.508 | 0.628 | 0.569 |
+| Best guesses only | 0 | 0.517 | 0.663 | 0.576 |
+| 12% of members explore each round | 80 | 0.514 | 0.676 | 0.578 |
+| 30% explore | 188 | 0.512 | 0.674 | 0.579 |
+| 30% explore, examples reweighted by propensity | 196 | 0.509 | 0.631 | 0.573 |
 
-(The engine with no learned model scores 0.559 on the same new populations.)
+(The engine with no learned model scores 0.558 on the same new populations.)
 
 Exploration cost between half a percent and one percent of the value members received while
-it ran, and bought about half a percent on a new population afterwards. That later gain came
-from one of the three populations (0.558 to 0.567); the other two did not move. The model's
-accuracy improved in two populations and fell in one. In this simulation exploration is close
-to a wash.
+it ran, and bought under half a percent on a new population afterwards. That later gain was
+not consistent: with 30% exploring it was +0.004 and +0.007 in two populations and −0.004 in
+the third. The model's accuracy improved in two populations and fell in one. In this
+simulation exploration is close to a wash.
 
 That is an honest result about this simulated world, where the engine's scores are already a
 good guide and the model has little to discover outside the top picks. Exploration is kept,
@@ -271,8 +285,8 @@ weekly cycle interleaves the arms, synthetic members answer from the hidden valu
 
 | Experiment (200 members, 3 weeks) | Control | Treatment | Difference | 95% interval | Verdict |
 |---|---|---|---|---|---|
-| Engine selection against shared interests | 14.8% accepted (432 introductions) | 61.4% (417) | +46.6 points | +36.4 to +55.9 | Treatment wins |
-| A/A: the same policy in both arms | 54.0% (430) | 53.3% (428) | −0.7 points | −11.6 to +11.5 | No difference |
+| Engine selection against shared interests | 15.0% accepted (428 introductions) | 62.2% (415) | +47.2 points | +37.3 to +56.7 | Treatment wins |
+| A/A: the same policy in both arms | 52.3% (430) | 55.0% (429) | +2.7 points | −8.2 to +14.5 | No difference |
 
 The A/A row is the important one: two identical arms, and the analysis says it cannot tell
 them apart. The width of that interval is deliberate. In an earlier run of this same check the

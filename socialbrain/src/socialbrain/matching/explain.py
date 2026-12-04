@@ -179,6 +179,25 @@ def explain(engine: Engine, m: Match, viewer: str) -> dict:
     give = [x["label"] for x in theirs.evidence.get("perk") or []]
     if give:
         context.append({"feature": "perk_from_you", "title": "What you offer in return", "detail": f"You offer: {_join(give)}. This makes the exchange fairer for them.", "labels": give})
+    # something new: what the one who gains more could teach or show the other
+    new = mine.evidence.get("new") or []
+    if new:
+        top = new[0]
+        well = "They know it well, and it" if top["depth"] >= 0.8 else "It is on their profile and"
+        near = f" It is close to your interest in {top['close_to']}." if top.get("close_to") else ""
+        more = f" Also: {_join([x['label'] for x in new[1:]])}." if len(new) > 1 else ""
+        context.append({
+            "feature": "new", "title": "Something new for you",
+            "detail": f"Ask them about {top['label']}. {well} is not on yours.{near}{more}",
+            "labels": [x["label"] for x in new], "dims": sorted({x["dimension"] for x in new}),
+        })
+    show = theirs.evidence.get("new") or []
+    if show:  # never says what on their profile it is close to: that may be private to them
+        context.append({
+            "feature": "new_from_you", "title": "What you could show them",
+            "detail": f"They do not have {_join([x['label'] for x in show])} on their profile, and you do. It gives them something back.",
+            "labels": [x["label"] for x in show], "dims": sorted({x["dimension"] for x in show}),
+        })
     both = mine.evidence.get("chosen") or []
     if both:
         context.append({

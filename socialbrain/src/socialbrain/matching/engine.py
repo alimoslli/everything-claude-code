@@ -77,6 +77,14 @@ NO_CHOSEN_KINDS = frozenset({"hire", "job"})
 # asking an expert for advice), a perk offered by the one who gains more raises what the other
 # gets, up to parity at most. It rebalances an exchange; it cannot buy a match that does not fit.
 PERK_LIFT = 0.15
+# Something new. Whoever gains more from a match nearly always knows something the other does
+# not: a skill, a hobby, a kind of music. The engine looks for it among what they openly share,
+# names it to both ("ask him about the piano"), and raises the other person's side a little:
+# more when it is something they know well and it sits close to what the other already cares
+# about. Like a perk it only closes a gap, never past parity, and it is not used for hiring.
+NEW_LIFT = 0.10
+NEW_DIMS = ("interest", "music", "skill")
+NEW_SAME = 0.9  # this close to something they already have and it is not new to them
 
 
 @dataclass
@@ -194,6 +202,7 @@ class Engine:
         def stack(key: str) -> np.ndarray:
             return np.stack([self.profiles[u].vec.get(key, z) for u in self.ids]) if self.ids else np.zeros((0, dim))
 
+        self._new_cache: dict[str, tuple] = {}
         self.M_all, self.M_skill, self.M_music, self.M_interest = stack("_all"), stack("skill"), stack("music"), stack("interest")
 
     def _ensure_concepts(self, cids: list[str]) -> None:
@@ -373,6 +382,53 @@ class Engine:
         assert best is not None
         return best
 
+    def _something_new(self, receiver: PersonProfile, giver: PersonProfile) -> list[dict]:
+        """What `giver` could teach or show `receiver`: things giver states and shares openly that
+        receiver does not have. Ranked by how well giver knows each (`depth`) and how close it is
+        to something receiver already cares about (`near`); at most three."""
+        cache = self._new_cache
+        if receiver.id not in cache:
+            cache[receiver.id] = self._new_index(receiver)
+        if giver.id not in cache:
+            cache[giver.id] = self._new_index(giver)
+        have, have_idx, have_labels, _ = cache[receiver.id]
+        offers = cache[giver.id][3]
+        out: list[dict] = []
+        for concept, label, dim, depth, idx in offers:
+            if concept in have:
+                continue
+            near, close_to = 0.0, ""
+            if have_idx.size:
+                row = self.sim[idx, have_idx]
+                j = int(row.argmax())
+                near, close_to = float(row[j]), have_labels[j]
+                if near >= NEW_SAME:
+                    continue  # as good as something they already have
+            out.append({"concept": concept, "label": label, "dimension": dim, "depth": round(depth, 3),
+                        "near": round(near, 3), "close_to": close_to if near > 0 else "",
+                        "strength": round(depth * (0.5 + 0.5 * min(1.0, near / NEW_SAME)), 4)})
+        out.sort(key=lambda x: (-x["strength"], x["label"]))
+        return out[:3]
+
+    def _new_index(self, p: PersonProfile) -> tuple[set[str], np.ndarray, list[str], list[tuple]]:
+        have: set[str] = set()
+        idx: list[int] = []
+        labels: list[str] = []
+        offers: list[tuple] = []
+        for dim in NEW_DIMS:
+            for c, it in p.dim(dim).items():
+                have.add(c)
+                if c in self.cidx:
+                    idx.append(self.cidx[c])
+                    labels.append(it.label)
+                    known = it.status in ("verified", "user_provided") and not it.pending
+                    if known and it.shareable and not self.tax.is_sensitive(c, it.label):
+                        depth = min(1.0, it.weight) * (1.0 if it.status == "verified" else 0.85)
+                        if dim == "skill" and p.seniority == 2:
+                            depth = min(1.0, depth * 1.15)  # a senior person's own field
+                        offers.append((c, it.label, dim, depth, self.cidx[c]))
+        return have, np.asarray(idx, dtype=np.int64), labels, offers
+
     # ---- pairs ----------------------------------------------------------------------------------
     def eligible(self, a: PersonProfile, b: PersonProfile) -> bool:
         return (
@@ -401,6 +457,14 @@ class Engine:
         elif b.perks and ba.value > ab.value and ba.intent_pair[0] not in IN_PERSON_KINDS:
             ab.value = round(min(ba.value, ab.value * (1.0 + PERK_LIFT)), 5)
             ab.evidence["perk"] = [{"label": x} for x in b.perks[:3]]
+        # ...and there is nearly always something new the one who gains more can show the other
+        hiring = NO_CHOSEN_KINDS & {*ab.intent_pair, *ba.intent_pair}
+        if ab.value != ba.value and not hiring:
+            (low, low_p), (high, high_p) = sorted(((ab, a), (ba, b)), key=lambda t: t[0].value)
+            new = self._something_new(low_p, high_p)
+            if new:
+                low.evidence["new"] = new
+                low.value = round(min(high.value, low.value * (1.0 + NEW_LIFT * new[0]["strength"])), 5)
         s = reciprocal(ab.value, ba.value, self.aggregate)
         return Match(a_id, b_id, round(s, 5), ab, ba, dist, in_person, mutuals)
 

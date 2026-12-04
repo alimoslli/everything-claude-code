@@ -83,8 +83,8 @@ The diagram is in [architecture.md](architecture.md), section "The engine loop".
 
 ## What exists today
 
-A working prototype of about 14,000 lines: a Python package, an HTTP API, a small web app and
-141 tests. It runs offline on a laptop with synthetic members.
+A working prototype of about 15,000 lines: a Python package, an HTTP API, a small web app and
+142 tests. It runs offline on a laptop with synthetic members.
 
 | Area | State |
 |---|---|
@@ -112,8 +112,9 @@ that the engine never sees. Exact figures and method are in [results.md](results
 - The engine finds about three times as much mutual value as matching on shared interests.
 - Choosing introductions for the whole network at once reaches every member; picking the
   best scores first leaves some people out.
-- Not introducing people while they are busy or past their date is a clear gain. Waiting for
-  a better fit adds a little on top, mostly when members have little attention to spend.
+- Not introducing people while they are busy or past their date is a clear gain, in every
+  network tested. Waiting for a better fit on top of that is not shown to help: its edge
+  changed sign between two runs of the same test.
 - Learning from "still valuable later" produces more lasting connections than learning from
   "both said yes".
 - Exploration and the learning model each help a little. Neither is a large effect.

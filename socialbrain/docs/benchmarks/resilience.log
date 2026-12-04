@@ -5,77 +5,77 @@
   "scenarios": {
     "all sources available": {
       "accounts_removed": 0,
-      "mv@k": 0.5475,
-      "ndcg@k": 0.724,
+      "mv@k": 0.5454,
+      "ndcg@k": 0.7224,
       "coverage": 0.925,
       "jaccard_mv@k": 0.1713,
       "retained": 1.0
     },
     "without github": {
       "accounts_removed": 64,
-      "mv@k": 0.5456,
-      "ndcg@k": 0.7242,
-      "coverage": 0.925,
+      "mv@k": 0.5451,
+      "ndcg@k": 0.722,
+      "coverage": 0.935,
       "jaccard_mv@k": 0.1737,
-      "retained": 0.997
+      "retained": 0.999
     },
     "without linkedin": {
       "accounts_removed": 125,
-      "mv@k": 0.5499,
-      "ndcg@k": 0.7259,
-      "coverage": 0.91,
+      "mv@k": 0.549,
+      "ndcg@k": 0.7251,
+      "coverage": 0.92,
       "jaccard_mv@k": 0.1819,
-      "retained": 1.004
+      "retained": 1.007
     },
     "without spotify": {
       "accounts_removed": 98,
-      "mv@k": 0.5443,
-      "ndcg@k": 0.7185,
+      "mv@k": 0.543,
+      "ndcg@k": 0.7162,
       "coverage": 0.935,
       "jaccard_mv@k": 0.1748,
-      "retained": 0.994
+      "retained": 0.996
     },
     "without instagram": {
       "accounts_removed": 96,
-      "mv@k": 0.5443,
-      "ndcg@k": 0.721,
+      "mv@k": 0.5454,
+      "ndcg@k": 0.7217,
       "coverage": 0.93,
       "jaccard_mv@k": 0.1776,
-      "retained": 0.994
+      "retained": 1.0
     },
     "without reddit": {
       "accounts_removed": 31,
-      "mv@k": 0.548,
-      "ndcg@k": 0.7243,
+      "mv@k": 0.5461,
+      "ndcg@k": 0.7231,
       "coverage": 0.93,
       "jaccard_mv@k": 0.1723,
       "retained": 1.001
     },
     "no external source at all": {
       "accounts_removed": 414,
-      "mv@k": 0.5424,
-      "ndcg@k": 0.7161,
-      "coverage": 0.925,
+      "mv@k": 0.5423,
+      "ndcg@k": 0.7144,
+      "coverage": 0.93,
       "jaccard_mv@k": 0.1906,
-      "retained": 0.991
+      "retained": 0.994
     }
   },
   "sparse_native_profiles": {
     "all sources available": {
       "accounts_removed": 0,
-      "mv@k": 0.5401,
-      "ndcg@k": 0.712,
-      "coverage": 0.93,
+      "mv@k": 0.5397,
+      "ndcg@k": 0.7113,
+      "coverage": 0.935,
       "jaccard_mv@k": 0.1774,
       "retained": 1.0
     },
     "no external source at all": {
       "accounts_removed": 420,
-      "mv@k": 0.5231,
-      "ndcg@k": 0.6886,
-      "coverage": 0.92,
+      "mv@k": 0.5233,
+      "ndcg@k": 0.6897,
+      "coverage": 0.93,
       "jaccard_mv@k": 0.1777,
-      "retained": 0.969
+      "retained": 0.97
     }
   }
 }
