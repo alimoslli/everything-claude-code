@@ -34,11 +34,19 @@ def create_user(
     *,
     password_hash: str | None = None,
     is_synthetic: bool = False,
+    adult: bool = True,
     **fields,
 ) -> User:
+    """Create a member. Members are adults: `adult` is the person's own confirmation, which the
+    sign-up route requires. Trusted callers (seeding, tests) default to confirmed."""
     email = email.strip().lower()
     if db.scalar(select(User.id).where(User.email == email)):
         raise AuthError("an account with this email already exists")
+    from ..safety.service import is_banned
+
+    if is_banned(db, email=email):
+        raise AuthError("this account cannot be created")
+    bio = fields.pop("bio", "")
     if password is not None and len(password) < 8:
         raise AuthError("password must be at least 8 characters")
     user = User(
@@ -48,8 +56,12 @@ def create_user(
         is_synthetic=is_synthetic,
         **fields,
     )
+    if adult:
+        user.adult_confirmed_at, user.verification = utcnow(), "self_declared"
     db.add(user)
     db.flush()
+    if bio:
+        user.bio = bio  # sealed in the member's vault
     consent.ensure_defaults(db, user.id)
     audit.record(db, user.id, f"user:{user.id}", "account.create")
     return user

@@ -20,6 +20,7 @@ from ..models import (
     Introduction,
     IntroOutcome,
     Relationship,
+    Report,
     User,
     utcnow,
 )
@@ -60,8 +61,11 @@ def trust_scores(db: Session, user_ids: list[str] | None = None) -> dict[str, Tr
     blocks: dict[str, int] = defaultdict(int)
     for uid, n in db.execute(select(Block.blocked_id, func.count()).group_by(Block.blocked_id)):
         blocks[uid] = n
+    reports: dict[str, int] = defaultdict(int)
+    for uid, n in db.execute(select(Report.reported_id, func.count()).where(Report.status.in_(("open", "upheld"))).group_by(Report.reported_id)):
+        reports[uid] = n
     filled: dict[str, set[str]] = defaultdict(set)
-    for uid, dim in db.execute(select(Attribute.user_id, Attribute.dimension).where(Attribute.review != "rejected").distinct()):
+    for uid, dim in db.execute(select(Attribute.user_id, Attribute.dimension).where(Attribute.review != "rejected", Attribute.dimension != "identity").distinct()):
         filled[uid].add(dim)
     good_intros: dict[str, int] = defaultdict(int)
     for intro, out in db.execute(
@@ -78,12 +82,14 @@ def trust_scores(db: Session, user_ids: list[str] | None = None) -> dict[str, Tr
         age_days = (now - u.created_at).days
         parts = [
             ("email verified", 0.15 if u.email_verified else 0.0),
+            ("identity checked: a real adult", 0.2 if u.verification == "id_checked" else 0.0),
             ("connected accounts with a verified handle", min(0.3, 0.1 * accounts[u.id])),
             ("account age", min(0.1, 0.1 * age_days / 90.0)),
             ("ties confirmed from both sides", min(0.2, 0.05 * verified_ties[u.id])),
             ("introductions the other person rated well", min(0.15, 0.05 * good_intros[u.id])),
             ("profile completeness", min(0.1, 0.025 * len(filled[u.id]))),
             ("blocked by other members", -min(0.6, 0.15 * blocks[u.id])),
+            ("reported by other members", -min(0.6, 0.25 * reports[u.id])),
         ]
         out[u.id] = _score(parts)
     return out

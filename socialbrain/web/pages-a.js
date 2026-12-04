@@ -3,7 +3,7 @@ import { html, useState, useEffect, api, get, post, auth, act, toast, useLoad, L
 
 export function Login({ meta, onDone }) {
   const [mode, setMode] = useState("login");
-  const [f, setF] = useState({ email: "", password: "", display_name: "" });
+  const [f, setF] = useState({ email: "", password: "", display_name: "", adult: false });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const up = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -28,6 +28,7 @@ export function Login({ meta, onDone }) {
       ${mode === "signup" ? html`<div class="field"><label for="dn">Name</label><input id="dn" required value=${f.display_name} onInput=${up("display_name")} /></div>` : null}
       <div class="field"><label for="em">Email</label><input id="em" type="email" required autocomplete="username" value=${f.email} onInput=${up("email")} /></div>
       <div class="field"><label for="pw">Password</label><input id="pw" type="password" required minlength="8" autocomplete=${mode === "login" ? "current-password" : "new-password"} value=${f.password} onInput=${up("password")} /></div>
+      ${mode === "signup" ? html`<label class="row" style="font-weight:500;margin-bottom:10px"><input type="checkbox" style="width:auto" required checked=${f.adult} onChange=${(e) => setF({ ...f, adult: e.target.checked })} /> I am 18 or older. SocialBrain is for adults only.</label>` : null}
       <div class="row between"><button class="primary" disabled=${busy}>${mode === "login" ? "Sign in" : "Create account"}</button>
         <button type="button" class="ghost" onClick=${() => { setMode(mode === "login" ? "signup" : "login"); setErr(""); }}>${mode === "login" ? "Create an account" : "I already have an account"}</button></div>
     </form></div>`;
@@ -38,8 +39,19 @@ export const Logo = () => html`<svg viewBox="0 0 32 32" aria-hidden="true"><circ
 const DIMS = [["interest", "Interests"], ["music", "Music"], ["skill", "Skills"], ["project", "Projects"], ["profession", "Work"], ["goal", "Goals"]];
 const VIS = { private: "Private: stored, never used", matching: "Used for matching, never shown", shareable: "May be named to a match" };
 
+// Add a profile item. Anything personal (faith, health, orientation, origin, politics) is saved
+// only after the member has read what it will and will not be used for, and said yes.
+async function addItem(dimension, text) {
+  try { return await post("/me/attributes", { dimension, text }); }
+  catch (e) {
+    if (!(e.data && e.data.needs_confirmation)) { toast(e.message, true); return undefined; }
+    if (!window.confirm(e.message)) return undefined;
+    return act(() => post("/me/attributes", { dimension, text, confirm_sensitive: true }), "Added. Only people who chose the same will ever see it.");
+  }
+}
+
 function AttributeChip({ a, reload }) {
-  const cycle = { shareable: "matching", matching: "private", private: "shareable" };
+  const cycle = a.dimension === "identity" ? { matching: "private", private: "matching" } : { shareable: "matching", matching: "private", private: "shareable" };
   return html`<span class=${"chip s-" + a.status} title=${`${a.label} — source: ${a.source}. ${VIS[a.visibility]}`}>
     ${a.label}
     <button class="small" aria-label=${`Visibility of ${a.label}: ${a.visibility}. Change`} title=${VIS[a.visibility] + ". Click to change."}
@@ -53,7 +65,7 @@ function AddAttribute({ meta, reload }) {
   const add = async (e) => {
     e.preventDefault();
     if (!text.trim()) return;
-    if (await act(() => post("/me/attributes", { dimension: dim, text }))) { setText(""); reload(); }
+    if (await addItem(dim, text)) { setText(""); reload(); }
   };
   return html`<form class="row inline" onSubmit=${add}>
     <select aria-label="Kind" value=${dim} onChange=${(e) => setDim(e.target.value)} style="flex:0 0 130px">${DIMS.map(([d, l]) => html`<option value=${d}>${l}</option>`)}</select>
@@ -105,6 +117,24 @@ function Intents({ meta, intents, reload }) {
         <input aria-label="Skills wanted, comma separated" placeholder="Skills wanted (optional, comma separated)" value=${seeking} onInput=${(e) => setSeeking(e.target.value)} /></div>
       <div class="row inline"><input aria-label="In your words" placeholder="In your words (optional)" value=${desc} onInput=${(e) => setDesc(e.target.value)} /><button class="primary">Add intent</button></div>
     </form></div>`;
+}
+
+// Personal things the member chooses to be matched on. Kept apart from the rest of the profile.
+function Chosen({ items, reload }) {
+  const [text, setText] = useState("");
+  const add = async (e) => { e.preventDefault(); if (text.trim() && await addItem("identity", text)) { setText(""); reload(); } };
+  return html`<div class="card"><h2>Things I choose to be matched on</h2>
+    <p class="muted">Faith, community, health, orientation, where you are from: anything personal that matters to who you want to meet. SocialBrain never guesses these. If you add one, it does one thing: people who chose the same rank higher for you, and you for them. Nobody else sees it, it never filters anyone out, and it is never used for hiring. ◐ on · ○ paused.</p>
+    <div>${(items || []).map((a) => html`<${AttributeChip} a=${a} reload=${reload} />`)}</div>
+    <form class="row inline" style="margin-top:8px" onSubmit=${add}><input aria-label="Something personal to be matched on" placeholder="e.g. Muslim, LGBTQ, single parent, ADHD" value=${text} onInput=${(e) => setText(e.target.value)} /><button>Add</button></form></div>`;
+}
+
+function Safety({ user, meta, reload }) {
+  const verify = async () => { const s = await act(() => post("/safety/verify/start")); if (s && await act(() => post("/safety/verify/finish", { session: s.session }), "Checked: a real adult.")) reload(); };
+  return html`<div class="card tight"><div class="row between"><span><b>Adults only.</b> ${user.verification === "id_checked" ? "Your identity is checked: a real person, 18 or older." : "You confirmed you are 18 or older."}
+    ${meta.id_check_required && user.verification !== "id_checked" ? " An identity check is required before you can be matched." : ""}</span>
+    ${user.verification !== "id_checked" ? html`<button class="small" onClick=${verify}>Check my identity${meta.demo_mode ? " (simulated)" : ""}</button>` : html`<span class="tag ok">Identity checked</span>`}</div>
+    ${user.on_hold ? html`<div class="error" role="alert" style="margin-top:8px">Your account is paused while we review it. You are not being matched with anyone for now.</div>` : null}</div>`;
 }
 
 function RightNow() {
@@ -182,6 +212,7 @@ export function Me({ meta }) {
         <small>${d.trust && d.trust.reasons.length ? d.trust.reasons.map((r) => `${r.signal} (${r.effect > 0 ? "+" : ""}${Math.round(r.effect * 100)})`).join(" · ") : "No signals yet"}</small></div>
       <div class="card tight"><small>Waiting for review</small><div class="score">${d.pending_review.length}</div><small>Inferences are never treated as facts.</small></div>
     </div>
+    <${Safety} user=${d.user} meta=${meta} reload=${s.reload} />
     <${Review} items=${d.pending_review} reload=${s.reload} />
     <div class="card"><div class="row between"><h2>What SocialBrain knows about you</h2></div>
       <${Legend} statuses=${meta.statuses} />
@@ -189,6 +220,7 @@ export function Me({ meta }) {
       ${DIMS.map(([dim, label]) => { const items = (d.attributes[dim] || []).filter((a) => a.review !== "pending"); return items.length ? html`<h3 style="margin-top:12px">${label}</h3><div>${items.map((a) => html`<${AttributeChip} a=${a} reload=${s.reload} />`)}</div>` : null; })}
       <hr/><${AddAttribute} meta=${meta} reload=${s.reload} />
     </div>
+    <${Chosen} items=${d.attributes.identity} reload=${s.reload} />
     <${Intents} meta=${meta} intents=${d.intents} reload=${s.reload} />
     <${RightNow} />
     <div class="grid two"><${Basics} user=${d.user} slots=${meta.availability_slots || []} attrs=${d.attributes.availability} reload=${s.reload} /><${Chat} reload=${s.reload} /></div>

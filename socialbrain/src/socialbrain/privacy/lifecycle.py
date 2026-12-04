@@ -31,6 +31,7 @@ from ..models import (
     Mission,
     Recommendation,
     Relationship,
+    Report,
     SessionToken,
     SourceRecord,
     User,
@@ -92,6 +93,8 @@ def export_user_data(db: Session, user: User) -> dict:
             for f in db.scalars(select(FollowUp).where(FollowUp.user_id == uid))
         ],
         "missions": [{"text": m.text, "spec": m.spec, "status": m.status, "created_at": m.created_at.isoformat()} for m in db.scalars(select(Mission).where(Mission.user_id == uid))],
+        # reports the member made; reports about them stay private to the people who made them
+        "reports_made": [{"reason": r.reason, "detail": r.detail, "created_at": r.created_at.isoformat()} for r in db.scalars(select(Report).where(Report.reporter_id == uid))],
         "memory": [{"kind": m.kind, "text": m.text, "created_at": m.created_at.isoformat()} for m in db.scalars(select(MemoryItem).where(MemoryItem.user_id == uid))],
         "access_history": [
             {"at": e.ts.isoformat(), "actor": e.actor, "action": e.action, "resource": e.resource} for e in audit.history(db, uid, limit=1000)
@@ -120,6 +123,7 @@ def delete_account(db: Session, user: User) -> dict:
         (Introduction, or_(Introduction.user_a == uid, Introduction.user_b == uid)), (AgentAction, AgentAction.user_id == uid),
         (ApprovalRequest, ApprovalRequest.user_id == uid), (Mission, Mission.user_id == uid), (MemoryItem, MemoryItem.user_id == uid),
         (SessionToken, SessionToken.user_id == uid), (LifeEvent, LifeEvent.user_id == uid),
+        (Report, or_(Report.reporter_id == uid, Report.reported_id == uid)),
     ):
         counts[model.__tablename__] = db.execute(delete(model).where(cond)).rowcount or 0
     db.execute(delete(User).where(User.id == uid))

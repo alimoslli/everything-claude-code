@@ -22,7 +22,7 @@ from ..agents import missions as missions_mod
 from ..agents.llm import get_llm
 from ..config import get_settings
 from ..core.intents import INTENT_KINDS
-from ..core.taxonomy import get_taxonomy
+from ..core.taxonomy import get_taxonomy, sensitive_categories
 from ..identity import auth
 from ..identity import service as identity
 from ..integrations.base import ConnectorError
@@ -47,6 +47,8 @@ from ..models import (
 )
 from ..privacy import audit, consent, credentials, dp, lifecycle
 from ..privacy.keys import KeyService, get_kms
+from ..safety import service as safety
+from ..safety import verification
 from ..search.service import search as run_search
 from ..simulation import demo
 
@@ -170,6 +172,12 @@ class Signup(BaseModel):
     email: str = Field(min_length=3, max_length=255)
     display_name: str = Field(min_length=1, max_length=120)
     password: str = Field(min_length=8, max_length=200)
+    adult: bool = False  # the person's own confirmation that they are 18 or older
+
+
+class ReportIn(BaseModel):
+    reason: str
+    detail: str = Field(default="", max_length=2000)
 
 
 class Login(BaseModel):
@@ -194,6 +202,7 @@ class AttributeIn(BaseModel):
     text: str = Field(min_length=1, max_length=160)
     weight: float = Field(default=1.0, ge=0.1, le=1.0)
     visibility: str = "shareable"
+    confirm_sensitive: bool = False  # required for anything from a special category
 
 
 class IntentIn(BaseModel):
@@ -293,6 +302,11 @@ def create_app() -> FastAPI:
     app.add_exception_handler(ConnectorError, fail(400))
     app.add_exception_handler(ValueError, fail(400))  # IdentityError and input problems
 
+    async def needs_confirmation(_req: Request, exc: identity.NeedsConfirmation) -> JSONResponse:
+        return JSONResponse({"detail": str(exc), "needs_confirmation": True, "label": exc.label, "categories": exc.categories}, status_code=409)
+
+    app.add_exception_handler(identity.NeedsConfirmation, needs_confirmation)
+
     # ---- meta and auth ------------------------------------------------------------------
     @app.get("/api/meta")
     def meta() -> dict:
@@ -302,6 +316,7 @@ def create_app() -> FastAPI:
             "connectors_live": settings.connectors_live,
             "intent_kinds": INTENT_KINDS, "availability_slots": identity.AVAILABILITY_SLOTS,
             "dimensions": ["interest", "music", "skill", "goal", "project", "profession", "availability"],
+            "report_reasons": safety.REASONS, "id_check_required": settings.require_id_check,
             "statuses": {
                 "verified": "Confirmed by a source you authorized or by a check SocialBrain ran.",
                 "user_provided": "You told SocialBrain this yourself.",
@@ -317,7 +332,10 @@ def create_app() -> FastAPI:
 
     @app.post("/api/auth/signup")
     def signup(body: Signup, db: Session = Depends(get_db)) -> dict:
-        user = auth.create_user(db, body.email, body.display_name, body.password)
+        if not body.adult:
+            raise HTTPException(400, "SocialBrain is for adults. Confirm that you are 18 or older to join.")
+        user = auth.create_user(db, body.email, body.display_name, body.password, adult=True)
+        safety.screen(db, user, body.display_name)
         changed()
         return {"token": auth.issue_token(db, user.id), "user": identity.user_dict(user, private=True)}
 
@@ -349,16 +367,18 @@ def create_app() -> FastAPI:
             if v is not None or k in ("lat", "lon"):
                 setattr(user, k, v)
         db.flush()
+        notices = safety.screen(db, user, data.get("headline") or "", shown=True) + safety.screen(db, user, data.get("bio") or "")
         proposed = []
         if data.get("bio") and consent.allowed(db, user.id, "feature:inference"):
             proposed = [identity.attribute_dict(a) for a in identity.infer_from_text(db, user.id, data["bio"])]
         audit.record(db, user.id, f"user:{user.id}", "profile.update", "", {"fields": sorted(data)})
         changed()
-        return {"user": identity.user_dict(user, private=True), "proposed": proposed}
+        return {"user": identity.user_dict(user, private=True), "proposed": proposed, "notices": notices}
 
     @app.post("/api/me/attributes")
     def add_attribute(body: AttributeIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-        a = identity.add_attribute(db, user.id, body.dimension, body.text, weight=body.weight, visibility=body.visibility)
+        a = identity.add_attribute(db, user.id, body.dimension, body.text, weight=body.weight, visibility=body.visibility,
+                                   confirm_sensitive=body.confirm_sensitive)
         changed()
         return identity.attribute_dict(a)
 
@@ -385,8 +405,12 @@ def create_app() -> FastAPI:
     def add_intent(body: IntentIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
         i = identity.set_intent(db, user.id, body.kind, body.description, body.seeking, body.offering,
                                 patience=body.patience, needed_by=_naive(body.needed_by))
+        notices = safety.screen(db, user, body.description)
+        if sensitive_categories(" ".join([body.description, *body.seeking, *body.offering])):
+            notices.append("A need is matched on skills and interests only. To be matched on something personal, "
+                           "add it under 'Things I choose to be matched on'.")
         changed()
-        return identity.intent_dict(i)
+        return {**identity.intent_dict(i), "notices": notices}
 
     @app.patch("/api/me/intents/{intent_id}")
     def need_clock(intent_id: str, body: NeedClockIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
@@ -421,6 +445,7 @@ def create_app() -> FastAPI:
     @app.post("/api/me/chat")
     def chat(message: str = Body(embed=True, max_length=2000), user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
         consent.require(db, user.id, "feature:inference")
+        safety.screen(db, user, message)
         out = missions_mod.identity_chat(db, user, message)
         changed()
         return out
@@ -434,8 +459,9 @@ def create_app() -> FastAPI:
     @app.post("/api/memory")
     def add_memory(text: str = Body(embed=True, min_length=1, max_length=1000), user: User = Depends(current_user),
                    db: Session = Depends(get_db)) -> dict:
-        m = MemoryItem(user_id=user.id, kind="note", text=text.strip(), source="user")
+        m = MemoryItem(user_id=user.id, kind="note", source="user")
         db.add(m)
+        m.text = text.strip()
         db.flush()
         audit.record(db, user.id, f"user:{user.id}", "memory.add")
         return {"id": m.id}
@@ -580,10 +606,38 @@ def create_app() -> FastAPI:
         changed()
         return {"ok": True}
 
+    @app.post("/api/people/{person_id}/report")
+    def report_person(person_id: str, body: ReportIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        """Private to the reporter. Separates the two for good; serious reasons pause the other account."""
+        safety.report(db, user.id, person_id, body.reason, body.detail)
+        changed()
+        return {"ok": True, "message": "Thank you. You will not be matched with this person again, and they are not told about this."}
+
+    # ---- identity check (real person, adult, one account) ---------------------------------
+    @app.post("/api/safety/verify/start")
+    def verify_start(user: User = Depends(current_user)) -> dict:
+        return verification.get_verifier().start(user.id)
+
+    @app.post("/api/safety/verify/finish")
+    def verify_finish(session: str = Body(embed=True, max_length=400), user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        check = verification.get_verifier().result(session)
+        if check is None:
+            raise HTTPException(400, "the check did not complete")
+        try:
+            verification.apply(db, user, check)
+        except safety.SafetyError:
+            db.commit()  # a failed check has consequences (a hold) that must be kept
+            changed()
+            raise
+        changed()
+        return {"user": identity.user_dict(user, private=True)}
+
     # ---- missions and approvals ------------------------------------------------------------
     @app.post("/api/missions")
     def run_mission(text: str = Body(embed=True, min_length=3, max_length=600), user: User = Depends(current_user),
                     db: Session = Depends(get_db)) -> dict:
+        if safety.screen(db, user, text):
+            changed()
         m = missions_mod.MissionRunner(db, user, cache.get(db)).run(text)
         return missions_mod.mission_dict(db, m)
 
@@ -828,6 +882,23 @@ def create_app() -> FastAPI:
     @app.post("/api/demo/experiments/{key}/stop", dependencies=[Depends(demo_only)])
     def stop_experiment(key: str, _user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
         return experiments.experiment_dict(experiments.stop(db, key))
+
+    # ---- safety review (operator; exposed here only in demo mode) ------------------------------
+    @app.get("/api/demo/safety/queue", dependencies=[Depends(demo_only)])
+    def safety_queue(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        return safety.queue(db)
+
+    @app.post("/api/demo/safety/accounts/{user_id}/{action}", dependencies=[Depends(demo_only)])
+    def safety_decide(user_id: str, action: str, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        target = db.get(User, user_id)
+        if target is None or action not in ("release", "remove"):
+            raise HTTPException(404, "not found")
+        if action == "release":
+            safety.release(db, target)
+        else:
+            safety.remove(db, target)
+        changed()
+        return {"ok": True}
 
     @app.post("/api/demo/provider/{provider}/shutdown", dependencies=[Depends(demo_only)])
     def provider_shutdown(provider: str, _user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:

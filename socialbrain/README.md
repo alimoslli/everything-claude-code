@@ -8,7 +8,8 @@ consent.
 This started as the overnight build of the *SocialBrain Master Project Blueprint v0.2*: a
 working end-to-end prototype on synthetic members, plus the Phase 1 feasibility material. It
 has since gained the engine loop: timing decisions, controlled exploration, experiments and
-long-term outcome tracking. It is not production software. New to the project? Start with the
+long-term outcome tracking, and then the safety rules: a [data map](docs/data-map.md) that keeps
+members' own words out of the engine, adults only, and reporting. It is not production software. New to the project? Start with the
 [developer brief](docs/developer-brief.md). [What is real and what is simulated](#what-is-real-and-what-is-simulated)
 is spelled out below.
 
@@ -30,7 +31,9 @@ A ten-minute tour:
 
 1. **My SocialBrain**: your native identity. Each item shows whether it is verified, something
    you said, inferred, or uncertain, and who may see it. Set how soon you need each thing,
-   and under *Right now* say you are busy for a while.
+   and under *Right now* say you are busy for a while. Under *Things I choose to be matched
+   on*, add something personal: it asks before saving, and only people who chose the same
+   ever see it.
 2. **Sources**: connect the sample GitHub account, import sample Spotify data. Go back to My
    SocialBrain: the new items sit in a review queue, not in your profile. Then press *simulate
    this provider shutting down* and see that everything else keeps working.
@@ -40,7 +43,8 @@ A ten-minute tour:
    Nothing reaches the other person until you approve it.
 5. **Introductions**: press *Run this week's cycle* to let the engine choose introductions for
    the whole network, accept one, then *Let synthetic members answer*. Use *Ask the 1w
-   question now* to see the follow-up a member gets a week later.
+   question now* to see the follow-up a member gets a week later. *Report* someone: they
+   are not told, and you are never matched with them again.
 6. **Privacy**: switch matching off and watch Matches refuse; read the access history; download
    your data; issue a credential and reveal only part of it.
 7. **Evidence**: the benchmark against simple interest matching, with its limits.
@@ -48,12 +52,13 @@ A ten-minute tour:
 Other commands:
 
 ```bash
-python -m pytest                 # 121 tests
+python -m pytest                 # 138 tests
 socialbrain benchmark --learning # engine against baselines on fresh synthetic populations
 socialbrain resilience           # what survives when providers disappear
 socialbrain timeline             # weeks of joins, dates and busy periods: does timing matter?
 socialbrain studies              # exploration, long-term outcomes and experiments, simulated
 socialbrain cycle --dry-run      # what this week's cycle would propose on the local database
+socialbrain datamap              # every stored field and the zone it belongs to
 socialbrain experiment ranker --create interest_overlap timing --baseline 0.3 --lift 0.15
 socialbrain --help
 ```
@@ -71,6 +76,10 @@ migrations yet. `SOCIALBRAIN_DATABASE_URL` switches to PostgreSQL.
 | Needs with urgency, and "Right now" | Introductions and the follow-up question |
 |---|---|
 | ![My SocialBrain](docs/screenshots/me.png) | ![Introductions](docs/screenshots/introductions.png) |
+
+| Personal choices and identity check | Reporting someone |
+|---|---|
+| ![Safety](docs/screenshots/safety.png) | ![Report](docs/screenshots/report.png) |
 
 | Privacy and control | Evidence |
 |---|---|
@@ -98,10 +107,13 @@ More in [docs/screenshots](docs/screenshots/).
 | Identity protocol | `privacy/credentials.py`, [doc](docs/identity-protocol.md) | Prototype: SD-JWT selective disclosure with a did:key issuer. |
 | Security and cryptography | `privacy/`, [doc](docs/security.md) | AES-256-GCM, envelope encryption, rotation, hybrid post-quantum key wrapping, crypto-shredding, tamper-evident audit log. |
 | User controls | `privacy/`, API, web | Granular permissions, export, deletion, revocation, retention, access history. |
+| Data map | `privacy/zones.py`, `privacy/vault.py`, [doc](docs/data-map.md) | Working. Every stored field has a zone. A member's own words are stored only as ciphertext under their own key; the engine reads tags. Enforced by tests. |
+| Personal choices | `identity/`, `matching/engine.py` | Working. Faith, health, orientation, origin: never inferred; used only when the member confirmed it and the other person chose the same; never for hiring. |
+| Safety | `safety/` | Working. Adults only, a slot for an identity check (real person, one account), private reports, account holds, removal with no way back. The identity check itself is simulated. |
 | Validation plan | [doc](docs/validation-plan.md) | Protocol for the 50–100 person study; the funnel metrics it needs are already recorded. |
 | API permission audit | [doc](docs/feasibility/api-permission-audit.md) | Eight platforms plus ten more, with verdicts and sources. |
 
-About 13,000 lines: Python package under `src/socialbrain`, a no-build web app under `web`,
+About 14,000 lines: Python package under `src/socialbrain`, a no-build web app under `web`,
 tests under `tests`.
 
 ## Results
@@ -139,7 +151,8 @@ Real, and exercised by tests: identity rules, consent enforcement, encryption an
 handling, the audit chain, the connector framework and its failure handling, export parsers,
 graph and path logic, scoring, explanations, optimisation, introductions, agents and
 approvals, timing decisions, the weekly cycle, exploration, experiment assignment and analysis,
-follow-ups, the API and the web app.
+follow-ups, the data map and the vault, personal choices, reports and holds, the API and the
+web app.
 
 Simulated or stubbed:
 
@@ -157,6 +170,10 @@ Simulated or stubbed:
   the documented SDK but has never been run: no key was available.
 - **Embeddings.** A deterministic offline stand-in built from the taxonomy, not a learned model.
 - **Key management.** A local file key store for development. Production needs a real KMS.
+- **Identity check.** The slot is real; the provider behind it is a stand-in that always
+  answers as told. Being 18 or older is the member's own confirmation until one is wired in.
+- **Spotting personal topics and minors in text.** A list of words. It misses things and
+  flags harmless ones.
 
 Not built: email verification, password reset, rate limiting, a messaging layer after an
 introduction, mobile clients, deployment, CI, SLH-DSA signatures (the crypto library in use
@@ -172,6 +189,7 @@ integration in the build session, so it sits here as a self-contained folder on 
 
 - [Brief for a developer joining the project](docs/developer-brief.md)
 - [Architecture and blueprint mapping](docs/architecture.md)
+- [Data map: what goes where](docs/data-map.md)
 - [Results and how to read them](docs/results.md)
 - [Security and cryptography](docs/security.md)
 - [Identity protocol investigation](docs/identity-protocol.md)

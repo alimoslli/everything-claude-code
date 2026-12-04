@@ -68,6 +68,11 @@ FEAS_FLOOR = 0.35  # an infeasible in-person match keeps at most this share of i
 TRUST_SPAN = 0.3
 PATH_BONUS = 0.25
 OUT_OF_REACH = 0.3  # doing an activity together needs both people within reach of each other
+# Something personal both people chose to be matched on (faith, community, ...). A lift on top
+# of a match that already stands on its own: it never creates one, never removes one, and is
+# never applied to hiring.
+CHOSEN_BONUS = 0.25
+NO_CHOSEN_KINDS = frozenset({"hire", "job"})
 
 
 @dataclass
@@ -175,6 +180,10 @@ class Engine:
             self._cmat = np.zeros((0, self.emb.dim))
         self.ids = list(self.profiles)
         self.pos = {u: i for i, u in enumerate(self.ids)}
+        self.by_chosen: dict[str, list[int]] = {}
+        for u, p in self.profiles.items():
+            for c in p.chosen:
+                self.by_chosen.setdefault(c, []).append(self.pos[u])
         dim = self.emb.dim
         z = np.zeros(dim)
 
@@ -347,7 +356,11 @@ class Engine:
             feasibility = floor + (1.0 - floor) * feas
             if kind == "activity_partner" and not shared.get("in_person", True):
                 feasibility *= OUT_OF_REACH  # an activity cannot be done remotely
-            value = min(1.0, gate * fit * feasibility * adjust)
+            value = gate * fit * feasibility * adjust
+            if shared.get("chosen") and kind not in NO_CHOSEN_KINDS:
+                value *= 1.0 + CHOSEN_BONUS
+                e_local["chosen"] = [{"concept": c, "label": lab} for c, lab in sorted(shared["chosen"].items())]
+            value = min(1.0, value)
             if best is None or value > best.value:
                 best = Direction(
                     round(value, 5), f, w, e_local, (kind, e_local.get("intent", [{}])[0].get("b")), gate,
@@ -372,7 +385,8 @@ class Engine:
         avail, slots = availability_overlap(a.availability, b.availability)
         mutuals = self.graph.mutuals(a_id, b_id)
         aa = self.graph.adamic_adar(a_id, b_id) if mutuals else 0.0
-        shared = {"geo": geo, "availability": avail, "slots": slots, "path": 1.0 - math.exp(-0.9 * aa), "in_person": in_person}
+        chosen = {c: a.chosen[c] for c in a.chosen.keys() & b.chosen.keys()}
+        shared = {"geo": geo, "availability": avail, "slots": slots, "path": 1.0 - math.exp(-0.9 * aa), "in_person": in_person, "chosen": chosen}
         ab = self._direction(a, b, a_intents, b.intents, shared, mission.focus if mission else None, explicit=mission is not None)
         ba = self._direction(b, a, b.intents, a_intents, shared)
         s = reciprocal(ab.value, ba.value, self.aggregate)
@@ -415,6 +429,8 @@ class Engine:
         for y in self.graph.second_degree(a_id):
             if y in self.pos:
                 picks.add(self.pos[y])
+        for c in a.chosen:  # people who chose the same thing are always worth scoring
+            picks.update(self.by_chosen.get(c, ()))
         picks.discard(i)
         return [self.ids[j] for j in picks]
 

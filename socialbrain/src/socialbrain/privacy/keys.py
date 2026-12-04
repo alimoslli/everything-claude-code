@@ -182,6 +182,9 @@ class KeyService:
             if acc.token_blob:
                 purpose = f"token:{acc.provider}"
                 acc.token_blob = self.encrypt(user_id, self.decrypt(user_id, acc.token_blob, purpose), purpose)
+        from .vault import reseal_all
+
+        reseal_all(self, user_id)  # every sealed free-text field (the vault)
         # Old key is no longer needed by any blob; destroy it.
         old.wrapped = None
         old.destroyed_at = utcnow()

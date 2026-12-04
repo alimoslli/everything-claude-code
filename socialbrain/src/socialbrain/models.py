@@ -30,6 +30,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
+from .privacy.vault import Sealed
 
 
 def _id() -> str:
@@ -57,6 +58,9 @@ class Dimension(str, enum.Enum):
     PROJECT = "project"
     GOAL = "goal"
     COMMUNITY = "community"
+    # Things a member chose to be matched on that the system would never derive (faith,
+    # health, orientation, origin...). Stated by the member, used only when both people chose it.
+    IDENTITY = "identity"
     LOCATION = "location"
     AVAILABILITY = "availability"
     LANGUAGE = "language"
@@ -76,7 +80,8 @@ class User(Base):
     display_name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255), default="")
     headline: Mapped[str] = mapped_column(String(255), default="")
-    bio: Mapped[str] = mapped_column(Text, default="")
+    bio_blob: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    bio = Sealed("bio_blob", "note:bio", owner="id")
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     discoverable: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -87,6 +92,13 @@ class User(Base):
     max_distance_km: Mapped[float] = mapped_column(Float, default=50.0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Safety. Members are adults: confirmed at sign-up, and by an identity check where one is
+    # configured (see safety/verification.py). A held account takes no part in matching.
+    adult_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    verification: Mapped[str] = mapped_column(String(16), default="none")  # none|self_declared|id_checked
+    person_digest: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    held_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    hold_reason: Mapped[str] = mapped_column(String(40), default="")
 
     attributes: Mapped[list[Attribute]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
@@ -142,7 +154,8 @@ class Intent(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(32))  # see core.intents.INTENT_KINDS
-    description: Mapped[str] = mapped_column(Text, default="")
+    description_blob: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    description = Sealed("description_blob", "note:need")  # the member's own words; the engine reads the tags below
     seeking: Mapped[list] = mapped_column(JSON, default=list)  # concept ids wanted in the other
     offering: Mapped[list] = mapped_column(JSON, default=list)  # concept ids offered
     active: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -170,7 +183,8 @@ class LifeEvent(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(24))
-    note: Mapped[str] = mapped_column(String(200), default="")
+    note_blob: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    note = Sealed("note_blob", "note:life_event")
     starts_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     ends_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
@@ -265,6 +279,35 @@ class Block(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class Report(Base):
+    """One member telling us another member behaved badly. The reporter is never revealed."""
+
+    __tablename__ = "reports"
+    __table_args__ = (UniqueConstraint("reporter_id", "reported_id", name="uq_report"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    reporter_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    reported_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    intro_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    reason: Mapped[str] = mapped_column(String(24))  # see safety.service.REASONS
+    detail_blob: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    detail = Sealed("detail_blob", "note:report", owner="reporter_id")
+    status: Mapped[str] = mapped_column(String(12), default="open")  # open|upheld|dismissed
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class BannedIdentity(Base):
+    """Keyed hash of the email (or checked person) behind a removed account, so they cannot rejoin."""
+
+    __tablename__ = "banned_identities"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    digest: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    kind: Mapped[str] = mapped_column(String(12), default="email")  # email | person
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class Group(Base):
     """A hyperedge: a set of people tied by one project, community or formed group."""
 
@@ -337,7 +380,8 @@ class Mission(Base):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    text: Mapped[str] = mapped_column(Text)
+    text_blob: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    text = Sealed("text_blob", "note:mission")  # what the member asked for, in their words
     spec: Mapped[dict] = mapped_column(JSON, default=dict)
     status: Mapped[str] = mapped_column(String(16), default="created")
     result: Mapped[dict] = mapped_column(JSON, default=dict)
@@ -487,7 +531,8 @@ class IntroOutcome(Base):
     met: Mapped[bool] = mapped_column(Boolean, default=False)
     collaborated: Mapped[bool] = mapped_column(Boolean, default=False)
     rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    note: Mapped[str] = mapped_column(Text, default="")
+    note_blob: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    note = Sealed("note_blob", "note:outcome")
     use_for_learning: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
@@ -500,7 +545,8 @@ class MemoryItem(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(24), default="note")
-    text: Mapped[str] = mapped_column(Text)
+    text_blob: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    text = Sealed("text_blob", "note:memory")
     source: Mapped[str] = mapped_column(String(40), default="user")
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

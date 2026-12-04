@@ -10,3 +10,4 @@ Short records of choices that shaped the prototype, each with what would make us
 6. [Envelope encryption with suite identifiers; hashed third-party identifiers](0006-envelope-encryption-and-agility.md)
 7. [Web app without a build step](0007-web-app-without-build-step.md)
 8. [Timing, exploration, experiments and long-term outcomes as one loop](0008-the-engine-loop.md)
+9. [Data zones, personal choices and member safety](0009-data-zones-and-safety.md)

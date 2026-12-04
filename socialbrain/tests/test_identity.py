@@ -137,6 +137,8 @@ def test_sensitive_categories_are_never_derived(db, make_user):
     u = make_user()
     for concept, label in (("interest:politics", None), ("interest:~depression_support", "depression support")):
         assert identity.propose_inference(db, u.id, "interest", concept, label=label, confidence=0.9, source="reddit", evidence={}) is None
-    # The member can still say it themselves.
-    a = identity.add_attribute(db, u.id, "interest", "politics")
-    assert a.status == "user_provided"
+    # The member can still say it themselves, but only by confirming, and it is kept apart.
+    with pytest.raises(identity.NeedsConfirmation):
+        identity.add_attribute(db, u.id, "interest", "politics")
+    a = identity.add_attribute(db, u.id, "interest", "politics", confirm_sensitive=True)
+    assert (a.status, a.dimension, a.visibility) == ("user_provided", "identity", "matching")

@@ -74,6 +74,20 @@ function Feedback({ intro, reload }) {
     <div class="row" style="margin-top:8px">${box("use_for_learning", "Use this to improve matching (needs outcome learning on in Privacy)")}<span class="spacer"></span><button class="small primary" onClick=${save}>Save feedback</button></div></div>`;
 }
 
+// Report someone you were introduced to. Private: they are never told.
+function Report({ meta, person, reload }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("unwanted_advances");
+  const [detail, setDetail] = useState("");
+  const send = () => act(() => post(`/people/${person.id}/report`, { reason, detail })).then((r) => { if (r) { toast(r.message); setOpen(false); reload(); } });
+  if (!open) return html`<div style="margin-top:8px"><button class="small ghost" onClick=${() => setOpen(true)}>Report ${person.display_name}</button></div>`;
+  return html`<div class="note" style="margin-top:8px"><b>Report ${person.display_name}</b>
+    <p class="muted" style="margin:.2rem 0 .5rem">They are not told. You will not be matched with them again. Threats and suspected minors pause their account straight away.</p>
+    <select aria-label="Reason" value=${reason} onChange=${(e) => setReason(e.target.value)}>${Object.entries(meta.report_reasons || {}).map(([k, v]) => html`<option value=${k}>${v}</option>`)}</select>
+    <textarea aria-label="What happened (optional)" rows="2" placeholder="What happened (optional, kept private)" style="margin-top:6px" value=${detail} onInput=${(e) => setDetail(e.target.value)}></textarea>
+    <div class="row" style="margin-top:6px"><button class="small primary" onClick=${send}>Send report</button><button class="small" onClick=${() => setOpen(false)}>Cancel</button></div></div>`;
+}
+
 function FollowUps({ meta, reload }) {
   const s = useLoad(() => get("/follow-ups"));
   const [learn, setLearn] = useState(false);
@@ -113,6 +127,7 @@ export function Introductions({ meta, onChange }) {
         ${i.state === "awaiting_you" ? html`<div class="row" style="margin-top:12px"><button class="primary" onClick=${() => respond(i, true)}>Yes, introduce us</button><button onClick=${() => respond(i, false)}>No thanks</button>
           <small>Expires ${when(i.expires_at)}</small></div>` : null}
         ${i.state === "mutual" ? html`<div class="note" style="margin-top:10px">You are introduced. Reach them at <b>${i.contact.email}</b></div><${Feedback} intro=${i} reload=${reload} />` : null}
+        ${i.state === "mutual" || i.state === "awaiting_you" ? html`<${Report} meta=${meta} person=${i.other} reload=${reload} />` : null}
       </div>`)}</div>` : null; }) : html`<div class="card empty">Nothing here yet. Ask for an introduction from Matches or run a mission.</div>`}
   <//>`;
 }

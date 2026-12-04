@@ -114,7 +114,7 @@ def _situations(db: Session) -> None:
             if roll(u.id, f"date|{i.kind}") < 0.3:
                 i.needed_by = now + timedelta(days=7 + int(roll(u.id, "when") * 28))
         if roll(u.id, "busy") < 0.12:
-            db.add(LifeEvent(user_id=u.id, kind="busy", note="synthetic", starts_at=now - timedelta(days=2),
+            db.add(LifeEvent(user_id=u.id, kind="busy", starts_at=now - timedelta(days=2),
                              ends_at=now + timedelta(days=5 + int(roll(u.id, "until") * 14))))
     db.flush()
 

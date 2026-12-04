@@ -25,7 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..core.intents import IN_PERSON_KINDS, INTENT_KINDS
-from ..core.taxonomy import get_taxonomy
+from ..core.taxonomy import get_taxonomy, sensitive_categories
 from ..identity import service as identity
 from ..integrations.service import IntegrationService
 from ..introductions import service as intros
@@ -92,8 +92,9 @@ class MissionRunner:
             return [{"kind": m.kind, "text": m.text} for m in rows]
 
         def remember(kind: str, text: str) -> str:
-            m = MemoryItem(user_id=user.id, kind=kind, text=text[:500], source="agent:memory")
+            m = MemoryItem(user_id=user.id, kind=kind, source="agent:memory")
             db.add(m)
+            m.text = text[:500]
             db.flush()
             return m.id
 
@@ -208,8 +209,9 @@ class MissionRunner:
     # ---- run ----------------------------------------------------------------------------------
     def run(self, text: str, k: int = 5) -> Mission:
         db, user, o, tax = self.db, self.user, self.orch, self.tax
-        mission = Mission(user_id=user.id, text=text.strip(), status="running")
+        mission = Mission(user_id=user.id, status="running")
         db.add(mission)
+        mission.text = text.strip()  # sealed in the member's vault
         db.flush()
         o.mission_id = mission.id
         notes: list[str] = []
@@ -233,6 +235,15 @@ class MissionRunner:
         attrs = profile.get("attributes", {})
         seeking = [tax.canonical(s, "skill")[0] for s in parsed.get("seeking", [])]
         focus = [tax.canonical(s, "interest")[0] for s in parsed.get("focus", [])]
+        # A request is never turned into a filter on something personal. "Other Muslim founders"
+        # searches for founders; people who chose the same thing as the member rank higher on
+        # their own, through the profile item both of them confirmed.
+        personal = [c for c in (*seeking, *focus) if tax.is_sensitive(c, tax.label(c))]
+        seeking = [c for c in seeking if c not in personal]
+        focus = [c for c in focus if c not in personal]
+        if personal or sensitive_categories(text):
+            notes.append("To be matched on something personal, add it to your profile under 'Things I choose to be matched on'. "
+                         "People who chose the same will then rank higher; it is never used to filter anyone out.")
         if kind in ("activity_partner", "friend", "music_buddy", "study_group"):
             o.call("interest", "identity.read_profile")
             dim = "music" if kind == "music_buddy" else "interest"

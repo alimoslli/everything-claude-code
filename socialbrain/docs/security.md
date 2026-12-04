@@ -33,15 +33,23 @@ for honest security claims; this page is the reference for them.
 
 ## What is encrypted, and what is not
 
-Field-level encryption covers the two most sensitive stores: **connector tokens** and **raw
-records imported from external sources**.
+Field-level encryption, under a key that belongs to one member, covers:
 
-Profile attributes, intents, free-text bio, conversation memory, introductions and the audit
-log are stored as ordinary columns, because the matching engine queries them. They rely on
-disk and database encryption at rest, which this prototype does not configure. With the
-default SQLite file, anyone who can read `data/` can read those tables.
+- **connector tokens** and **raw records imported from external sources**;
+- **everything a member wrote in their own words**: the description of a need, notes on life
+  events, feedback comments, the bio, "Ask" requests, notes the assistant keeps, and the
+  detail of a report (the vault, `privacy/vault.py`).
 
-Deletion removes those rows. Crypto-shredding adds a guarantee only for the encrypted stores.
+Tags, numbers and dates (profile items, the kind of need, urgency, answers), the headline shown
+to matches, introductions and the audit log are stored as ordinary columns, because the
+matching engine queries them. They rely on disk and database encryption at rest, which this
+prototype does not configure. With the default SQLite file, anyone who can read `data/` can
+read those tables: they would learn tags against member ids, including any personal item a
+member chose to be matched on, but not what members wrote. The full placement of every field is
+in the [data map](data-map.md).
+
+Deletion removes those rows. Crypto-shredding adds a guarantee for the encrypted stores: once
+the member's key is destroyed, their sealed text is unreadable everywhere, backups included.
 
 ## Limits of the prototype
 

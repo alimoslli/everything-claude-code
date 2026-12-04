@@ -13,6 +13,7 @@ import numpy as np
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
 from ..core.embeddings import Embedder, get_embedder, weighted_centroid
 from ..identity.service import effective_attributes
 from ..intelligence.behavioral import recency_weight
@@ -29,7 +30,6 @@ class IntentView:
     kind: str
     seeking: list[str] = field(default_factory=list)
     offering: list[str] = field(default_factory=list)
-    description: str = ""
 
 
 @dataclass
@@ -60,6 +60,10 @@ class PersonProfile:
     vec: dict[str, np.ndarray] = field(default_factory=dict)  # dimension -> centroid
     is_synthetic: bool = False
     seniority: int | None = None  # 0 junior, 1 mid, 2 senior; None when not stated
+    # Personal things the member chose to be matched on (concept -> label). Never part of the
+    # vectors, the features or the learned model: they count only when the other person chose
+    # the same (see Engine.score_pair).
+    chosen: dict[str, str] = field(default_factory=dict)
 
     def dim(self, name: str) -> dict[str, Item]:
         return self.items.get(name, {})
@@ -126,13 +130,18 @@ def load_profiles(db: Session, user_ids: list[str] | None = None, embedder: Embe
             intents[i.user_id].append(i)
 
     trust = trust_scores(db, ids if user_ids is not None else None)
+    need_check = get_settings().require_id_check
     out: dict[str, PersonProfile] = {}
     for u in users:
         p = PersonProfile(
             id=u.id, name=u.display_name, headline=u.headline, city=u.city,
             loc=(u.lat, u.lon) if u.lat is not None and u.lon is not None else None,
             remote_ok=u.remote_ok, max_km=u.max_distance_km,
-            matchable=u.discoverable and ok(u.id, "feature:matching"),
+            # adults only, and nobody whose account is on hold
+            matchable=(
+                u.discoverable and ok(u.id, "feature:matching") and u.adult_confirmed_at is not None and u.held_at is None
+                and (not need_check or u.verification == "id_checked" or u.is_synthetic)
+            ),
             trust=trust[u.id].score if u.id in trust else 0.2, is_synthetic=u.is_synthetic,
         )
         use_inference = ok(u.id, "feature:inference")
@@ -151,8 +160,14 @@ def load_profiles(db: Session, user_ids: list[str] | None = None, embedder: Embe
                 w *= PENDING_DISCOUNT
             share = e.shareable and ok(u.id, f"category:{e.dimension}:sharing")
             p.items.setdefault(e.dimension, {})[e.concept] = Item(e.concept, e.label, round(w, 4), e.status, e.pending, share, e.sources)
+        if ok(u.id, "category:identity:matching"):
+            p.chosen = {
+                a.concept: a.label for a in attrs[u.id]
+                if a.dimension == "identity" and a.visibility == "matching" and a.status == "user_provided" and a.source == "native"
+            }
         p.seniority = seniority_of(u.headline, [it.label for it in p.dim("profession").values()])
-        p.intents = [IntentView(i.kind, list(i.seeking), list(i.offering), i.description) for i in intents[u.id]]
+        # tags only: the member's own description of a need stays sealed in their vault
+        p.intents = [IntentView(i.kind, list(i.seeking), list(i.offering)) for i in intents[u.id]]
         for dim in ("interest", "music", "skill", "goal", "project"):
             p.vec[dim] = weighted_centroid(emb, list(p.weights(dim).items()))
         everything = [(c, w) for d in ("interest", "music", "skill", "goal") for c, w in p.weights(d).items()]

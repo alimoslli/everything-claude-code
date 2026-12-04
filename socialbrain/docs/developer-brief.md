@@ -26,21 +26,29 @@ Two ways in, same engine underneath:
 
 These are decisions, not preferences. Code that breaks one is a bug.
 
-1. **Both sides must benefit.** A match that is great for one person and useless for the
+1. **Adults only, real people.** Everyone confirms they are 18 or older; an identity check
+   slot exists for one real person, one account. Nobody can browse, search for or message a
+   person before both said yes. Anyone can privately report someone they were introduced to.
+2. **Both sides must benefit.** A match that is great for one person and useless for the
    other scores low on purpose.
-2. **Nothing is inferred silently.** Every fact about a member is marked as verified, stated
+3. **Nothing is inferred silently.** Every fact about a member is marked as verified, stated
    by them, inferred, or uncertain. Inferences wait for the member's approval. Political
-   views, religion, health, sexuality and ethnicity are never derived from anything.
-3. **Only people who joined exist.** No profiles of non-members, no scraping of other
+   views, religion, health, sexuality and ethnicity are never derived from anything. A member
+   may choose to be matched on one: it then counts only with people who chose the same, is
+   shown to nobody else, never filters anyone out and is never used for hiring.
+4. **Only people who joined exist.** No profiles of non-members, no scraping of other
    platforms, no "people you may know" built from someone else's address book.
-4. **A no is never revealed.** If one person declines, the other simply never hears back.
-5. **The member's situation is private.** Urgency, dates and "I am busy" change the timing.
+5. **A no is never revealed.** If one person declines, the other simply never hears back.
+6. **The engine reads tags, not words.** Anything a member writes in their own words is
+   stored encrypted under their own key and never reaches matching. The
+   [data map](data-map.md) places every stored field in a zone, and a test enforces it.
+7. **The member's situation is private.** Urgency, dates and "I am busy" change the timing.
    The other person is never told what they are.
-6. **Every introduction says why.** The explanation is built from the same numbers that
+8. **Every introduction says why.** The explanation is built from the same numbers that
    produced the score.
-7. **Consent per feature and per kind of information**, changeable at any time, with a
+9. **Consent per feature and per kind of information**, changeable at any time, with a
    tamper-evident history of everything that touched the member's data.
-8. **No advertising model.** The system knows a lot about people. That only works if it has
+10. **No advertising model.** The system knows a lot about people. That only works if it has
    no reason to use it against them.
 
 ## How the engine works
@@ -72,8 +80,8 @@ The diagram is in [architecture.md](architecture.md), section "The engine loop".
 
 ## What exists today
 
-A working prototype of about 13,000 lines: a Python package, an HTTP API, a small web app and
-121 tests. It runs offline on a laptop with synthetic members.
+A working prototype of about 14,000 lines: a Python package, an HTTP API, a small web app and
+138 tests. It runs offline on a laptop with synthetic members.
 
 | Area | State |
 |---|---|
@@ -84,6 +92,8 @@ A working prototype of about 13,000 lines: a Python package, an HTTP API, a smal
 | Mutual-consent introductions | Working |
 | "Ask" in plain language | Working with rules for a set of phrasings; no language model yet |
 | Privacy: per-member encryption keys, consent, export, deletion, audit chain | Working; key storage is development-grade |
+| Data map and vault: members' own words encrypted and kept out of the engine | Working, enforced by tests |
+| Safety: adults only, reports, holds, removal, identity-check slot | Working; the identity check provider is a stand-in |
 | Importing from other platforms | Framework only, against fixtures. One usable API (GitHub); the rest are the member's own export files |
 | Interface | A functional web app for testing the engine. Not the product design |
 
@@ -149,8 +159,9 @@ risk, and closing it is the next milestone.
 
 1. [README](../README.md): run it, click through it.
 2. [architecture.md](architecture.md): the modules and how they connect.
+   [data-map.md](data-map.md): what is stored where, and why.
 3. [results.md](results.md): what the numbers say and how far they go.
-4. [adr/](adr/): eight short records of the decisions that shaped it, each with what would
+4. [adr/](adr/): nine short records of the decisions that shaped it, each with what would
    make us change it.
 5. Code, in this order: `matching/engine.py`, `timing/`, `introductions/cycle.py`,
    `learning/`, `experiments/`, then `tests/test_engine_loop.py`, which reads as a

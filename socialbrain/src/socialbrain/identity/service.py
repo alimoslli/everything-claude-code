@@ -18,7 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..core.intents import INTENT_KINDS
-from ..core.taxonomy import get_taxonomy
+from ..core.taxonomy import get_taxonomy, identity_concept, sensitive_categories
 from ..models import Attribute, Dimension, Epistemic, Intent, User, Visibility, utcnow
 from ..privacy import audit, consent
 
@@ -39,6 +39,19 @@ class IdentityError(ValueError):
     pass
 
 
+class NeedsConfirmation(IdentityError):
+    """The member typed something from a special category. Nothing is saved until they say, in
+    so many words, that they want to be matched on it."""
+
+    def __init__(self, label: str, categories: list[str]) -> None:
+        super().__init__(
+            f"'{label}' is personal. If you add it, it is used for one thing only: to bring you together with "
+            "people who chose the same. It is never shown to anyone else, never guessed about anyone, and "
+            "never used for hiring. Confirm to add it."
+        )
+        self.label, self.categories = label, categories
+
+
 def _dimension_for(concept_id: str, requested: str) -> str:
     c = get_taxonomy().get(concept_id)
     if c and c.dimension in {"interest", "music", "skill"} and requested in {"interest", "music", "skill"}:
@@ -55,14 +68,26 @@ def add_attribute(
     weight: float = 1.0,
     visibility: str = Visibility.SHAREABLE.value,
     actor: str | None = None,
+    confirm_sensitive: bool = False,
 ) -> Attribute:
-    """The user states something about themselves."""
+    """The user states something about themselves.
+
+    Anything from a special category (faith, health, orientation, origin, politics) is kept
+    apart: it needs the member's explicit confirmation, is stored under the `identity`
+    dimension, is used only when the other person chose the same, and is never shown one-sidedly.
+    """
     if dimension not in {d.value for d in Dimension}:
         raise IdentityError(f"unknown dimension '{dimension}'")
     text = text.strip()
     if not text:
         raise IdentityError("empty value")
-    if dimension == Dimension.AVAILABILITY.value:
+    categories = sensitive_categories(text)
+    if dimension == Dimension.IDENTITY.value or categories:
+        cid, label = identity_concept(text)
+        if not confirm_sensitive:
+            raise NeedsConfirmation(label, categories)
+        dimension, visibility = Dimension.IDENTITY.value, Visibility.MATCHING.value
+    elif dimension == Dimension.AVAILABILITY.value:
         if text not in AVAILABILITY_SLOTS:
             raise IdentityError(f"availability must be one of {AVAILABILITY_SLOTS}")
         cid, label = f"availability:{text}", text.replace("_", " ")
@@ -123,7 +148,7 @@ def propose_inference(
     if not consent.allowed(db, user_id, "feature:inference"):
         return None
     tax = get_taxonomy()
-    if tax.is_sensitive(concept, label or ""):
+    if dimension == Dimension.IDENTITY.value or tax.is_sensitive(concept, label or ""):
         return None  # special categories are only ever stated by the member, never derived
     existing = db.scalar(
         select(Attribute).where(
@@ -242,6 +267,8 @@ def set_visibility(db: Session, user_id: str, attribute_id: str, visibility: str
         raise IdentityError("attribute not found")
     if visibility == Visibility.SHAREABLE.value and attr.review == "pending":
         raise IdentityError("confirm this item before making it shareable")
+    if visibility == Visibility.SHAREABLE.value and attr.dimension == Dimension.IDENTITY.value:
+        raise IdentityError("this is only ever shown to people who chose the same; it cannot be made public")
     attr.visibility = visibility
     db.flush()
     audit.record(db, user_id, f"user:{user_id}", "attribute.visibility", f"{attr.dimension}:{attr.concept}", {"visibility": visibility})
@@ -261,14 +288,18 @@ def set_intent(
     def canon(items: list[str] | None) -> list[str]:
         out = []
         for it in items or []:
-            cid, _ = tax.canonical(it, "skill")
+            cid, label = tax.canonical(it, "skill")
+            if tax.is_sensitive(cid, label):
+                continue  # a need is matched on skills; personal choices live in the profile
             if cid not in out:
                 out.append(cid)
         return out
 
     seeking_c, offering_c = canon(seeking), canon(offering)
     if description:
-        for cid, _ in tax.extract(description):
+        for cid, span in tax.extract(description):
+            if tax.is_sensitive(cid, span):
+                continue
             # mentions in a description are hints; the explicit lists stay authoritative
             if not seeking_c and cid not in offering_c:
                 seeking_c.append(cid)
@@ -387,6 +418,7 @@ def user_dict(u: User, private: bool = False) -> dict:
         d.update(
             email=u.email, bio=u.bio, lat=u.lat, lon=u.lon, remote_ok=u.remote_ok,
             max_distance_km=u.max_distance_km, discoverable=u.discoverable, email_verified=u.email_verified,
+            adult_confirmed=u.adult_confirmed_at is not None, verification=u.verification, on_hold=u.held_at is not None,
             created_at=u.created_at.isoformat(),
         )
     return d

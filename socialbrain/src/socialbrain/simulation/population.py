@@ -216,7 +216,7 @@ def generate(
                 identity.add_attribute(db, u.id, "skill", s, weight=float(rng.choice([0.6, 0.8, 1.0])))
         for it in sorted(p["interests"]):
             if rng.random() < 0.55 * native_share:
-                identity.add_attribute(db, u.id, "interest", it)
+                identity.add_attribute(db, u.id, "interest", it, confirm_sensitive=True)  # a personal one is their own choice
         for g in sorted(p["genres"]):
             if rng.random() < 0.45 * native_share:
                 identity.add_attribute(db, u.id, "music", g)

@@ -179,8 +179,9 @@ def add_life_event(db: Session, user_id: str, kind: str, *, note: str = "", star
         raise TimingError("the end must be after the start")
     if kind == "new_in_town" and ends_at is None:
         ends_at = start + timedelta(days=NEW_IN_TOWN_DAYS)
-    ev = LifeEvent(user_id=user_id, kind=kind, note=note[:200], starts_at=start, ends_at=ends_at)
+    ev = LifeEvent(user_id=user_id, kind=kind, starts_at=start, ends_at=ends_at)
     db.add(ev)
+    ev.note = note[:200]  # sealed in the member's vault
     db.flush()
     audit.record(db, user_id, f"user:{user_id}", "life_event.add", ev.id, {"kind": kind})
     return ev

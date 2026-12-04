@@ -151,11 +151,51 @@ def _slug(label: str) -> str:
 
 
 _SENSITIVE_IDS = frozenset({"interest:politics"})
-_SENSITIVE_RE = re.compile(
-    r"politic|religio|christian|muslim|islam|jewish|judaism|hindu|buddhis|atheis|lgbt|\bgay\b|lesbian|queer|"
-    r"transgender|sexual|ethnic|disab|depress|anxiety|\badhd\b|autis|cancer|diabet|\bhiv\b|mental health|"
-    r"pregnan|addict|immigra|asylum"
+# Special categories. The system never derives these; a member may choose to be matched on one
+# (models.Dimension.IDENTITY), and then only with people who chose the same.
+SENSITIVE_CATEGORIES: dict[str, str] = {
+    "faith": r"religio|christian|catholic|muslim|islam|jewish|judaism|hindu|buddhis|sikh|atheis",
+    "politics": r"politic",
+    "health": r"disab|depress|anxiety|\badhd\b|autis|cancer|diabet|\bhiv\b|mental health|pregnan|addict|neurodiver",
+    "sexuality": r"lgbt|\bgay\b|lesbian|queer|transgender|\btrans\b|bisexual|sexual",
+    "origin": r"ethnic|immigra|asylum|refugee",
+}
+_SENSITIVE_RE = re.compile("|".join(SENSITIVE_CATEGORIES.values()))
+_CATEGORY_RE = {name: re.compile(rx) for name, rx in SENSITIVE_CATEGORIES.items()}
+
+# Different words for the same choice meet each other.
+_IDENTITY_SYNONYMS: dict[str, str] = {
+    "islam": "muslim", "islamic": "muslim", "muslims": "muslim", "christianity": "christian", "christians": "christian",
+    "judaism": "jewish", "jew": "jewish", "jews": "jewish", "hinduism": "hindu", "buddhism": "buddhist", "sikhism": "sikh",
+    "atheism": "atheist", "lgbt": "lgbtq", "lgbtq+": "lgbtq", "lgbtqia": "lgbtq", "queer": "lgbtq", "adhd": "adhd",
+    "autism": "autistic", "neurodivergent": "neurodivergent", "neurodiverse": "neurodivergent", "immigrant": "immigrant",
+    "immigrants": "immigrant", "refugees": "refugee",
+}
+_IDENTITY_FILLER = re.compile(r"\b(other|fellow|people|person|founders?|community|i am|i'm|a|an|the)\b")
+
+# A coarse net for someone saying they are under 18. A hit holds the account for review.
+_MINOR_RE = re.compile(
+    r"\b(i am|i'm|im|aged?)\s+1[0-7]\b(?!\s*(years?\s+(of\s+)?(experience|into|in)\b|%|x\b|k\b))"
+    r"|\b1[0-7]\s*(years?\s+old|yo\b|y/o)|\bunder\s?18\b|\bunderage\b|\bin\s+(9th|10th|11th)\s+grade\b"
 )
+
+
+def sensitive_categories(text: str) -> list[str]:
+    """Which special categories a piece of free text touches (coarse, by wording)."""
+    t = (text or "").lower()
+    return [name for name, rx in _CATEGORY_RE.items() if rx.search(t)]
+
+
+def says_minor(text: str) -> bool:
+    return bool(_MINOR_RE.search((text or "").lower()))
+
+
+def identity_concept(text: str) -> tuple[str, str]:
+    """Canonical id and label for something a member chose to be matched on."""
+    clean = re.sub(r"\s+", " ", _IDENTITY_FILLER.sub(" ", text.strip().lower())).strip() or text.strip().lower()
+    clean = _IDENTITY_SYNONYMS.get(clean, clean)
+    label = clean.upper() if clean in {"lgbtq", "adhd", "hiv"} else clean.capitalize()
+    return f"identity:{_slug(clean)}", label
 
 
 class Taxonomy:

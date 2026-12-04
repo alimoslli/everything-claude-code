@@ -173,6 +173,12 @@ def explain(engine: Engine, m: Match, viewer: str) -> dict:
         context.append({"feature": "geo", "title": "Remote", "detail": "You are in different places; both of you are open to meeting remotely."})
     else:
         context.append({"feature": "geo", "title": "Distance", "detail": "You are in different places and at least one of you prefers meeting in person."})
+    both = mine.evidence.get("chosen") or []
+    if both:
+        context.append({
+            "feature": "chosen", "title": "Something you both chose",
+            "detail": f"You both asked to be matched on: {_join([x['label'] for x in both])}. Each of you chose this; nobody else sees it.",
+        })
     slots = (mine.evidence.get("availability") or [{}])[0].get("slots") or []
     if slots:
         context.append({"feature": "availability", "title": TITLES["availability"], "detail": f"You are both free {_join([s.replace('_', ' ') for s in slots[:3]])}."})

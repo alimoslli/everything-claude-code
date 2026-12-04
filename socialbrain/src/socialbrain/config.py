@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     max_intros_per_user_per_cycle: int = 3
     min_trust_for_matching: float = 0.25
 
+    # Safety: when true, only members who passed an identity check (real person, adult) are matched.
+    require_id_check: bool = False
+
 
 @lru_cache
 def get_settings() -> Settings:

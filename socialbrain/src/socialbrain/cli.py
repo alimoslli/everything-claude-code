@@ -91,6 +91,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--baseline", type=float, default=None, help="expected rate in the control arm")
     p.add_argument("--lift", type=float, default=None, help="smallest absolute change worth detecting")
     sub.add_parser("retention")
+    p = sub.add_parser("datamap", help="what is stored where: every field and its zone")
+    p.add_argument("--save", action="store_true", help="rewrite the generated part of docs/data-map.md")
     p = sub.add_parser("rewrap")
     p.add_argument("--hybrid-pq", action="store_true", help="wrap under the hybrid X25519 + ML-KEM-768 suite")
     args = parser.parse_args(argv)
@@ -187,6 +189,19 @@ def main(argv: list[str] | None = None) -> None:
                 print(json.dumps(experiments.results(s, args.key, metric=args.metric), indent=2))
         finally:
             s.close()
+    elif args.cmd == "datamap":
+        from . import models  # noqa: F401  (registers the tables)
+        from .privacy import zones
+
+        bad = zones.problems()
+        table = zones.as_markdown()
+        if args.save:
+            doc = Path("docs/data-map.md")
+            head = doc.read_text().split(zones.MARKER)[0] if doc.exists() else "# Data map\n\n"
+            doc.write_text(head + zones.MARKER + "\n\n" + table)
+        print(table)
+        if bad:
+            raise SystemExit("\n".join(["The stored schema disagrees with the data map:", *bad]))
     elif args.cmd == "retention":
         from .integrations.service import IntegrationService
 

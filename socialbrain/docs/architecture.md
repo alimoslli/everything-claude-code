@@ -126,6 +126,23 @@ What a member can see of this: how urgent each need is and its date (My SocialBr
 why, a label on exploratory introductions, and the follow-up questions. What a member cannot
 see: anything about the other person's urgency, dates or life events.
 
+## Data zones and safety
+
+Decided in [ADR 9](adr/0009-data-zones-and-safety.md); the full table is the
+[data map](data-map.md).
+
+| Piece | Where | What it does |
+|---|---|---|
+| Zones | `privacy/zones.py` | Places every stored field in one zone: engine, shown, vault, account, record, keys. `socialbrain datamap` prints it; tests enforce it. |
+| Vault | `privacy/vault.py` | `Sealed` fields: a member's own words exist only as ciphertext under their key. The engine reads tags. |
+| Personal choices | `identity/service.py`, `matching/engine.py` | Never inferred. Added only on explicit confirmation; a lift only when both people chose the same; never for hiring; outside the vectors, the learned model and the trust score. |
+| Screening | `core/taxonomy.py`, `safety/service.py` | Word lists for personal topics (a notice, or the confirmation step) and for "I am under 18" (an immediate hold). |
+| Adults and identity | `safety/verification.py` | Confirmation at sign-up; a provider-neutral check for a real adult and one account per person. Only the outcome and a keyed hash are kept. |
+| Reports and holds | `safety/service.py` | Private reports, limited to people you were introduced to; permanent separation; holds; removal that blocks rejoining. |
+
+The structure of the product carries most of the safety: nobody can browse or search for
+people, nobody can write to anyone before both said yes, and a no is never revealed.
+
 ## Agents
 
 `agents/orchestrator.py` is a permissioned tool runner, not an autonomous loop. Each of the

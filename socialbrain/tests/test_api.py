@@ -31,10 +31,10 @@ def test_requires_sign_in(client):
 
 
 def test_signup_profile_and_inference_review(client):
-    r = client.post("/api/auth/signup", json={"email": "new@example.test", "display_name": "New Person", "password": "long-enough-pw"})
+    r = client.post("/api/auth/signup", json={"email": "new@example.test", "display_name": "New Person", "password": "long-enough-pw", "adult": True})
     assert r.status_code == 200
     h = {"Authorization": f"Bearer {r.json()['token']}"}
-    assert client.post("/api/auth/signup", json={"email": "new@example.test", "display_name": "x", "password": "long-enough-pw"}).status_code == 400
+    assert client.post("/api/auth/signup", json={"email": "new@example.test", "display_name": "x", "password": "long-enough-pw", "adult": True}).status_code == 400
 
     r = client.patch("/api/me", json={"bio": "Designer who loves climbing and jazz", "city": "Berlin", "lat": 52.5, "lon": 13.4}, headers=h)
     proposed = r.json()["proposed"]

@@ -23,8 +23,12 @@ export async function api(method, path, body, raw) {
   try { data = await res.json(); } catch (_) { /* empty body */ }
   if (!res.ok) {
     const d = data && data.detail;
-    throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join("; ") : `Request failed (${res.status})`);
+    const err = new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join("; ") : `Request failed (${res.status})`);
+    err.data = data; err.status = res.status;
+    throw err;
   }
+  // things the member should know about what they just wrote (for example: this will be visible to matches)
+  if (data && Array.isArray(data.notices)) data.notices.forEach((n) => toast(n));
   return data;
 }
 export const get = (p) => api("GET", p);
