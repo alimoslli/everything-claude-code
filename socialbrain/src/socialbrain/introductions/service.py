@@ -17,6 +17,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
+from ..core import places
 from ..matching.engine import Engine, Match
 from ..matching.explain import explain
 from ..models import Epistemic, Introduction, IntroOutcome, LifeEvent, Relationship, User, utcnow
@@ -166,7 +167,8 @@ def view_for(db: Session, intro: Introduction, user_id: str) -> dict | None:
     out = {
         "id": intro.id, "state": state, "origin": intro.origin, "created_at": intro.created_at.isoformat(),
         "expires_at": intro.expires_at.isoformat() if intro.expires_at else None,
-        "other": {"id": other.id, "display_name": other.display_name, "headline": other.headline, "city": other.city, "is_synthetic": other.is_synthetic},
+        "other": {"id": other.id, "display_name": other.display_name, "headline": other.headline, "city": other.city,
+                  "is_synthetic": other.is_synthetic, **places.pin(other.city)},
         "reason": intro.reason_for_a if side == "a" else intro.reason_for_b,
     }
     if state == "mutual":

@@ -19,6 +19,7 @@ from datetime import timedelta
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from ..core import places
 from ..models import Block, KnowInvite, Relationship, TieCloseness, User, utcnow
 from ..privacy import audit, consent
 
@@ -132,9 +133,12 @@ def people(db: Session, user: User) -> list[dict]:
         o = db.get(User, oid)
         if o is None or o.deleted_at is not None:
             continue
+        at = places.coords_of(o.city)  # the middle of their city, never where they live
         e = out.setdefault(oid, {"person": {"id": o.id, "display_name": o.display_name, "headline": o.headline, "city": o.city,
-                                            "lat": o.lat, "lon": o.lon, "is_synthetic": o.is_synthetic},
+                                            "country": places.country_of(o.city), "lat": at[0] if at else None,
+                                            "lon": at[1] if at else None, "is_synthetic": o.is_synthetic},
                                  "how": [], "since": r.created_at.isoformat(), "your_level": mine.get(oid)})
+        e.setdefault("kinds", []).append(r.kind)
         e["how"].append({"known": "you know each other", "introduced": "introduced by SocialBrain"}.get(r.kind, "connected"))
         e["since"] = min(e["since"], r.created_at.isoformat())
     return sorted(out.values(), key=lambda e: (-CLOSENESS.get(e["your_level"] or "", ("", 0.0))[1], e["person"]["display_name"]))

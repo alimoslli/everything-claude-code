@@ -32,6 +32,18 @@ CITIES = [
 ]
 CITY_P = [0.2, 0.18, 0.12, 0.1, 0.08, 0.1, 0.12, 0.1]
 
+# The demo's world: centred on the San Francisco Bay Area, with people elsewhere too. The fourth
+# field is the metro area: members in the same metro know each other more often, whichever town.
+DEMO_CITIES = [
+    ("San Francisco", 37.775, -122.418, "bay"), ("Oakland", 37.804, -122.271, "bay"), ("San Jose", 37.338, -121.886, "bay"),
+    ("Livermore", 37.682, -121.768, "bay"), ("Berkeley", 37.872, -122.273, "bay"), ("Palo Alto", 37.442, -122.143, "bay"),
+    ("Los Angeles", 34.052, -118.244, "la"), ("New York", 40.713, -74.006, "ny"), ("London", 51.507, -0.128, "london"),
+    ("Berlin", 52.52, 13.405, "berlin"), ("Lisbon", 38.722, -9.139, "lisbon"), ("Mexico City", 19.433, -99.133, "mexico"),
+    ("Toronto", 43.653, -79.383, "toronto"), ("Tokyo", 35.676, 139.65, "tokyo"), ("Dubai", 25.2, 55.27, "dubai"),
+    ("Nairobi", -1.286, 36.817, "nairobi"), ("Seoul", 37.566, 126.978, "seoul"), ("São Paulo", -23.55, -46.633, "saopaulo"),
+]
+DEMO_CITY_P = [0.16, 0.08, 0.08, 0.05, 0.05, 0.05, 0.06, 0.08, 0.08, 0.06, 0.04, 0.04, 0.04, 0.04, 0.03, 0.02, 0.02, 0.02]
+
 # role -> (family, headline, core skills, typical needs, github language mix)
 ROLES: dict[str, tuple[str, str, list[str], list[str], list[str]]] = {
     "backend_engineer": ("eng", "Backend engineer", ["python", "backend engineering", "databases", "distributed systems", "golang", "devops", "cloud infrastructure", "rust"],
@@ -100,7 +112,7 @@ class World:
         return list(self.people)
 
 
-def _latent(rng: np.random.Generator, n: int) -> list[dict]:
+def _latent(rng: np.random.Generator, n: int, cities: list, city_p: list[float]) -> list[dict]:
     tax = get_taxonomy()
     interest_parents = sorted({c.parent for c in tax.leaves("interest")})
     by_parent = {p: [c.label for c in tax.leaves("interest") if c.parent == p] for p in interest_parents}
@@ -143,11 +155,12 @@ def _latent(rng: np.random.Generator, n: int) -> list[dict]:
             intents.append(kind)
         if rng.random() < 0.6 or not intents:
             intents.append(SOC_INTENTS[rng.choice(len(SOC_INTENTS), p=SOC_P)])
-        city = int(rng.choice(len(CITIES), p=CITY_P))
-        _, lat, lon = CITIES[city]
+        city = int(rng.choice(len(cities), p=city_p))
+        lat, lon = cities[city][1], cities[city][2]
+        metro = cities[city][3] if len(cities[city]) > 3 else city
         out.append({
             "idx": i, "name": name, "role": role, "family": family, "seniority": seniority, "skills": skills, "needs": needs,
-            "interests": interests, "genres": gs, "artists": artists, "intents": intents, "city": city,
+            "interests": interests, "genres": gs, "artists": artists, "intents": intents, "city": city, "metro": metro,
             "loc": (float(lat + rng.normal(0, 0.05)), float(lon + rng.normal(0, 0.07))), "remote": bool(rng.random() < 0.65),
             "slots": {str(x) for x in rng.choice(SLOTS, size=int(rng.integers(1, 5)), replace=False)},
             "values": rng.uniform(-1, 1, size=4) / 2 + rng.normal(0, 0.25, size=4),
@@ -164,7 +177,7 @@ def _tie_pairs(rng: np.random.Generator, lat: list[dict]) -> list[tuple[int, int
         a = lat[i]
         for j in range(i + 1, n):
             b = lat[j]
-            if a["city"] == b["city"]:
+            if a["metro"] == b["metro"]:
                 p = 0.035 + 0.08 * (a["family"] == b["family"]) + 0.12 * len(a["interests"] & b["interests"]) / 4
             else:
                 p = 0.003 + 0.01 * (a["role"] == b["role"])
@@ -176,6 +189,7 @@ def _tie_pairs(rng: np.random.Generator, lat: list[dict]) -> list[tuple[int, int
 def generate(
     db: Session, n: int = 200, seed: int = 7, *, connectors: bool = True, password_hash: str = "",
     email_domain: str = "synthetic.socialbrain.test", review_inferences: bool = True, native_share: float = 1.0,
+    cities: list | None = None, city_p: list[float] | None = None,
 ) -> World:
     """Create `n` synthetic members and return their hidden truth.
 
@@ -183,7 +197,9 @@ def generate(
     population; lower values model people who sign up and fill in very little)."""
     rng = np.random.default_rng(seed)
     tax = get_taxonomy()
-    lat = _latent(rng, n)
+    if cities is None:
+        cities, city_p = CITIES, CITY_P
+    lat = _latent(rng, n, cities, city_p or [1 / len(cities)] * len(cities))
     ties = _tie_pairs(rng, lat)
     world = fixtures.get_world()
     svc = IntegrationService(db)
@@ -191,7 +207,7 @@ def generate(
     users = []
 
     for p in lat:
-        city_name = CITIES[p["city"]][0]
+        city_name = cities[p["city"]][0]
         handle = p["name"].lower().replace(" ", ".") + f".{p['idx']}"
         role = ROLES[p["role"]]
         area = sorted(p["skills"])[0]
@@ -265,7 +281,7 @@ def generate(
                                   "pushed_at": f"202{int(rng.integers(4, 7))}-0{int(rng.integers(1, 10))}-15T10:00:00Z"})
                 world.github[p["handle"]] = {
                     "id": 100000 + p["idx"], "name": p["name"], "bio": f"{role[1]}. Into {', '.join(sorted(p['interests'])[:2])}.",
-                    "location": CITIES[p["city"]][0], "company": None, "repos": repos,
+                    "location": cities[p["city"]][0], "company": None, "repos": repos,
                     "following": [x["handle"] for x in nb if ROLES[x["role"]][4] and rng.random() < 0.7], "orgs": [],
                 }
                 svc.connect_api(u, "github", p["handle"])
@@ -333,7 +349,7 @@ def generate(
             if len(members) < size:
                 continue
             chosen = rng.choice(len(members), size=size, replace=False)
-            grp = Group(name=f"{CITIES[city][0]} project circle {g + 1}", kind="project")
+            grp = Group(name=f"{cities[city][0]} project circle {g + 1}", kind="project")
             db.add(grp)
             db.flush()
             for c in chosen:

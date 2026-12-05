@@ -21,6 +21,7 @@ from .. import experiments, timing
 from ..agents import missions as missions_mod
 from ..agents.llm import get_llm
 from ..config import get_settings
+from ..core import places
 from ..core.intents import INTENT_KINDS
 from ..core.taxonomy import get_taxonomy, sensitive_categories
 from ..identity import auth, known
@@ -165,7 +166,7 @@ def changed() -> None:
 
 
 def person_card(p) -> dict:
-    return {"id": p.id, "display_name": p.name, "headline": p.headline, "city": p.city, "is_synthetic": p.is_synthetic}
+    return {"id": p.id, "display_name": p.name, "headline": p.headline, "city": p.city, "is_synthetic": p.is_synthetic, **places.pin(p.city)}
 
 
 # ---- request bodies ---------------------------------------------------------------------------
@@ -627,6 +628,22 @@ def create_app() -> FastAPI:
         safety.report(db, user.id, person_id, body.reason, body.detail)
         changed()
         return {"ok": True, "message": "Thank you. You will not be matched with this person again, and they are not told about this."}
+
+    # ---- your map ----------------------------------------------------------------------------
+    @app.get("/api/map")
+    def my_map(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+        """Everything the map draws: where you are based, the people you are connected to, and the
+        people waiting for your answer. Every place is a city's middle, never where anyone lives."""
+        people = known.people(db, user)
+        waiting = [v for v in intros.inbox(db, user.id) if v["state"] == "awaiting_you"]
+        placed = [e["person"] for e in people if e["person"]["lat"] is not None]
+        return {
+            "home": {"city": user.city, **places.pin(user.city)},
+            "people": people,
+            "waiting": waiting,
+            "reach": {"people": len(people), "cities": len({p["city"] for p in placed}),
+                      "countries": sorted({p["country"] for p in placed if p["country"]})},
+        }
 
     # ---- people you already know ------------------------------------------------------------
     @app.get("/api/known")

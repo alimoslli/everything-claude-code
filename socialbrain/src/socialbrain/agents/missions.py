@@ -71,7 +71,8 @@ RELEVANCE_SHARE = 0.4  # ... and so is anything far behind the best answer
 def _person(u: User | None) -> dict:
     if u is None:
         return {}
-    return {"id": u.id, "display_name": u.display_name, "headline": u.headline, "city": u.city, "is_synthetic": u.is_synthetic}
+    return {"id": u.id, "display_name": u.display_name, "headline": u.headline, "city": u.city, "is_synthetic": u.is_synthetic,
+            **places.pin(u.city)}
 
 
 class MissionRunner:
