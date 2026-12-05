@@ -34,7 +34,7 @@ socialbrain = "socialbrain.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-socialbrain = ["integrations/fixtures/*.json", "core/*.json"]
+socialbrain = ["integrations/fixtures/*.json", "core/*.json", "data/*.gz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

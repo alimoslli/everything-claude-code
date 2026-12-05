@@ -100,7 +100,7 @@ def test_places_are_found_by_city_or_country_and_never_guessed():
     assert places.parse_place("someone in Germany who knows sales") == {"kind": "country", "name": "Germany"}
     assert places.parse_place("a designer in New York") == {"kind": "city", "name": "New York", "country": "United States"}
     assert places.parse_place("who do I know in the UK for fundraising")["name"] == "United Kingdom"
-    assert places.parse_place("a tutor in Atlantis")["kind"] == "unknown"
+    assert places.parse_place("a tutor in Narnia")["kind"] == "unknown"
     assert places.parse_place("find me a cofounder") is None
     assert places.matches({"kind": "country", "name": "Germany"}, "Munich") and not places.matches({"kind": "country", "name": "Germany"}, "Lisbon")
 
