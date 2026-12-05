@@ -88,16 +88,30 @@ both ways) and `src/live.html` (a print drawn as it is read).
 
 ## Open: the map and the print together (`src/together.html`)
 
-The map is home; each person on it is their print. Tapping anyone brings your two prints
-forward as one: your half on the left, theirs on the right, the red lines across the middle
-are why you connected (a mutual friend shows as the outer ring). Three buttons show the
-print filling in: before you both say yes (only the crossing lines; the rest is faint),
-after yes (the part related to why you met), and opened up (everything they share). Tapping
-yourself shows what your print is made of, with one guess waiting for your yes.
+Two views of the map:
 
-It opens with a six-step walkthrough, written to be sent to someone new to the project: the
-idea, how it differs from LinkedIn, the print, your world, asking through mutuals, and yes
-then closer. It ends on "Try it". Add `?nointro` to the address to skip it.
+- **Around your city.** Your home city, the one you chose, never your live location. Detailed
+  coastline (Natural Earth 1:10m), borders, country and city names, ripples at sea. People in
+  other cities wait at the edge of the map, pointing towards where they are.
+- **Whole map.** Only the countries where your people are are inked; the rest is blank. A
+  country waiting on an answer is outlined in red. A card says the map fills in as you meet
+  people, with "Start matching" and "Add someone you know".
+
+People and prints:
+
+- Someone you are not connected to is a plain dot with a name. No print at all. Tapping them
+  shows only why you two came up and the mutual friend.
+- Once you connect, their print appears, and a profile *is* their print: what they are looking
+  for, do, have made, love, listen to, where and when, what they offer back. At first only the
+  lines that relate to why you met are inked; the rest are faint. Each conversation, meeting or
+  check-in inks one more line ("You discovered something about Sam: tennis"). Close friends
+  start with most of their print showing. Red is what you have in common. Nothing private is
+  ever on it. A second view, "What you share", is your print and theirs as one.
+- Tapping yourself shows what your own print is made of, with one guess waiting for your yes.
+
+It opens with a six-step walkthrough for people new to the project, ending on "Try it". Add
+`?nointro` to the address to skip it. `../socialbrain-concept.html` is the same page in one
+file, for sending to someone.
 
 ## Still wanted
 
