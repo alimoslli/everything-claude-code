@@ -18,7 +18,7 @@ from ..introductions import service as intros
 from ..matching.engine import Engine
 from ..models import Introduction, Relationship, User
 from ..privacy import consent
-from .population import generate
+from .population import DEMO_CITIES, DEMO_CITY_P, generate
 
 DEMO_EMAIL = "demo@socialbrain.test"
 DEMO_PASSWORD = "demo-password"  # local demo only; shown on the login page in demo mode
@@ -45,17 +45,19 @@ def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
     """Create the synthetic population and the demo account. Safe to call on an empty database."""
     if db.scalar(select(User.id).limit(1)):
         return {"created": False, "reason": "database is not empty"}
-    world = generate(db, n=n, seed=seed_value)
+    world = generate(db, n=n, seed=seed_value, cities=DEMO_CITIES, city_p=DEMO_CITY_P)
     me = auth.create_user(
         db, DEMO_EMAIL, "Alex Demo", DEMO_PASSWORD, headline="Backend engineer exploring a climate-data startup",
-        bio="", city="Berlin", lat=52.52, lon=13.405, remote_ok=True, max_distance_km=40.0, email_verified=True,
+        bio="", city="Livermore", lat=37.682, lon=-121.768, remote_ok=True, max_distance_km=80.0, email_verified=True,
     )
     for dim, text in (
         ("skill", "python"), ("skill", "data engineering"), ("skill", "backend engineering"),
-        ("interest", "climbing"), ("interest", "climate tech"), ("interest", "coffee"), ("music", "jazz"),
+        ("interest", "climbing"), ("interest", "climate tech"), ("interest", "coffee"), ("interest", "hiking"),
+        ("music", "jazz"), ("music", "techno"), ("project", "climate dashboard"),
         ("availability", "weekday_evening"), ("availability", "weekend_morning"),
     ):
         identity.add_attribute(db, me.id, dim, text)
+    identity.add_attribute(db, me.id, "interest", "running", visibility="private")
     identity.set_intent(db, me.id, "cofounder", "Build a climate-data product with a commercial cofounder", ["sales", "marketing", "product management"], [],
                         patience="patient")
     identity.set_intent(db, me.id, "activity_partner", "Find people to climb with at the weekend", [], [], patience="urgent")
@@ -69,13 +71,7 @@ def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
 
     _situations(db)
 
-    # A handful of first-party connections in the same city, so path discovery has something to show.
-    berlin = [u for u in db.scalars(select(User).where(User.city == "Berlin", User.is_synthetic.is_(True)).order_by(User.id))][:6]
-    for u in berlin:
-        a, b = sorted((me.id, u.id))
-        db.add(Relationship(user_a=a, user_b=b, kind="connection", source="native", status="verified", strength=0.7,
-                            a_allows_path=True, b_allows_path=consent.allowed(db, u.id, "feature:path_discovery") if b == u.id else True))
-    db.flush()
+    _people_you_know(db, me)
 
     # Two synthetic members already asked to meet the demo user, so the inbox is not empty.
     engine = Engine(db)
@@ -89,7 +85,59 @@ def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
         except intros.IntroError:
             continue
     db.flush()
+    _introduced_before(db, engine, me)
     return {"created": True, "members": len(world.people), "demo_email": DEMO_EMAIL, "incoming_introductions": incoming}
+
+
+# People the demo member already knows, by city and how close they say they are. Both sides
+# state a level; the tie counts at the lower one.
+KNOWN = [("Livermore", "best_friend"), ("Oakland", "close_friend"), ("San Francisco", "friend"), ("San Francisco", "acquaintance"),
+         ("Berkeley", "friend"), ("New York", "friend"), ("London", "close_friend"), ("Berlin", "acquaintance"), ("Tokyo", "friend")]
+
+
+def _people_you_know(db: Session, me: User) -> None:
+    from ..identity import known
+    from ..models import TieCloseness
+
+    taken: set[str] = set()
+    for city, level in KNOWN:
+        u = next((x for x in db.scalars(select(User).where(User.city == city, User.is_synthetic.is_(True)).order_by(User.id))
+                  if x.id not in taken), None)
+        if u is None:
+            continue
+        taken.add(u.id)
+        a, b = sorted((me.id, u.id))
+        db.add(Relationship(user_a=a, user_b=b, kind="known", source="native", status="verified", strength=known.CLOSENESS[level][1],
+                            a_allows_path=True, b_allows_path=True))
+        db.add(TieCloseness(user_id=me.id, other_id=u.id, level=level))
+        db.add(TieCloseness(user_id=u.id, other_id=me.id, level=level))
+    db.flush()
+
+
+def _introduced_before(db: Session, engine: Engine, me: User) -> None:
+    """Two people SocialBrain introduced earlier. One of them stayed in touch: two check-ins
+    later, both see more of each other."""
+    from datetime import timedelta
+
+    from ..introductions import followups
+    from ..models import FollowUp, utcnow
+
+    done = 0
+    for m in engine.recommend(me.id, k=20):
+        if done >= 2:
+            break
+        try:
+            intro = intros.propose(db, engine, m, origin="recommendation", requested_by=me.id, actor="system")
+        except intros.IntroError:
+            continue
+        intros.respond(db, me.id, intro.id, True)
+        intros.respond(db, m.b, intro.id, True)
+        if done == 0:
+            later = utcnow() + timedelta(days=400)
+            for f in db.scalars(select(FollowUp).where(FollowUp.user_id == me.id).order_by(FollowUp.due_at)).all()[:2]:
+                followups.answer(db, me.id, f.id, in_touch=True, valuable=True, now=later)
+        done += 1
+    db.flush()
 
 
 def _situations(db: Session) -> None:

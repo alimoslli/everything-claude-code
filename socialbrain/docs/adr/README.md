@@ -13,3 +13,4 @@ Short records of choices that shaped the prototype, each with what would make us
 9. [Data zones, personal choices and member safety](0009-data-zones-and-safety.md)
 10. [Profiles that open in stages, something in return, and a first message](0010-staged-profiles-and-the-first-message.md)
 11. [Warm mutuals, people you already know, and asking among them](0011-mutuals-closeness-and-people-you-know.md)
+12. [The life print](0012-the-life-print.md)

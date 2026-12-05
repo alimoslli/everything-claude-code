@@ -1,5 +1,25 @@
 // Sign-in, My SocialBrain, Sources, Matches.
 import { html, useState, useEffect, api, get, post, auth, act, toast, useLoad, Loading, StatusBadge, Legend, Switch, Person, Explanation, title, pct, when } from "/lib.js";
+import { PrintView, itemsFromMe, itemsFromProfile, kindFor } from "/print-view.js";
+import { hash32 } from "/print.js";
+
+// Your print: your profile, drawn. It grows as you add to it.
+function MyPrint({ me }) {
+  const k = useLoad(() => get("/known"));
+  if (!k.data && !k.error) return html`<div class="card print-card" style="min-height:460px"></div>`;
+  const items = itemsFromMe(me, k.data || []);
+  const seed = hash32(me.user.id);
+  return html`<div class="card print-card"><${PrintView} items=${items} seed=${seed} kind=${kindFor(me.intents, seed)} viewer="self" name=${me.user.display_name} /></div>`;
+}
+
+// Someone's print, as much of it as they have shared with you. Never shown before you are connected.
+export function TheirPrint({ d, width, height }) {
+  const me = useLoad(() => get("/me"));
+  if (!d || !d.profile || d.profile.stage === "suggested" || !me.data) return null;
+  const seed = hash32(d.person.id);
+  return html`<div class="print-card"><${PrintView} items=${itemsFromProfile(d, itemsFromMe(me.data))} seed=${seed} kind=${kindFor(null, seed)} viewer="other"
+    name=${d.person.display_name} undiscovered=${d.profile.undiscovered || 0} next=${d.profile.next} width=${width || 300} height=${height || 380} /></div>`;
+}
 
 export function Login({ meta, onDone }) {
   const [mode, setMode] = useState("login");
@@ -237,6 +257,7 @@ export function Me({ meta }) {
   return html`<${Loading} state=${s}>${d ? html`
     <h1>My SocialBrain</h1>
     <p class="lead">Your native identity. It belongs to you, works with no other platform connected, and records where every item came from.</p>
+    <${MyPrint} me=${d} />
     <div class="grid three">
       <div class="card tight"><small>Profile completeness</small><div class="score">${pct(d.completeness)}%</div><div class="meter"><i style=${`width:${pct(d.completeness)}%`}></i></div></div>
       <div class="card tight"><small>Trust signals</small><div class="score">${pct(d.trust ? d.trust.score : 0)} / 100</div>
@@ -330,6 +351,7 @@ export function PersonPanel({ id, onClose }) {
   const d = s.data;
   return html`<div class="card" style="border-color:var(--accent)"><div class="row between"><h2 style="margin:0">Profile</h2><button class="small" onClick=${onClose}>Close</button></div>
     <${Loading} state=${s}>${d ? html`<div style="margin-top:10px"><${Person} p=${d.person} />
+      <${TheirPrint} d=${d} />
       <${ProfileSlice} p=${d.profile} person=${d.person} reload=${s.reload} />
       <p class="muted" style="margin-top:10px"><small>You only ever see what this person marked as shareable. Their viewing is logged in their access history, as yours is in yours.</small></p>
       ${d.paths && d.paths.length ? html`<h3 style="margin-top:10px">Ways to be introduced</h3>${d.paths.map((p) => html`<div class="reason">Through ${p.via.map((v) => v.display_name).join(" → ") || "a direct connection"} <small>(${p.hops} step${p.hops > 1 ? "s" : ""}, strength ${pct(p.strength)}%)</small></div>`)}

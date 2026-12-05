@@ -1,6 +1,6 @@
 // Missions, Introductions, Network, Search, Privacy, Evidence.
 import { html, useState, useEffect, api, get, post, act, toast, useLoad, Loading, Switch, Person, Explanation, title, pct, when } from "/lib.js";
-import { MatchCard, PersonPanel, ProfileSlice } from "/pages-a.js";
+import { MatchCard, PersonPanel, ProfileSlice, TheirPrint } from "/pages-a.js";
 
 // ---- Missions --------------------------------------------------------------------------------
 const EXAMPLES = ["Find a cofounder who is strong in sales", "Put together a group of 4 for bouldering this weekend", "Find a mentor in product management",
@@ -137,6 +137,7 @@ export function Introductions({ meta, onChange }) {
         ${i.state === "awaiting_you" ? html`<div class="row" style="margin-top:12px"><button class="primary" onClick=${() => respond(i, true)}>Yes, introduce us</button><button onClick=${() => respond(i, false)}>No thanks</button>
           <small>Expires ${when(i.expires_at)}</small></div>` : null}
         ${i.state === "mutual" ? html`<div class="note" style="margin-top:10px">You are introduced. Reach them at <b>${i.contact.email}</b></div>${i.opener ? html`<${Opener} o=${i.opener} />` : null}
+          <${TheirPrint} d=${{ person: i.other, profile: i.profile }} width=${280} height=${350} />
           <${ProfileSlice} p=${i.profile} person=${i.other} reload=${reload} /><${Feedback} intro=${i} reload=${reload} />` : null}
         ${i.state === "mutual" || i.state === "awaiting_you" ? html`<${Report} meta=${meta} person=${i.other} reload=${reload} />` : null}
       </div>`)}</div>` : null; }) : html`<div class="card empty">Nothing here yet. Ask for an introduction from Matches or run a mission.</div>`}
