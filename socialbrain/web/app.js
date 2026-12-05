@@ -1,12 +1,13 @@
 import { html, render, useState, useEffect, auth, get, post, Toasts } from "/lib.js";
 import { Login, Logo, Me, Sources, Matches } from "/pages-a.js";
 import { Missions, Introductions, Network, Search, Privacy, Evidence } from "/pages-b.js";
+import { MapPage } from "/map.js";
 
 const PAGES = [
-  ["me", "My SocialBrain", Me], ["sources", "Sources", Sources], ["matches", "Matches", Matches], ["missions", "Missions", Missions],
+  ["map", "Map", MapPage], ["me", "My SocialBrain", Me], ["sources", "Sources", Sources], ["matches", "Matches", Matches], ["missions", "Missions", Missions],
   ["introductions", "Introductions", Introductions], ["network", "Network", Network], ["search", "Search", Search], ["privacy", "Privacy", Privacy], ["evidence", "Evidence", Evidence],
 ];
-const route = () => (location.hash.replace(/^#\/?/, "") || "me").split("?")[0];
+const route = () => (location.hash.replace(/^#\/?/, "") || "map").split("?")[0];
 
 function App() {
   const [meta, setMeta] = useState(null);
@@ -18,7 +19,7 @@ function App() {
   useEffect(() => { get("/meta").then(setMeta).catch((e) => setFailed(e.message)); }, []);
   useEffect(() => { const h = () => { setPage(route()); refreshCounts(); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, [signedIn]);
   useEffect(() => { auth.onUnauthorized(() => setSignedIn(false)); refreshCounts(); }, [signedIn]);
-  const signOut = async () => { try { await post("/auth/logout"); } catch (_) { /* already signed out */ } auth.set(""); setSignedIn(false); location.hash = "#/me"; };
+  const signOut = async () => { try { await post("/auth/logout"); } catch (_) { /* already signed out */ } auth.set(""); setSignedIn(false); location.hash = "#/map"; };
 
   if (failed) return html`<div class="login"><div class="error">Cannot reach the SocialBrain server: ${failed}</div></div>`;
   if (!meta) return html`<div class="empty">Loading…</div>`;
