@@ -80,7 +80,10 @@ function drawAll(canvas, V, size, polys, points, selId) {
   ctx.fillRect(0, 0, W, H);
   if (polys) drawLand(ctx, V, W, H, polys);
 
-  for (const p of points) {
+  // Your own label is placed first, so names never cover it.
+  const placed = [];
+  const ordered = [...points.filter((p) => p.kind === "home"), ...points.filter((p) => p.kind !== "home")];
+  for (const p of ordered) {
     const [x0, y0] = project(V, W, H, p.lon, p.lat);
     const x = x0 + p.ox;
     const y = y0 + p.oy;
@@ -90,8 +93,12 @@ function drawAll(canvas, V, size, polys, points, selId) {
       ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fillStyle = "rgba(29,29,31,0.12)"; ctx.fill();
       ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fillStyle = INK.home; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
-      ctx.font = "600 13px system-ui, sans-serif"; ctx.fillStyle = INK.home;
-      ctx.fillText(`You · ${p.label}`, x + 12, y + 4);
+      ctx.font = "600 13px system-ui, sans-serif";
+      const text = `You · ${p.label}`;
+      const w = ctx.measureText(text).width;
+      placed.push({ x: x + 12, y: y - 9, w, h: 16 });
+      ctx.fillStyle = INK.home;
+      ctx.fillText(text, x + 12, y + 4);
       continue;
     }
     const r = p.kind === "suggested" ? 3.5 : 5.5;
@@ -101,8 +108,15 @@ function drawAll(canvas, V, size, polys, points, selId) {
     ctx.beginPath(); ctx.arc(x, y, isSel ? r + 2 : r, 0, Math.PI * 2);
     ctx.fillStyle = INK[p.kind]; ctx.fill();
     if (p.kind === "known") {
-      ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#1d1d1f";
-      ctx.fillText(p.name, x + 9, y + 4);
+      // Only write a name where it does not sit on top of another name.
+      ctx.font = "12px system-ui, sans-serif";
+      const w = ctx.measureText(p.name).width;
+      const box = { x: x + 9, y: y - 8, w, h: 14 };
+      if (!placed.some((b) => box.x < b.x + b.w && b.x < box.x + box.w && box.y < b.y + b.h && b.y < box.y + box.h)) {
+        placed.push(box);
+        ctx.fillStyle = "#1d1d1f";
+        ctx.fillText(p.name, box.x, y + 4);
+      }
     }
   }
 }
