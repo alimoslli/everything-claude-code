@@ -127,3 +127,37 @@ def test_ask_looks_among_people_you_know_first_and_can_stay_there(db, make_user)
     new = missions.MissionRunner(db, me).run("Find me a new connection for sales in Germany")
     assert new.spec["scope"] == "new" and "known" not in new.result
     assert all(x["candidate"]["id"] != far_friend.id for x in new.result["matches"])
+
+
+# ---- how long people have known each other ------------------------------------------------------
+def test_an_older_tie_counts_for_more_and_a_new_one_is_unchanged():
+    assert known.with_duration(0.55, 0) == 0.55
+    one, five, twenty = (known.with_duration(0.55, y) for y in (1, 5, 20))
+    assert 0.55 < one < five < twenty <= 0.55 + known.DURATION_MAX * 0.45 + 1e-9
+
+
+def test_the_engine_weighs_a_long_friendship_above_a_new_one(db, make_user):
+    from datetime import timedelta
+
+    from socialbrain.models import utcnow
+
+    me, old, new = person(db, make_user, "Me"), person(db, make_user, "Old"), person(db, make_user, "New")
+    tie(db, me, old, strength=0.55), tie(db, me, new, strength=0.55)
+    a, b = sorted((me.id, old.id))
+    db.scalar(select(Relationship).where(Relationship.user_a == a, Relationship.user_b == b)).created_at = utcnow() - timedelta(days=3650)
+    db.flush()
+    t = Engine(db).graph.ties
+    assert t[me.id][old.id]["strength"] > t[me.id][new.id]["strength"] == 0.55
+
+
+def test_the_map_shows_which_of_your_people_know_each_other_only_when_both_allow_it(db, make_user):
+    me, a, b, c = (person(db, make_user, n) for n in ("Me", "A", "B", "C"))
+    for o in (a, b, c):
+        tie(db, me, o, strength=0.55)
+    tie(db, a, b, strength=0.6)
+    tie(db, b, c, strength=0.6, b_ok=False)  # C may not be used for paths through B: not shown
+    ids = {e["person"]["id"] for e in known.people(db, me)}
+    ties = known.ties_among(db, me, ids)
+    assert [{t["a"], t["b"]} for t in ties] == [{a.id, b.id}]
+    assert ties[0]["strength"] == 0.6 and ties[0]["years"] == 0
+    assert all("strength" in e and "years" in e for e in known.people(db, me))

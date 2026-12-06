@@ -81,7 +81,7 @@ export function kindFor(intents, seed) {
 }
 
 // ---- the component -----------------------------------------------------------------------------
-export function PrintView({ items, seed, kind, viewer = "self", name, headline, undiscovered = 0, next, width = 340, height = 430 }) {
+export function PrintView({ items, seed, kind, viewer = "self", name, headline, undiscovered = 0, next, width = 340, height = 430, compact = false }) {
   const canvas = useRef(null), lp = useRef(null), anim = useRef(null), seen = useRef(null);
   const [hover, setHover] = useState(null);
   const [sel, setSel] = useState(null);
@@ -142,6 +142,18 @@ export function PrintView({ items, seed, kind, viewer = "self", name, headline, 
   const L = (id) => LAYERS.find((l) => l.id === id) || { self: id, other: id };
   const lname = (id) => (viewer === "self" ? L(id).self : L(id).other);
   const count = (id) => items.filter((i) => i.layer === id).length;
+  // Compact: just the print, with one line under it naming the stroke you are pointing at.
+  if (compact) return html`<div class="lifeprint compact">
+    <div class="lp-stage">
+      <canvas ref=${canvas} style=${`width:${width}px;height:${height}px`} tabindex="0" role="img"
+        aria-label=${`${viewer === "self" ? "Your" : (name || "Their") + "'s"} print: ${items.length} things. Use the arrow keys to go through them.`}
+        onPointerMove=${onMove} onPointerLeave=${() => setHover(null)} onClick=${onClick} onKeyDown=${key} />
+    </div>
+    <div class="lp-caption" aria-live="polite">${item
+      ? html`<span class="lp-cap-layer" style=${`color:${L(item.layer).tint}`}>${lname(item.layer)}</span><span class="lp-cap-label">${item.label}</span>${item.shared ? html`<span class="lp-cap-both">you both</span>` : null}`
+      : layer != null ? html`<span class="lp-cap-label">${lname(layerIds[layer])}</span>`
+      : html`<span class="lp-cap-hint">${viewer === "other" && undiscovered ? `${undiscovered} more to discover as you get closer` : "Touch a line to see what it is"}</span>`}</div>
+  </div>`;
   return html`<div class="lifeprint">
     <div class="lp-stage">
       <canvas ref=${canvas} style=${`width:${width}px;height:${height}px`} tabindex="0" role="img"

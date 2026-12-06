@@ -41,6 +41,10 @@ def sample_export(provider: str) -> dict[str, bytes]:
     return build(copy.deepcopy(fixtures.SAMPLE_PERSONA[provider]))
 
 
+# Bump when the demo world changes shape, so an old local demo database is rebuilt on start.
+DEMO_VERSION = 2
+
+
 def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
     """Create the synthetic population and the demo account. Safe to call on an empty database."""
     if db.scalar(select(User.id).limit(1)):
@@ -91,26 +95,47 @@ def seed(db: Session, n: int = 150, seed_value: int = 7) -> dict:
 
 # People the demo member already knows, by city and how close they say they are. Both sides
 # state a level; the tie counts at the lower one.
-KNOWN = [("Livermore", "best_friend"), ("Oakland", "close_friend"), ("San Francisco", "friend"), ("San Francisco", "acquaintance"),
-         ("Berkeley", "friend"), ("New York", "friend"), ("London", "close_friend"), ("Berlin", "acquaintance"), ("Tokyo", "friend")]
+# The last number is how many years you have known each other.
+KNOWN = [("Livermore", "best_friend", 14), ("Oakland", "close_friend", 9), ("San Francisco", "friend", 4), ("San Francisco", "acquaintance", 0.7),
+         ("Berkeley", "friend", 2.5), ("New York", "friend", 6), ("London", "close_friend", 11), ("Berlin", "acquaintance", 1.2), ("Tokyo", "friend", 3)]
+# Some of them know each other too (by position in KNOWN), and for how long.
+BETWEEN = [(0, 1, 0.75, 12), (1, 4, 0.55, 5), (2, 3, 0.3, 0.5), (1, 2, 0.5, 3), (5, 6, 0.6, 7), (6, 7, 0.4, 2), (0, 5, 0.35, 4), (2, 8, 0.45, 2.5)]
 
 
 def _people_you_know(db: Session, me: User) -> None:
     from ..identity import known
     from ..models import TieCloseness
 
+    from datetime import timedelta
+
+    from ..models import utcnow
+
+    ago = lambda years: utcnow() - timedelta(days=round(years * 365.25))  # noqa: E731
     taken: set[str] = set()
-    for city, level in KNOWN:
+    picked: list[User | None] = []
+    for city, level, years in KNOWN:
         u = next((x for x in db.scalars(select(User).where(User.city == city, User.is_synthetic.is_(True)).order_by(User.id))
                   if x.id not in taken), None)
+        picked.append(u)
         if u is None:
             continue
         taken.add(u.id)
         a, b = sorted((me.id, u.id))
         db.add(Relationship(user_a=a, user_b=b, kind="known", source="native", status="verified", strength=known.CLOSENESS[level][1],
-                            a_allows_path=True, b_allows_path=True))
+                            a_allows_path=True, b_allows_path=True, created_at=ago(years)))
         db.add(TieCloseness(user_id=me.id, other_id=u.id, level=level))
         db.add(TieCloseness(user_id=u.id, other_id=me.id, level=level))
+    db.flush()
+    for i, j, strength, years in BETWEEN:
+        if picked[i] is None or picked[j] is None:
+            continue
+        a, b = sorted((picked[i].id, picked[j].id))
+        rel = db.scalar(select(Relationship).where(Relationship.user_a == a, Relationship.user_b == b))
+        if rel is None:
+            db.add(Relationship(user_a=a, user_b=b, kind="connection", source="native", status="verified", strength=strength,
+                                a_allows_path=True, b_allows_path=True, created_at=ago(years)))
+        else:
+            rel.created_at = min(rel.created_at, ago(years))
     db.flush()
 
 

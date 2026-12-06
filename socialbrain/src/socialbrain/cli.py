@@ -22,17 +22,41 @@ from pathlib import Path
 from . import db as dbmod
 
 
-def _seed(n: int, seed_value: int) -> dict:
+def _seed(n: int, seed_value: int, *, refresh_demo: bool = False) -> dict:
+    from .config import get_settings
     from .simulation import demo
 
+    marker = None
+    url = get_settings().database_url
+    if refresh_demo and url.startswith("sqlite:///"):
+        marker = Path(url.removeprefix("sqlite:///")).with_suffix(".demo-version")
+        if marker.parent.exists() and (not marker.exists() or marker.read_text().strip() != str(demo.DEMO_VERSION)):
+            # An older demo world. Rebuild it, but only if it holds nothing but made-up data. Read
+            # with plain SQL so a database from an older version of the schema can still be checked.
+            from sqlalchemy import inspect, text
+
+            stale = False
+            try:
+                eng = dbmod.get_engine()
+                if inspect(eng).has_table("users"):
+                    with eng.connect() as c:
+                        rows = c.execute(text("SELECT email, is_synthetic FROM users")).all()
+                    stale = bool(rows) and all(bool(syn) or email == demo.DEMO_EMAIL for email, syn in rows)
+            except Exception as e:  # pragma: no cover - leave anything unreadable alone
+                print(f"Could not check the existing database ({e}); leaving it as it is.")
+            if stale:
+                print("Refreshing the demo world to the latest version...")
+                dbmod.drop_all()
     dbmod.create_all()
     s = dbmod.new_session()
     try:
         out = demo.seed(s, n=n, seed_value=seed_value)
         s.commit()
-        return out
     finally:
         s.close()
+    if marker is not None:
+        marker.write_text(str(demo.DEMO_VERSION))
+    return out
 
 
 def _merge(update: dict) -> None:
@@ -98,7 +122,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     if args.cmd in ("seed", "demo"):
-        out = _seed(args.members, args.seed)
+        out = _seed(args.members, args.seed, refresh_demo=args.cmd == "demo")
         print(json.dumps(out, indent=2))
     if args.cmd in ("serve", "demo"):
         import uvicorn

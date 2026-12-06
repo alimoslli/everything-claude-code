@@ -13,8 +13,9 @@ at 0.5 and grow, or fade, with the answers both give to the follow-up questions.
 from __future__ import annotations
 
 import hashlib
+import math
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
@@ -30,6 +31,9 @@ CLOSENESS: dict[str, tuple[str, float]] = {
     "best_friend": ("Best friend", 0.9),
 }
 INVITE_DAYS = 7
+# Time counts: a tie you have had for years is worth more than a new one with the same label. It
+# moves up to a quarter of the way toward full strength, about two thirds of that in three years.
+DURATION_MAX, DURATION_YEARS = 0.25, 3.0
 INTRO_START, INTRO_STEP_UP, INTRO_STEP_DOWN, INTRO_CEILING, INTRO_FLOOR = 0.5, 0.1, 0.15, 0.85, 0.15
 
 
@@ -141,13 +145,53 @@ def people(db: Session, user: User) -> list[dict]:
         e.setdefault("kinds", []).append(r.kind)
         e["how"].append({"known": "you know each other", "introduced": "introduced by SocialBrain"}.get(r.kind, "connected"))
         e["since"] = min(e["since"], r.created_at.isoformat())
+    for oid, e in out.items():
+        # How strong the tie is from your side: your own level (never theirs) and how long it has lasted.
+        years = years_since(datetime.fromisoformat(e["since"]))
+        base = CLOSENESS[e["your_level"]][1] if e["your_level"] in CLOSENESS else INTRO_START
+        e["years"] = round(years, 1)
+        e["strength"] = with_duration(base, years)
     return sorted(out.values(), key=lambda e: (-CLOSENESS.get(e["your_level"] or "", ("", 0.0))[1], e["person"]["display_name"]))
+
+
+def years_since(since: datetime | None, now: datetime | None = None) -> float:
+    if since is None:
+        return 0.0
+    return max(0.0, ((now or utcnow()) - since).total_seconds() / (365.25 * 86400))
+
+
+def with_duration(strength: float, years: float) -> float:
+    """A tie's strength once how long it has lasted is counted."""
+    bonus = DURATION_MAX * (1 - math.exp(-years / DURATION_YEARS))
+    return round(min(1.0, strength + bonus * (1 - strength)), 3)
 
 
 def tie_strength(rel_strength: float, levels: list[str]) -> float:
     """What a tie counts for: the lower of the two stated levels, or how the introduction went."""
     stated = [CLOSENESS[x][1] for x in levels if x in CLOSENESS]
     return min(stated) if stated else rel_strength
+
+
+def ties_among(db: Session, user: User, people_ids: set[str]) -> list[dict]:
+    """Which of your people know each other, for drawing the lines between them.
+
+    Only ties both people allow to be used for introduction paths are shown. Strength here is the
+    tie's own (how it started, or how its introduction went) and how long it has lasted, never
+    either person's private closeness level.
+    """
+    if len(people_ids) < 2:
+        return []
+    out: dict[tuple[str, str], dict] = {}
+    rows = db.scalars(select(Relationship).where(Relationship.user_a.in_(people_ids), Relationship.user_b.in_(people_ids)))
+    for r in rows:
+        if not (r.a_allows_path and r.b_allows_path) or _blocked(db, r.user_a, user.id) or _blocked(db, r.user_b, user.id):
+            continue
+        years = years_since(r.created_at)
+        e = out.get((r.user_a, r.user_b))
+        s = with_duration(r.strength, years)
+        if e is None or s > e["strength"]:
+            out[(r.user_a, r.user_b)] = {"a": r.user_a, "b": r.user_b, "strength": s, "years": round(years, 1)}
+    return list(out.values())
 
 
 def after_follow_up(db: Session, intro_user_a: str, intro_user_b: str, *, in_touch: bool, valuable: bool) -> None:

@@ -11,6 +11,7 @@ from pathlib import Path
 
 from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -54,7 +55,10 @@ from ..safety import verification
 from ..search.service import search as run_search
 from ..simulation import demo
 
-WEB_DIST = Path(__file__).resolve().parents[3] / "web"  # plain ES modules; no build step
+# The web app: plain ES modules, no build step. Next to src/ in a checkout; the working directory
+# when installed as a package (as on Vercel).
+WEB_DIST = next((p for p in (Path(__file__).resolve().parents[3] / "web", Path.cwd() / "web") if (p / "index.html").exists()),
+                Path(__file__).resolve().parents[3] / "web")
 BENCH_FILE = Path(__file__).resolve().parents[3] / "docs" / "benchmarks" / "latest.json"
 
 
@@ -289,6 +293,7 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="SocialBrain", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(GZipMiddleware, minimum_size=1024)  # the map files shrink to a third
     app.add_middleware(
         CORSMiddleware, allow_origins=[o for o in settings.cors_origins.split(",") if o], allow_methods=["*"], allow_headers=["*"],
     )
@@ -640,6 +645,7 @@ def create_app() -> FastAPI:
         return {
             "home": {"city": user.city, **places.pin(user.city)},
             "people": people,
+            "ties": known.ties_among(db, user, {e["person"]["id"] for e in people}),
             "waiting": waiting,
             "reach": {"people": len(people), "cities": len({p["city"] for p in placed}),
                       "countries": sorted({p["country"] for p in placed if p["country"]})},

@@ -13,12 +13,12 @@ function MyPrint({ me }) {
 }
 
 // Someone's print, as much of it as they have shared with you. Never shown before you are connected.
-export function TheirPrint({ d, width, height }) {
+export function TheirPrint({ d, width, height, compact }) {
   const me = useLoad(() => get("/me"));
   if (!d || !d.profile || d.profile.stage === "suggested" || !me.data) return null;
   const seed = hash32(d.person.id);
   return html`<div class="print-card"><${PrintView} items=${itemsFromProfile(d, itemsFromMe(me.data))} seed=${seed} kind=${kindFor(null, seed)} viewer="other"
-    name=${d.person.display_name} undiscovered=${d.profile.undiscovered || 0} next=${d.profile.next} width=${width || 300} height=${height || 380} /></div>`;
+    name=${d.person.display_name} undiscovered=${d.profile.undiscovered || 0} next=${d.profile.next} width=${width || 300} height=${height || 380} compact=${compact} /></div>`;
 }
 
 export function Login({ meta, onDone }) {

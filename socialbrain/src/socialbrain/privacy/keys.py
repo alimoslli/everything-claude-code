@@ -15,7 +15,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..config import get_settings
+from ..config import get_settings, hosted
 from ..models import ConnectorAccount, KeyRecord, SourceRecord, utcnow
 from . import crypto
 from .crypto import CryptoError, HybridKeyPair, HybridWrapper, KeyWrapper, SymmetricWrapper
@@ -25,8 +25,17 @@ class LocalKMS:
     """File-backed key store with versioned KEKs in both wrapping suites."""
 
     def __init__(self, path: Path | None = None, *, in_memory: bool = False) -> None:
-        self._path = None if in_memory else (path or get_settings().data_dir / "local_kms.json")
+        settings = get_settings()
+        self._path = None if in_memory else (path or settings.data_dir / "local_kms.json")
         self._state: dict = {"current": None, "keys": {}, "pepper": ""}
+        if not in_memory and path is None and settings.kms_json:
+            # Hosted: the key store comes from a secret, the same for every instance, never written.
+            raw = settings.kms_json.strip()
+            self._state = json.loads(raw if raw.startswith("{") else base64.b64decode(raw))
+            self._path = None
+        elif not in_memory and path is None and hosted():
+            raise CryptoError("SOCIALBRAIN_KMS_JSON must be set on a hosted deployment, or data sealed by one "
+                              "server instance could not be opened by another.")
         if self._path and self._path.exists():
             self._state = json.loads(self._path.read_text())
         if not self._state["keys"]:

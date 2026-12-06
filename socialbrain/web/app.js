@@ -1,39 +1,95 @@
-import { html, render, useState, useEffect, auth, get, post, Toasts } from "/lib.js";
-import { Login, Logo, Me, Sources, Matches } from "/pages-a.js";
+// The app shell: five tabs, like any social app. Map is home. Everything older and more detailed
+// lives behind You → Settings, one tap away but out of the way.
+import { html, render, useState, useEffect, auth, api, get, post, Toasts } from "/lib.js";
+import { Me, Sources } from "/pages-a.js";
 import { Missions, Introductions, Network, Search, Privacy, Evidence } from "/pages-b.js";
 import { MapPage } from "/map.js";
+import { PeoplePage, AskPage, ActivityPage, YouPage } from "/social.js";
+import { Icon, SheetHost } from "/ui.js";
 
-const PAGES = [
-  ["map", "Map", MapPage], ["me", "My SocialBrain", Me], ["sources", "Sources", Sources], ["matches", "Matches", Matches], ["missions", "Missions", Missions],
-  ["introductions", "Introductions", Introductions], ["network", "Network", Network], ["search", "Search", Search], ["privacy", "Privacy", Privacy], ["evidence", "Evidence", Evidence],
-];
-const route = () => (location.hash.replace(/^#\/?/, "") || "map").split("?")[0];
+const TABS = [["map", "Map", Icon.map], ["people", "People", Icon.people], ["ask", "Ask", Icon.spark], ["activity", "Activity", Icon.bell], ["you", "You", Icon.user]];
+const MORE = {
+  me: ["Your full profile", Me], sources: ["Connected accounts", Sources], missions: ["Past asks", Missions], introductions: ["All introductions", Introductions],
+  network: ["Your network", Network], search: ["Search", Search], privacy: ["Privacy", Privacy], evidence: ["How well it works", Evidence],
+};
+const route = () => {
+  const parts = location.hash.replace(/^#\/?/, "").split("?")[0].split("/");
+  if (parts[0] === "more" && MORE[parts[1]]) return { tab: "you", more: parts[1] };
+  return { tab: TABS.some((t) => t[0] === parts[0]) ? parts[0] : "map", more: null };
+};
+
+export const Orb = ({ size = 56 }) => html`<span class="orb" style=${`width:${size}px;height:${size}px`} aria-hidden="true"><span></span></span>`;
+
+function Welcome({ meta, onDone }) {
+  const [mode, setMode] = useState(null);
+  const [f, setF] = useState({ email: "", password: "", display_name: "", adult: false });
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const up = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
+  const go = async (e, creds) => {
+    if (e) e.preventDefault();
+    setBusy(true); setErr("");
+    try {
+      const r = await api("POST", mode === "signup" && !creds ? "/auth/signup" : "/auth/login", creds || f);
+      auth.set(r.token); onDone();
+    } catch (x) { setErr(x.message); }
+    setBusy(false);
+  };
+  return html`<div class="welcome">
+    <div class="welcome-card">
+      <${Orb} size=${72} />
+      <h1>SocialBrain</h1>
+      <p>Meet the people who matter to you, and see your world light up.</p>
+      ${meta && meta.demo_account ? html`<button class="btn-primary wide big" disabled=${busy} onClick=${() => go(null, meta.demo_account)}>Enter the demo</button>
+        <p class="fine">A made-up world. Everyone in it is fictional.</p>` : null}
+      ${!mode ? html`<button class="btn-quiet wide" onClick=${() => setMode("login")}>Sign in with email</button>` : html`
+        <form class="welcome-form" onSubmit=${go}>
+          ${err ? html`<div class="error" role="alert">${err}</div>` : null}
+          ${mode === "signup" ? html`<input aria-label="Name" placeholder="Your name" required value=${f.display_name} onInput=${up("display_name")} />` : null}
+          <input aria-label="Email" type="email" placeholder="Email" required autocomplete="username" value=${f.email} onInput=${up("email")} />
+          <input aria-label="Password" type="password" placeholder="Password" required minlength="8" autocomplete=${mode === "login" ? "current-password" : "new-password"} value=${f.password} onInput=${up("password")} />
+          ${mode === "signup" ? html`<label class="check"><input type="checkbox" required checked=${f.adult} onChange=${up("adult")} /> I am 18 or older</label>` : null}
+          <button class="btn-primary wide" disabled=${busy}>${mode === "login" ? "Sign in" : "Create account"}</button>
+          <button type="button" class="btn-quiet wide" onClick=${() => { setMode(mode === "login" ? "signup" : "login"); setErr(""); }}>${mode === "login" ? "New here? Create an account" : "I already have an account"}</button>
+        </form>`}
+    </div></div>`;
+}
 
 function App() {
   const [meta, setMeta] = useState(null);
   const [signedIn, setSignedIn] = useState(!!auth.token);
-  const [page, setPage] = useState(route());
+  const [r, setR] = useState(route());
   const [waiting, setWaiting] = useState(0);
   const [failed, setFailed] = useState("");
-  const refreshCounts = () => signedIn && get("/introductions").then((l) => setWaiting(l.filter((i) => i.state === "awaiting_you").length)).catch(() => {});
+  const counts = () => signedIn && get("/introductions").then((l) => setWaiting(l.filter((i) => i.state === "awaiting_you").length)).catch(() => {});
   useEffect(() => { get("/meta").then(setMeta).catch((e) => setFailed(e.message)); }, []);
-  useEffect(() => { const h = () => { setPage(route()); refreshCounts(); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, [signedIn]);
-  useEffect(() => { auth.onUnauthorized(() => setSignedIn(false)); refreshCounts(); }, [signedIn]);
+  useEffect(() => { const h = () => { setR(route()); counts(); scrollTo(0, 0); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, [signedIn]);
+  useEffect(() => { auth.onUnauthorized(() => setSignedIn(false)); counts(); }, [signedIn]);
   const signOut = async () => { try { await post("/auth/logout"); } catch (_) { /* already signed out */ } auth.set(""); setSignedIn(false); location.hash = "#/map"; };
 
-  if (failed) return html`<div class="login"><div class="error">Cannot reach the SocialBrain server: ${failed}</div></div>`;
-  if (!meta) return html`<div class="empty">Loading…</div>`;
-  if (!signedIn) return html`<${Login} meta=${meta} onDone=${() => setSignedIn(true)} /><${Toasts} />`;
-  const current = PAGES.find((p) => p[0] === page) || PAGES[0];
-  const Page = current[2];
-  return html`<div class="shell">
-    <aside class="side"><div class="brand"><${Logo} /> SocialBrain</div>
-      <nav class="nav" aria-label="Main">${PAGES.map(([id, label]) => html`<a href=${"#/" + id} class=${id === current[0] ? "active" : ""} aria-current=${id === current[0] ? "page" : null}>${label}
-        ${id === "introductions" && waiting ? html`<span class="count" aria-label=${`${waiting} waiting for you`}>${waiting}</span>` : null}</a>`)}</nav>
-      <div class="side-foot"><button class="small" onClick=${signOut}>Sign out</button><div class="muted" style="margin-top:8px"><small>${meta.llm === "offline-rules" ? "Running fully offline" : "Language model: " + meta.llm}</small></div></div></aside>
-    <main class="main">
-      ${meta.demo_mode ? html`<div class="banner"><b>Local demo with synthetic data.</b> Every other member here is fabricated. No real person's data is used.</div>` : null}
-      <${Page} key=${current[0]} meta=${meta} onChange=${refreshCounts} onSignOut=${() => { auth.set(""); setSignedIn(false); }} />
-    </main><${Toasts} /></div>`;
+  if (failed) return html`<div class="welcome"><div class="welcome-card"><h1>Can't reach SocialBrain</h1><p>${failed}</p><p class="fine">Is the app still running on your computer?</p></div></div>`;
+  if (!meta) return html`<div class="welcome"><${Orb} size=${56} /></div>`;
+  if (!signedIn) return html`<${Welcome} meta=${meta} onDone=${() => setSignedIn(true)} /><${Toasts} />`;
+
+  let page;
+  if (r.more) {
+    const [title, Page] = MORE[r.more];
+    page = html`<div class="screen legacy"><header class="legacy-head"><a class="icon-btn" href="#/you" aria-label="Back"><${Icon.back} /></a><h1>${title}</h1></header>
+      <div class="legacy-body"><${Page} key=${r.more} meta=${meta} onChange=${counts} onSignOut=${() => { auth.set(""); setSignedIn(false); }} /></div></div>`;
+  } else if (r.tab === "people") page = html`<${PeoplePage} />`;
+  else if (r.tab === "ask") page = html`<${AskPage} />`;
+  else if (r.tab === "activity") page = html`<${ActivityPage} meta=${meta} onChange=${counts} />`;
+  else if (r.tab === "you") page = html`<${YouPage} meta=${meta} onSignOut=${signOut} />`;
+  else page = html`<${MapPage} />`;
+
+  return html`<div class=${"app" + (r.tab === "map" && !r.more ? " on-map" : "")}>
+    <nav class="tabbar" aria-label="Main">
+      <span class="rail-logo"><${Orb} size=${34} /></span>
+      ${TABS.map(([id, label, I]) => html`<a href=${"#/" + id} class=${"tab" + (id === "ask" ? " tab-ask" : "") + (r.tab === id ? " on" : "")} aria-current=${r.tab === id ? "page" : null}>
+        <span class="tab-ico"><${I} />${id === "activity" && waiting ? html`<span class="badge-dot" aria-label=${`${waiting} waiting for you`}>${waiting}</span>` : null}</span><span class="tab-label">${label}</span></a>`)}
+    </nav>
+    <main class="stage">${page}</main>
+    <${SheetHost} /><${Toasts} />
+  </div>`;
 }
 render(html`<${App} />`, document.getElementById("app"));

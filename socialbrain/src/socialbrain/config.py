@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -14,8 +15,10 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/socialbrain.db"
     data_dir: Path = Path("./data")
 
-    # Key management. "local" keeps a KEK in data_dir (development only).
+    # Key management. "local" keeps a KEK in data_dir (development only). On a hosted deployment
+    # set SOCIALBRAIN_KMS_JSON (the key store, base64 JSON) so every server instance shares it.
     kms_provider: str = "local"
+    kms_json: str = ""
     # Server-side pepper for contact-hash matching. Generated on first run when empty.
     contact_pepper: str = ""
 
@@ -38,8 +41,29 @@ class Settings(BaseSettings):
     require_id_check: bool = False
 
 
+def hosted() -> bool:
+    """Running on Vercel (serverless: read-only disk except /tmp, many short-lived instances)."""
+    return bool(os.environ.get("VERCEL"))
+
+
+def postgres_url(url: str) -> str:
+    """Neon and Vercel hand out postgres:// URLs; SQLAlchemy wants the psycopg driver named."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 @lru_cache
 def get_settings() -> Settings:
     s = Settings()
+    if "SOCIALBRAIN_DATABASE_URL" not in os.environ:
+        found = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+        if found:
+            s.database_url = postgres_url(found)
+    else:
+        s.database_url = postgres_url(s.database_url)
+    if hosted() and "SOCIALBRAIN_DATA_DIR" not in os.environ:
+        s.data_dir = Path("/tmp/socialbrain")
     s.data_dir.mkdir(parents=True, exist_ok=True)
     return s

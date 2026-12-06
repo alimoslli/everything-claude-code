@@ -20,6 +20,7 @@ dependencies = [
   "scipy>=1.13",
   "networkx>=3.3",
   "ortools>=9.12",
+  "psycopg[binary]>=3.2",
 ]
 
 [project.optional-dependencies]
@@ -29,6 +30,14 @@ llm = ["anthropic>=0.40"]
 
 [project.scripts]
 socialbrain = "socialbrain.cli:main"
+
+# Vercel: app.py at the project root serves the API and the web app; the build seeds an empty
+# database with the synthetic demo world.
+[tool.vercel]
+entrypoint = "app:app"
+
+[tool.vercel.scripts]
+build = "python scripts/vercel_build.py"
 
 [tool.setuptools.packages.find]
 where = ["src"]

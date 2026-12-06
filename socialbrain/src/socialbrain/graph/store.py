@@ -266,20 +266,22 @@ def build_graph(db: Session, *, as_of: datetime | None = None) -> CompatibilityG
             d = cg.ties[r.user_a][r.user_b]
             d["strength"] = max(d["strength"], r.strength)
             d["path_allowed"] = d["path_allowed"] and allowed
+            d["since"] = min(d["since"], r.created_at)
         else:
-            cg.ties.add_edge(r.user_a, r.user_b, strength=r.strength, path_allowed=allowed, status=r.status)
+            cg.ties.add_edge(r.user_a, r.user_b, strength=r.strength, path_allowed=allowed, status=r.status, since=r.created_at)
 
     # Stated closeness: a tie counts at the lower of the two levels its people gave it.
     levels: dict[frozenset, list[str]] = defaultdict(list)
     for c in db.scalars(select(TieCloseness)):
         levels[frozenset((c.user_id, c.other_id))].append(c.level)
-    if levels:
-        from ..identity.known import tie_strength
+    from ..identity.known import tie_strength, with_duration, years_since
 
-        for u, v, d in cg.ties.edges(data=True):
-            got = levels.get(frozenset((u, v)))
-            if got:
-                d["strength"] = tie_strength(d["strength"], got)
+    for u, v, d in cg.ties.edges(data=True):
+        got = levels.get(frozenset((u, v)))
+        if got:
+            d["strength"] = tie_strength(d["strength"], got)
+        # and how long the tie has lasted: older ties carry more
+        d["strength"] = with_duration(d["strength"], years_since(d["since"], as_of))
 
     groups = {grp.id: grp for grp in db.scalars(select(Group))}
     for m in db.scalars(select(GroupMember)):

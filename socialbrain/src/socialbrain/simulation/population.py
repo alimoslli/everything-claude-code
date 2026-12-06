@@ -12,6 +12,7 @@ import hashlib
 import json
 import zlib
 from dataclasses import dataclass
+from datetime import timedelta
 
 import numpy as np
 from sqlalchemy.orm import Session
@@ -22,7 +23,7 @@ from ..identity import service as identity
 from ..integrations import fixtures
 from ..integrations.connectors.exports import ARTIST_GENRES
 from ..integrations.service import IntegrationService
-from ..models import Group, GroupMember, Relationship
+from ..models import Group, GroupMember, Relationship, utcnow
 from ..privacy import consent
 from .truth import TruePerson
 
@@ -254,8 +255,11 @@ def generate(
         if first_party:
             pa = consent.allowed(db, a, "feature:path_discovery")
             pb = consent.allowed(db, b, "feature:path_discovery")
+            # how long they have known each other: stronger ties tend to be older (stable per pair)
+            years = (int(hashlib.sha256(f"{a}{b}".encode()).hexdigest()[:6], 16) % 1000) / 1000 * (0.5 + 12 * strength)
             db.add(Relationship(user_a=a, user_b=b, kind="connection", source="native", status="verified",
-                                strength=round(strength, 2), a_allows_path=pa, b_allows_path=pb))
+                                strength=round(strength, 2), a_allows_path=pa, b_allows_path=pb,
+                                created_at=utcnow() - timedelta(days=round(years * 365.25))))
         neighbours.setdefault(i, []).append(j)
         neighbours.setdefault(j, []).append(i)
     db.flush()

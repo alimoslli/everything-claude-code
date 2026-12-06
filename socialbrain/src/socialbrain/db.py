@@ -31,6 +31,11 @@ def init_engine(url: str | None = None) -> Engine:
             from sqlalchemy.pool import StaticPool
 
             kwargs["poolclass"] = StaticPool
+    else:
+        # Hosted Postgres (Neon): connections can be dropped while an instance sleeps.
+        kwargs.update(pool_pre_ping=True, pool_size=3, max_overflow=4, pool_recycle=280)
+        if "+psycopg" in url:
+            kwargs["connect_args"] = {"prepare_threshold": None}  # safe behind a connection pooler
     _engine = create_engine(url, future=True, **kwargs)
     if url.startswith("sqlite"):
 
