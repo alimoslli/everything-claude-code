@@ -1,8 +1,8 @@
-.venv
-data
-tests
+/.venv
+/data
+/tests
 .pytest_cache
 .ruff_cache
 **/__pycache__
-start-socialbrain.command
-scripts/build_map_data.mjs
+/start-socialbrain.command
+/scripts/build_map_data.mjs

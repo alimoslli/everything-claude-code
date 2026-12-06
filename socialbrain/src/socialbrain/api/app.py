@@ -58,6 +58,7 @@ from ..simulation import demo
 
 # The demo seeds through a simulated GitHub; one log line per simulated request is noise.
 logging.getLogger("httpx").setLevel(logging.WARNING)
+log = logging.getLogger("socialprint")
 
 # The web app: plain ES modules, no build step. Next to src/ in a checkout; the working directory
 # when installed as a package (as on Vercel).
@@ -294,11 +295,20 @@ async def lifespan(_app: FastAPI):
     from ..config import hosted
 
     if hosted() and get_settings().database_url.startswith("sqlite"):
-        # Hosted without a database connected: give this instance its own demo world.
+        # Hosted without a database connected: give this instance its own demo world. Two worker
+        # processes can start side by side on one instance, so only one builds it.
+        import fcntl
+
         from ..simulation import demo
 
-        with dbmod.session_scope() as s:
-            demo.seed(s)
+        lock_path = Path(get_settings().data_dir) / "seed.lock"
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(lock_path, "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with dbmod.session_scope() as s:
+                result = demo.seed(s)
+            fcntl.flock(lock, fcntl.LOCK_UN)
+        log.info("demo world on this instance: %s", "built" if result.get("created") else "already there")
     yield
 
 
@@ -326,7 +336,45 @@ def create_app() -> FastAPI:
 
     app.add_exception_handler(identity.NeedsConfirmation, needs_confirmation)
 
+    async def unexpected(req: Request, exc: Exception) -> JSONResponse:
+        # One short line naming the error and where it came from, so hosted logs (which cut long
+        # tracebacks off) still show the cause.
+        import traceback
+
+        frames = [f for f in traceback.extract_tb(exc.__traceback__) if "socialbrain" in f.filename] or traceback.extract_tb(exc.__traceback__)
+        where = f"{Path(frames[-1].filename).name}:{frames[-1].lineno} in {frames[-1].name}" if frames else "?"
+        log.error("%s %s failed: %s: %s (at %s)", req.method, req.url.path, type(exc).__name__, str(exc)[:300], where)
+        return JSONResponse({"detail": "Something went wrong on our side. Try again in a moment."}, status_code=500)
+
+    app.add_exception_handler(Exception, unexpected)
+
     # ---- meta and auth ------------------------------------------------------------------
+    @app.get("/api/health")
+    def health(db: Session = Depends(get_db)) -> dict:
+        """Can this instance serve someone? In demo mode, walks the demo account through sign-in,
+        the map, suggestions and introductions, then throws the session away."""
+        checks: dict[str, str] = {}
+
+        def step(name, fn):
+            try:
+                out = fn()
+                checks[name] = "ok"
+                return out
+            except Exception as e:  # noqa: BLE001 - reported, not raised
+                checks[name] = f"{type(e).__name__}: {str(e)[:160]}"
+                return None
+
+        step("places", lambda: places.pin("Livermore"))
+        step("web", lambda: (WEB_DIST / "data" / "basemap.json").stat().st_size)
+        if settings.demo_mode:
+            token = step("sign_in", lambda: auth.login(db, demo.DEMO_EMAIL, demo.DEMO_PASSWORD))
+            user = step("session", lambda: auth.user_for_token(db, token)) if token else None
+            if user is not None:
+                step("map", lambda: known.people(db, user))
+                step("introductions", lambda: intros.inbox(db, user.id))
+        db.rollback()
+        return {"ok": all(v == "ok" for v in checks.values()), "checks": checks}
+
     @app.get("/api/meta")
     def meta() -> dict:
         tax = get_taxonomy()
