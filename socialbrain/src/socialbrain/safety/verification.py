@@ -77,7 +77,7 @@ def apply(db: Session, user: User, check: Check) -> User:
         user.adult_confirmed_at = None
         hold(db, user, "failed_age_check")
         audit.record(db, user.id, "system:safety", "identity.check", "", {"result": "not an adult"})
-        raise SafetyError("SocialBrain is for adults only")
+        raise SafetyError("Social Print is for adults only")
     if is_banned(db, person_digest=digest):
         hold(db, user, "removed_before")
         raise SafetyError("this account cannot be verified")

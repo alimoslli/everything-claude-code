@@ -129,7 +129,7 @@ def main(argv: list[str] | None = None) -> None:
 
         from .simulation import demo
 
-        print(f"\nSocialBrain is starting on http://{args.host}:{args.port}")
+        print(f"\nSocial Print is starting on http://{args.host}:{args.port}")
         print(f"Demo account: {demo.DEMO_EMAIL} / {demo.DEMO_PASSWORD}  (synthetic data only)\n")
         uvicorn.run("socialbrain.api.app:app", host=args.host, port=args.port, log_level="warning")
     elif args.cmd == "benchmark":

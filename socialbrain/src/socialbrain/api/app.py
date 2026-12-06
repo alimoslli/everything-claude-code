@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import threading
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
@@ -54,6 +55,9 @@ from ..safety import service as safety
 from ..safety import verification
 from ..search.service import search as run_search
 from ..simulation import demo
+
+# The demo seeds through a simulated GitHub; one log line per simulated request is noise.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # The web app: plain ES modules, no build step. Next to src/ in a checkout; the working directory
 # when installed as a package (as on Vercel).
@@ -300,7 +304,7 @@ async def lifespan(_app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="SocialBrain", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Social Print", version="0.1.0", lifespan=lifespan)
     app.add_middleware(GZipMiddleware, minimum_size=1024)  # the map files shrink to a third
     app.add_middleware(
         CORSMiddleware, allow_origins=[o for o in settings.cors_origins.split(",") if o], allow_methods=["*"], allow_headers=["*"],
@@ -327,15 +331,15 @@ def create_app() -> FastAPI:
     def meta() -> dict:
         tax = get_taxonomy()
         out = {
-            "name": "SocialBrain", "version": app.version, "demo_mode": settings.demo_mode, "llm": get_llm().name,
+            "name": "Social Print", "version": app.version, "demo_mode": settings.demo_mode, "llm": get_llm().name,
             "connectors_live": settings.connectors_live,
             "intent_kinds": INTENT_KINDS, "availability_slots": identity.AVAILABILITY_SLOTS,
             "dimensions": ["interest", "music", "skill", "goal", "project", "profession", "availability", "perk"],
             "report_reasons": safety.REASONS, "id_check_required": settings.require_id_check,
             "statuses": {
-                "verified": "Confirmed by a source you authorized or by a check SocialBrain ran.",
-                "user_provided": "You told SocialBrain this yourself.",
-                "inferred": "SocialBrain's interpretation of data you authorized. Not a fact until you confirm it.",
+                "verified": "Confirmed by a source you authorized or by a check Social Print ran.",
+                "user_provided": "You told Social Print this yourself.",
+                "inferred": "Social Print's interpretation of data you authorized. Not a fact until you confirm it.",
                 "uncertain": "Weak or conflicting evidence. Shown to you, used with low weight.",
             },
             "consent_descriptions": consent.DESCRIPTIONS,
@@ -349,7 +353,7 @@ def create_app() -> FastAPI:
     @app.post("/api/auth/signup")
     def signup(body: Signup, db: Session = Depends(get_db)) -> dict:
         if not body.adult:
-            raise HTTPException(400, "SocialBrain is for adults. Confirm that you are 18 or older to join.")
+            raise HTTPException(400, "Social Print is for adults. Confirm that you are 18 or older to join.")
         user = auth.create_user(db, body.email, body.display_name, body.password, adult=True)
         safety.screen(db, user, body.display_name)
         changed()

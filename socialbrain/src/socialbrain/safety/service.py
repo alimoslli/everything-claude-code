@@ -135,7 +135,7 @@ def screen(db: Session, user: User, text: str, *, shown: bool = False) -> list[s
         return notices
     if says_minor(text):
         hold(db, user, "possible_minor")
-        notices.append("SocialBrain is for adults only. Your account is paused until we have checked your age.")
+        notices.append("Social Print is for adults only. Your account is paused until we have checked your age.")
     cats = sensitive_categories(text)
     if cats and shown:
         notices.append(

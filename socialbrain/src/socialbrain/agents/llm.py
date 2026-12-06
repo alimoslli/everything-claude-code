@@ -142,7 +142,7 @@ class OfflineLLM:
         return {"items": items, "intent": intent}
 
     def intro_note(self, facts: dict) -> str:
-        parts = [f"SocialBrain thinks you two could benefit from meeting: {facts['summary']}"]
+        parts = [f"Social Print thinks you two could benefit from meeting: {facts['summary']}"]
         if facts.get("meeting"):
             parts.append(facts["meeting"])
         parts.append("Each of you decides privately. Nothing is shared unless you both say yes.")

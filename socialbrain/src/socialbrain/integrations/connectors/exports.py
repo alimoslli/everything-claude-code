@@ -346,7 +346,7 @@ class ManualImport(ExportConnector):
         provider="manual",
         title="Generic import (JSON)",
         route="manual",
-        summary="Bring data from any other source in SocialBrain's open import format.",
+        summary="Bring data from any other source in Social Print's open import format.",
         scopes=[
             ScopeSpec("profile", "Interests, music, skills and projects in the file.", True, ("interest", "music", "skill", "project")),
             ScopeSpec("contacts", "Contact identifiers in the file, kept only as keyed hashes.", False, ("social_graph",)),

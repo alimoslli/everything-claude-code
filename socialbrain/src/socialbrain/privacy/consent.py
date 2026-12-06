@@ -43,7 +43,7 @@ for _d in Dimension:
 DESCRIPTIONS: dict[str, str] = {
     "feature:matching": "Include me in matching (I can be suggested to others and receive suggestions).",
     "feature:path_discovery": "Allow my connections to be used to find introduction paths.",
-    "feature:inference": "Let SocialBrain propose new profile items from my authorized data (I approve each).",
+    "feature:inference": "Let Social Print propose new profile items from my authorized data (I approve each).",
     "feature:outcome_learning": "Use my introduction feedback to improve matching.",
     "feature:agent_missions": "Let agents run Intelligence Missions for me.",
     "feature:network_stats": "Include me in privacy-protected aggregate statistics.",
