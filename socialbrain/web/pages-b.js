@@ -75,7 +75,7 @@ function Feedback({ intro, reload }) {
 }
 
 // A first message drafted from the reasons for the introduction. The member edits and sends it
-// themselves; SocialBrain never writes to anyone on their behalf.
+// themselves; Social Print never writes to anyone on their behalf.
 function Opener({ o }) {
   const [text, setText] = useState(o.text);
   const copy = async () => { try { await navigator.clipboard.writeText(text); toast("Copied."); } catch { toast("Select the text and copy it.", true); } };
@@ -107,7 +107,7 @@ function FollowUps({ meta, reload }) {
     ${["1w", "1m", "6m"].map((st) => html`<button class="small" onClick=${() => act(() => post("/demo/advance-follow-ups", { stage: st })).then((r) => { if (r) toast(`${r.due_now} follow-up(s) made due`); s.reload(); })}>Ask the ${st} question now</button>`)}</div>` : null;
   if (!d.length) return demo ? html`<div class="card tight">${demo}</div>` : null;
   return html`<div class="card"><h2>Looking back</h2>
-    <p class="muted">Whether an introduction was accepted says little. Whether it is still worth something later is what SocialBrain is judged on. Your answers are private.</p>
+    <p class="muted">Whether an introduction was accepted says little. Whether it is still worth something later is what Social Print is judged on. Your answers are private.</p>
     ${d.map((f) => html`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${f.title}: ${f.other.display_name}</b>
       <div class="row" style="margin-top:6px"><button class="small primary" onClick=${() => answer(f, true, true)}>Still in touch, still valuable</button>
         <button class="small" onClick=${() => answer(f, true, false)}>In touch, but not much in it</button>
@@ -239,13 +239,13 @@ function Credentials() {
     if (p) setChecked({ presentation: p.presentation, result: await act(() => post("/credentials/verify", { presentation: p.presentation })) });
   };
   return html`<div class="card"><h2>Portable identity (prototype)</h2>
-    <p class="muted">Take parts of your SocialBrain elsewhere. SocialBrain signs a credential over items you pick; you then reveal any subset to someone else, who can check the signature without contacting SocialBrain and without seeing the rest. Built on SD-JWT selective disclosure and a did:key issuer.</p>
+    <p class="muted">Take parts of your Social Print elsewhere. Social Print signs a credential over items you pick; you then reveal any subset to someone else, who can check the signature without contacting Social Print and without seeing the rest. Built on SD-JWT selective disclosure and a did:key issuer.</p>
     <h3>1. Pick items to include</h3><div>${items.slice(0, 24).map((a) => html`<button class=${"small" + (picked.includes(a.id) ? " primary" : "")} aria-pressed=${picked.includes(a.id)} style="margin:0 6px 6px 0" onClick=${() => toggle(picked, setPicked, a.id)}>${a.label}</button>`)}</div>
     <button class="primary" disabled=${!picked.length} onClick=${issue}>Issue credential</button>
     ${cred ? html`<h3 style="margin-top:14px">2. Choose what to reveal</h3><div>${cred.claims.map((c) => html`<button class=${"small" + (disclose.includes(c) ? " primary" : "")} aria-pressed=${disclose.includes(c)} style="margin:0 6px 6px 0" onClick=${() => toggle(disclose, setDisclose, c)}>${c}</button>`)}</div>
       <button onClick=${verify}>Present and verify as a third party</button><small style="display:block;margin-top:6px">Issuer: <code>${cred.issuer.slice(0, 36)}…</code></small>` : null}
     ${checked && checked.result ? html`<h3 style="margin-top:14px">3. What the other party sees</h3>
-      <div class="note">Signature valid · issuer ${checked.result.trusted_issuer ? "is this SocialBrain" : "unknown"} · ${Object.keys(checked.result.claims).length} item(s) revealed, ${checked.result.undisclosed} kept hidden</div>
+      <div class="note">Signature valid · issuer ${checked.result.trusted_issuer ? "is this Social Print" : "unknown"} · ${Object.keys(checked.result.claims).length} item(s) revealed, ${checked.result.undisclosed} kept hidden</div>
       <table><tbody>${Object.entries(checked.result.claims).map(([k, v]) => html`<tr><td><b>${k}</b></td><td>${title(v.status)} <small>(source: ${v.source})</small></td></tr>`)}</tbody></table>
       <details><summary>Raw presentation</summary><pre class="box">${checked.presentation}</pre></details>` : null}</div>`;
 }
@@ -272,7 +272,7 @@ export function Privacy({ meta, onSignOut }) {
     <h1>Privacy and control</h1>
     <p class="lead">You decide what is used, what is shown, and what is kept. Changes apply immediately and are written to your access history.</p>
     <div class="grid two">
-      <div class="card"><h2>What SocialBrain may do</h2><div class="stack">${Object.entries(meta.consent_descriptions || {}).map(([k, v]) => html`<div class="row" style="flex-wrap:nowrap;align-items:flex-start">
+      <div class="card"><h2>What Social Print may do</h2><div class="stack">${Object.entries(meta.consent_descriptions || {}).map(([k, v]) => html`<div class="row" style="flex-wrap:nowrap;align-items:flex-start">
         <${Switch} label=${v} checked=${!!scopes[k]} onChange=${(g) => set(k, g)} /><div>${v}</div></div>`)}</div></div>
       <div class="card"><h2>By kind of information</h2><div class="scroll"><table><thead><tr><th>Kind</th><th>Use for matching</th><th>May be shown to a match</th></tr></thead><tbody>
         ${dims.map((d) => html`<tr><td><b>${title(d)}</b></td><td><${Switch} label=${`Use ${d} for matching`} checked=${!!scopes[`category:${d}:matching`]} onChange=${(g) => set(`category:${d}:matching`, g)} /></td>
@@ -304,7 +304,7 @@ export function Privacy({ meta, onSignOut }) {
 }
 
 // ---- Evidence --------------------------------------------------------------------------------
-const METHOD = { random: "Random", popularity: "Most popular", jaccard: "Shared interests (baseline)", embedding: "Profile similarity", hybrid_one_way: "SocialBrain, one-sided", hybrid: "SocialBrain, reciprocal" };
+const METHOD = { random: "Random", popularity: "Most popular", jaccard: "Shared interests (baseline)", embedding: "Profile similarity", hybrid_one_way: "Social Print, one-sided", hybrid: "Social Print, reciprocal" };
 
 export function Evidence() {
   const s = useLoad(() => get("/benchmark"));
@@ -327,14 +327,14 @@ export function Evidence() {
     ${d.selection ? html`<div class="card"><h2>Choosing introductions for the whole network</h2>
       <p class="muted">Each member can handle three introductions. Which pairs should be made? Optimisation (CP-SAT) against picking the highest scores first.</p>
       <div class="scroll"><table><thead><tr><th>Strategy</th><th class="num">Introductions made</th><th class="num">Expected successes</th><th class="num">Members with at least one</th></tr></thead><tbody>
-        ${[["jaccard_greedy", "Shared interests, best first"], ["hybrid_greedy", "SocialBrain scores, best first"], ["hybrid_optimized", "SocialBrain scores, optimised"]].map(([k, l]) => html`<tr><td>${l}</td>
+        ${[["jaccard_greedy", "Shared interests, best first"], ["hybrid_greedy", "Social Print scores, best first"], ["hybrid_optimized", "Social Print scores, optimised"]].map(([k, l]) => html`<tr><td>${l}</td>
           <td class="num">${d.selection[k].introductions.toFixed(0)}</td><td class="num">${d.selection[k].expected_successes.toFixed(1)}</td><td class="num">${d.selection[k].members_with_intro.toFixed(0)} / ${d.selection[k].members_total.toFixed(0)}</td></tr>`)}</tbody></table></div></div>` : null}
     <div class="grid two">
       ${d.learning && d.learning.trained ? html`<div class="card"><h2>Learning from outcomes</h2>
         <p class="muted">A small model trained on ${d.learning.train_examples} simulated introduction outcomes in one population, tested on a different one.</p>
         <div class="bar-row"><span>Engine alone</span><div class="meter"><i style=${`width:${d.learning.engine["mv@k"] * 100}%`}></i></div><b>${d.learning.engine["mv@k"].toFixed(3)}</b></div>
         <div class="bar-row hl"><span>Engine + learned</span><div class="meter"><i style=${`width:${d.learning.engine_plus_learned["mv@k"] * 100}%`}></i></div><b>${d.learning.engine_plus_learned["mv@k"].toFixed(3)}</b></div>
-        <small>This is SocialBrain's own data: it exists whatever happens to any external platform. Only outcomes from people who opted in are used.</small></div>` : null}
+        <small>This is Social Print's own data: it exists whatever happens to any external platform. Only outcomes from people who opted in are used.</small></div>` : null}
       ${d.resilience ? html`<div class="card"><h2>If a platform disappears</h2>
         <p class="muted">Worst case: the provider shuts down and everything derived from it must be purged. Share of matching quality that remains.</p>
         ${Object.entries(d.resilience.scenarios).map(([k, v]) => html`<div class="bar-row"><span>${title(k)}</span><div class="meter"><i style=${`width:${Math.min(100, v.retained * 100)}%`}></i></div><b>${Math.round(v.retained * 100)}%</b></div>`)}

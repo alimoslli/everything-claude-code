@@ -59,9 +59,6 @@ function ridges(seed) {
       }
       pts.unshift([cx - rad + tilt * 24, cy + 22], [cx - rad + tilt * 8, cy + 7]);
       pts.push([cx + rad + tilt * 8, cy + 7], [cx + rad + tilt * 24, cy + 22]);
-      pts.sort(() => 0); // keep order
-      const left = pts.slice(0, 2).reverse();
-      pts.splice(0, 2, ...left);
     } else {
       const y0 = 4 + i * 3.9, amp = Math.max(0.6, 7 - i * 0.75);
       for (let k = 0; k <= 40; k++) {
@@ -71,6 +68,17 @@ function ridges(seed) {
       }
     }
     out.push(pathOf(pts));
+  }
+  if (type === 1) { // a loop also has ridges sweeping under its core
+    for (let j = 0; j < 4; j++) {
+      const pts = [];
+      const y0 = cy + 5 + j * 3.3;
+      for (let k = 0; k <= 30; k++) {
+        const x = -2 + (k / 30) * 44;
+        pts.push([x, y0 + ((x - cx) / 14) ** 2 * (5 - j) + 0.4 * Math.sin(x / 2.6 + ph)]);
+      }
+      out.push(pathOf(pts));
+    }
   }
   return { paths: out, accent: 2 + (hashOf(seed + "a") % 5) };
 }

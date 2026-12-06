@@ -61,7 +61,7 @@ def draft(reason: dict, other_name: str) -> dict:
         what = shared[0] if shared else "a coffee"
         ask = (f"Want to meet up for some {what} sometime?" if near and shared else "Want to grab a coffee sometime?" if near
                else "Fancy a call sometime this week?")
-    text = f"Hi {first}, SocialBrain introduced us. {body}"
+    text = f"Hi {first}, Social Print introduced us. {body}"
     if perk:
         text += f" In return, I can offer {_join(perk)}."
     elif can_show:

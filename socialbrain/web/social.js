@@ -22,13 +22,14 @@ function Suggestion({ m, onAsked }) {
   };
   return html`<article class="post">
     <button class="post-head" onClick=${() => sheet.person(p.id)}>
-      <${Face} name=${p.display_name} size=${48} />
+      <${Face} name=${p.display_name} size=${48} anon=${true} />
       <span class="post-who"><b>${p.display_name}</b><span>${p.headline}</span></span>
     </button>
     <div class="post-tags"><span class="pill accent">${e.headline || "Could matter to you"}</span><span class="pill"><${Icon.pin} />${p.city}</span>
       ${e.balance ? html`<span class="pill">${BALANCE[e.balance] || e.balance}</span>` : null}</div>
     <p class="post-text">${e.summary}</p>
-    ${(e.reasons || []).length ? html`<div class="post-why">${e.reasons.slice(0, 2).map((r) => html`<span>${r.title}</span>`)}</div>` : null}
+    ${(() => { const rs = (e.reasons || []).filter((r) => !/each looking for/i.test(r.title)).slice(0, 2); /* the summary already says what you are each looking for */
+      return rs.length ? html`<div class="post-why">${rs.map((r) => html`<span>${r.title}</span>`)}</div>` : null; })()}
     <footer class="post-actions">
       <button class="btn-primary" disabled=${asked} onClick=${ask}>${asked ? html`<${Icon.check} /> Asked` : "Ask for an introduction"}</button>
       <button class="btn-quiet" onClick=${() => sheet.person(p.id)}>Why</button>
@@ -53,7 +54,7 @@ export function PeoplePage() {
     <h2 class="section-title">Suggested for you</h2>
     ${m.data && m.data.hint ? html`<p class="soft-note">${m.data.hint}</p>` : null}
     ${m.data ? (m.data.matches.length ? m.data.matches.map((x) => html`<${Suggestion} key=${x.person.id} m=${x} />`)
-      : html`<p class="soft-note">No suggestions yet. Tell SocialBrain what you are looking for on the Ask tab.</p>`) : m.error ? html`<p class="soft-note">${m.error}</p>` : html`<${Spinner} />`}
+      : html`<p class="soft-note">No suggestions yet. Tell Social Print what you are looking for on the Ask tab.</p>`) : m.error ? html`<p class="soft-note">${m.error}</p>` : html`<${Spinner} />`}
   </div>`;
 }
 
@@ -65,7 +66,7 @@ function Found({ x, onDecide }) {
   const status = x.approval_status;
   return html`<article class="post compact">
     <button class="post-head" onClick=${() => sheet.person(p.id)}>
-      <${Face} name=${p.display_name} size=${44} /><span class="post-who"><b>${p.display_name}</b><span>${p.headline}</span></span></button>
+      <${Face} name=${p.display_name} size=${44} anon=${true} /><span class="post-who"><b>${p.display_name}</b><span>${p.headline}</span></span></button>
     ${x.explanation ? html`<p class="post-text">${x.explanation.summary}</p>` : null}
     <footer class="post-actions">${status === "pending"
       ? html`<button class="btn-primary" onClick=${() => onDecide(x.approval_id, true)}>Introduce us</button><button class="btn-quiet" onClick=${() => onDecide(x.approval_id, false)}>Skip</button>`
@@ -141,13 +142,13 @@ export function ActivityPage({ meta, onChange }) {
     ${!s.data && !s.error ? html`<${Spinner} />` : null}
     ${waiting.length ? html`<h2 class="section-title">Waiting for you</h2>${waiting.map((i) => html`<article class="post highlight">
       <button class="post-head" onClick=${() => sheet.person(i.other.id)}>
-        <${Face} name=${i.other.display_name} size=${48} waiting=${true} /><span class="post-who"><b>${i.other.display_name}</b><span>${i.other.headline}</span></span></button>
+        <${Face} name=${i.other.display_name} size=${48} waiting=${true} anon=${true} /><span class="post-who"><b>${i.other.display_name}</b><span>${i.other.headline}</span></span></button>
       ${i.reason ? html`<p class="post-text">${i.reason.summary}</p>` : null}
       <footer class="post-actions"><button class="btn-primary" onClick=${() => respond(i, true)}>Yes, introduce us</button><button class="btn-quiet" onClick=${() => respond(i, false)}>Not now</button></footer>
     </article>`)}` : null}
     ${mutual.length ? html`<h2 class="section-title">Introduced</h2>${mutual.map((i) => html`<${Introduced} i=${i} />`)}` : null}
     ${theirs.length ? html`<h2 class="section-title">Waiting for them</h2><div class="list">${theirs.map((i) => html`<button class="list-row" onClick=${() => sheet.person(i.other.id)}>
-      <${Face} name=${i.other.display_name} size=${40} /><span class="lr-text"><b>${i.other.display_name}</b><span>They have not answered yet</span></span><${Icon.chevron} /></button>`)}</div>` : null}
+      <${Face} name=${i.other.display_name} size=${40} anon=${true} /><span class="lr-text"><b>${i.other.display_name}</b><span>They have not answered yet</span></span><${Icon.chevron} /></button>`)}</div>` : null}
     ${s.data && !waiting.length && !mutual.length && !theirs.length ? html`<p class="soft-note">Nothing in motion. Ask for an introduction from People or the map.</p>` : null}
     ${meta.demo_mode ? html`<div class="demo-tools"><span>Demo world</span>
       <button class="btn-quiet" onClick=${() => act(() => post("/demo/simulate-responses")).then((r) => { if (r) toast(`${r.answered} answered, ${r.accepted} said yes`); reload(); })}>Let them answer</button>
@@ -168,7 +169,7 @@ async function addItem(dimension, text) {
   }
 }
 
-const SETTINGS = [["me", "Your full profile", "Everything SocialBrain knows, and who sees what"], ["sources", "Connected accounts", "GitHub, Spotify and others, all optional"],
+const SETTINGS = [["me", "Your full profile", "Everything Social Print knows, and who sees what"], ["sources", "Connected accounts", "GitHub, Spotify and others, all optional"],
   ["privacy", "Privacy", "What may be used, your history, your data"], ["network", "Your network", "Who you are connected to, drawn as a web"],
   ["search", "Search", "Look for someone in particular"], ["missions", "Past asks", "Everything you asked for, step by step"], ["evidence", "How well it works", "The measurements behind the matching"]];
 

@@ -1,4 +1,4 @@
-// Sign-in, My SocialBrain, Sources, Matches.
+// Sign-in, My Social Print, Sources, Matches.
 import { html, useState, useEffect, api, get, post, auth, act, toast, useLoad, Loading, StatusBadge, Legend, Switch, Person, Explanation, title, pct, when } from "/lib.js";
 import { PrintView, itemsFromMe, itemsFromProfile, kindFor } from "/print-view.js";
 import { hash32 } from "/print.js";
@@ -38,8 +38,8 @@ export function Login({ meta, onDone }) {
     setBusy(false);
   };
   return html`<div class="login">
-    <div class="brand" style="padding-left:0"><${Logo} /> SocialBrain</div>
-    <h1>${mode === "login" ? "Sign in" : "Create your SocialBrain"}</h1>
+    <div class="brand" style="padding-left:0"><${Logo} /> Social Print</div>
+    <h1>${mode === "login" ? "Sign in" : "Create your Social Print"}</h1>
     <p class="lead">An identity and compatibility network you own. It works without any other platform; connecting one is optional.</p>
     ${meta && meta.demo_account ? html`<div class="card tight"><b>Local demo</b><p class="muted" style="margin:.2rem 0 .6rem">A synthetic world is loaded. Everyone in it is fabricated.</p>
       <button class="primary" disabled=${busy} onClick=${() => submit(null, meta.demo_account)}>Enter as the demo member</button></div>` : null}
@@ -48,14 +48,14 @@ export function Login({ meta, onDone }) {
       ${mode === "signup" ? html`<div class="field"><label for="dn">Name</label><input id="dn" required value=${f.display_name} onInput=${up("display_name")} /></div>` : null}
       <div class="field"><label for="em">Email</label><input id="em" type="email" required autocomplete="username" value=${f.email} onInput=${up("email")} /></div>
       <div class="field"><label for="pw">Password</label><input id="pw" type="password" required minlength="8" autocomplete=${mode === "login" ? "current-password" : "new-password"} value=${f.password} onInput=${up("password")} /></div>
-      ${mode === "signup" ? html`<label class="row" style="font-weight:500;margin-bottom:10px"><input type="checkbox" style="width:auto" required checked=${f.adult} onChange=${(e) => setF({ ...f, adult: e.target.checked })} /> I am 18 or older. SocialBrain is for adults only.</label>` : null}
+      ${mode === "signup" ? html`<label class="row" style="font-weight:500;margin-bottom:10px"><input type="checkbox" style="width:auto" required checked=${f.adult} onChange=${(e) => setF({ ...f, adult: e.target.checked })} /> I am 18 or older. Social Print is for adults only.</label>` : null}
       <div class="row between"><button class="primary" disabled=${busy}>${mode === "login" ? "Sign in" : "Create account"}</button>
         <button type="button" class="ghost" onClick=${() => { setMode(mode === "login" ? "signup" : "login"); setErr(""); }}>${mode === "login" ? "Create an account" : "I already have an account"}</button></div>
     </form></div>`;
 }
 export const Logo = () => html`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#1f3a5f"/><path d="M11 13L21 12L17 21Z" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/><circle cx="11" cy="13" r="3.2" fill="#fff"/><circle cx="21" cy="12" r="2.4" fill="#7fd1c1"/><circle cx="17" cy="21" r="2.8" fill="#f2c26b"/></svg>`;
 
-// ---- My SocialBrain ------------------------------------------------------------------------
+// ---- My Social Print ------------------------------------------------------------------------
 const DIMS = [["interest", "Interests"], ["music", "Music"], ["skill", "Skills"], ["project", "Projects"], ["profession", "Work"], ["goal", "Goals"]];
 const VIS = { private: "Private: stored, never used", matching: "Used for matching, never shown", shareable: "May be named to a match" };
 
@@ -99,7 +99,7 @@ function Review({ items, reload }) {
   const decide = (a, accept) => act(() => post(`/me/attributes/${a.id}/review`, { accept })).then(reload);
   return html`<div class="card" style="border-color:var(--warn-line)">
     <h2>Waiting for your review (${items.length})</h2>
-    <p class="muted">These are SocialBrain's interpretations of data you authorized. They are not treated as facts about you. Until you confirm one it counts for half in matching and is never named to anyone else.</p>
+    <p class="muted">These are Social Print's interpretations of data you authorized. They are not treated as facts about you. Until you confirm one it counts for half in matching and is never named to anyone else.</p>
     <div class="scroll"><table><thead><tr><th>Suggestion</th><th>Why</th><th>Confidence</th><th></th></tr></thead><tbody>
     ${items.map((a) => html`<tr><td><b>${a.label}</b><br/><small>${title(a.dimension)}</small></td>
       <td><small>From ${a.source}${a.provenance && a.provenance.evidence ? ": " + String(typeof a.provenance.evidence === "string" ? a.provenance.evidence : Object.values(a.provenance.evidence).join(" · ")).slice(0, 140) : ""}</small></td>
@@ -144,7 +144,7 @@ function Chosen({ items, reload }) {
   const [text, setText] = useState("");
   const add = async (e) => { e.preventDefault(); if (text.trim() && await addItem("identity", text)) { setText(""); reload(); } };
   return html`<div class="card"><h2>Things I choose to be matched on</h2>
-    <p class="muted">Faith, community, health, orientation, where you are from: anything personal that matters to who you want to meet. SocialBrain never guesses these. If you add one, it does one thing: people who chose the same rank higher for you, and you for them. Nobody else sees it, it never filters anyone out, and it is never used for hiring. ◐ on · ○ paused.</p>
+    <p class="muted">Faith, community, health, orientation, where you are from: anything personal that matters to who you want to meet. Social Print never guesses these. If you add one, it does one thing: people who chose the same rank higher for you, and you for them. Nobody else sees it, it never filters anyone out, and it is never used for hiring. ◐ on · ○ paused.</p>
     <div>${(items || []).map((a) => html`<${AttributeChip} a=${a} reload=${reload} />`)}</div>
     <form class="row inline" style="margin-top:8px" onSubmit=${add}><input aria-label="Something personal to be matched on" placeholder="e.g. Muslim, LGBTQ, single parent, ADHD" value=${text} onInput=${(e) => setText(e.target.value)} /><button>Add</button></form></div>`;
 }
@@ -198,7 +198,7 @@ function RightNow() {
     if (await act(() => post("/me/life-events", { kind, ends_at: until ? until + "T23:59:00" : null }), "Saved.")) { setUntil(""); s.reload(); }
   };
   return html`<div class="card"><h2>Right now</h2>
-    <p class="muted">Tell SocialBrain what is going on and it will time introductions around it. Only you see this; a match is never told why the timing is off.</p>
+    <p class="muted">Tell Social Print what is going on and it will time introductions around it. Only you see this; a match is never told why the timing is off.</p>
     ${d && d.events.length ? d.events.map((ev) => html`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)">
         <span><b>${ev.title}</b> <small>${ev.ends_at ? `until ${when(ev.ends_at)}` : "until you remove it"}</small></span>
         <button class="small" onClick=${() => act(() => api("DELETE", `/me/life-events/${ev.id}`)).then(s.reload)}>Remove</button></div>`)
@@ -229,7 +229,7 @@ function Basics({ user, slots, attrs, reload }) {
       <div class="field"><label for="b3">City</label><input id="b3" value=${f.city} onInput=${up("city")} /></div>
       <div class="field"><label for="b4">How far you would travel to meet (km)</label><input id="b4" type="number" min="1" value=${f.max_distance_km} onInput=${up("max_distance_km")} /></div>
     </div>
-    <div class="field"><label for="b5">About you</label><textarea id="b5" value=${f.bio} onInput=${up("bio")} placeholder="Write freely. SocialBrain will suggest profile items from this text and ask you to confirm each one."></textarea></div>
+    <div class="field"><label for="b5">About you</label><textarea id="b5" value=${f.bio} onInput=${up("bio")} placeholder="Write freely. Social Print will suggest profile items from this text and ask you to confirm each one."></textarea></div>
     <div class="field"><label>When you are usually free</label><div>${slots.map((s) => html`<button type="button" class=${"small" + (have.has(s) ? " primary" : "")} aria-pressed=${have.has(s)} style="margin:0 6px 6px 0" onClick=${() => toggleSlot(s)}>${title(s)}</button>`)}</div></div>
     <div class="row"><label class="row" style="font-weight:500;margin:0"><input type="checkbox" style="width:auto" checked=${f.remote_ok} onChange=${up("remote_ok")} /> Open to remote connections</label>
       <label class="row" style="font-weight:500;margin:0"><input type="checkbox" style="width:auto" checked=${f.discoverable} onChange=${up("discoverable")} /> Discoverable by others</label>
@@ -255,7 +255,7 @@ export function Me({ meta }) {
   const s = useLoad(() => get("/me"));
   const d = s.data;
   return html`<${Loading} state=${s}>${d ? html`
-    <h1>My SocialBrain</h1>
+    <h1>My Social Print</h1>
     <p class="lead">Your native identity. It belongs to you, works with no other platform connected, and records where every item came from.</p>
     <${MyPrint} me=${d} />
     <div class="grid three">
@@ -266,7 +266,7 @@ export function Me({ meta }) {
     </div>
     <${Safety} user=${d.user} meta=${meta} reload=${s.reload} />
     <${Review} items=${d.pending_review} reload=${s.reload} />
-    <div class="card"><div class="row between"><h2>What SocialBrain knows about you</h2></div>
+    <div class="card"><div class="row between"><h2>What Social Print knows about you</h2></div>
       <${Legend} statuses=${meta.statuses} />
       <p class="muted" style="margin-top:8px"><small>◉ may be named to a match · ◐ used for matching but never shown · ○ private. Click the symbol on an item to change it.</small></p>
       ${DIMS.map(([dim, label]) => { const items = (d.attributes[dim] || []).filter((a) => a.review !== "pending"); return items.length ? html`<h3 style="margin-top:12px">${label}</h3><div>${items.map((a) => html`<${AttributeChip} a=${a} reload=${s.reload} />`)}</div>` : null; })}
@@ -331,7 +331,7 @@ export function Sources({ meta }) {
   const d = s.data;
   return html`<${Loading} state=${s}>${d ? html`
     <h1>Connected sources</h1>
-    <p class="lead">Optional. Each source only enriches your native profile, with the permissions you choose. If one disappears, SocialBrain keeps working with what remains.</p>
+    <p class="lead">Optional. Each source only enriches your native profile, with the permissions you choose. If one disappears, Social Print keeps working with what remains.</p>
     ${!d.live ? html`<div class="note">Offline prototype: connections run against bundled sample data through the same code paths a live connection would use. No real account is contacted.</div>` : null}
     <div class="card"><h2>What feeds each part of your profile</h2>
       <div class="scroll"><table><thead><tr><th>Capability</th><th>Sources</th><th>State</th></tr></thead><tbody>
@@ -383,6 +383,6 @@ export function Matches() {
     ${d.note ? html`<div class="note">${d.note}</div>` : null}
     ${open ? html`<${PersonPanel} id=${open} onClose=${() => setOpen(null)} />` : null}
     ${d.matches.length ? html`<small>Ranking: ${d.ranking}</small><div class="grid two" style="margin-top:8px">${d.matches.map((m) => html`<${MatchCard} m=${m} onIntro=${() => intro(m)} onOpen=${() => { setOpen(m.person.id); scrollTo({ top: 0, behavior: "smooth" }); }} />`)}</div>`
-      : html`<div class="card empty">No matches yet. Add an intent and a few interests or skills on My SocialBrain.</div>`}
+      : html`<div class="card empty">No matches yet. Add an intent and a few interests or skills on My Social Print.</div>`}
   ` : null}<//>`;
 }

@@ -1,5 +1,6 @@
 // Shared plumbing: API client, hooks and small presentational components.
 import { html, useState, useEffect, useCallback } from "/vendor/htm-preact.js";
+import { markSVG } from "/mark.js";
 export { html, useState, useEffect, useCallback };
 export { render, useRef, useMemo } from "/vendor/htm-preact.js";
 
@@ -81,12 +82,8 @@ export function Switch({ checked, onChange, label, disabled }) {
   return html`<span class="switch"><input type="checkbox" role="switch" aria-label=${label} checked=${checked} disabled=${disabled}
     onChange=${(e) => onChange(e.target.checked)} /><i></i></span>`;
 }
-const HUES = [212, 168, 28, 280, 340, 96, 190, 12];
 export function Avatar({ name }) {
-  const n = name || "?";
-  let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const initials = n.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
-  return html`<div class="avatar" aria-hidden="true" style=${`background:hsl(${HUES[h % HUES.length]} 42% 42%)`}>${initials}</div>`;
+  return html`<div class="avatar" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: markSVG(name || "?", { size: 42 }) }}></div>`;
 }
 export function Person({ p, children }) {
   return html`<div class="person"><${Avatar} name=${p.display_name} />

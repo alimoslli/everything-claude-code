@@ -143,7 +143,7 @@ def people(db: Session, user: User) -> list[dict]:
                                             "lon": at[1] if at else None, "is_synthetic": o.is_synthetic},
                                  "how": [], "since": r.created_at.isoformat(), "your_level": mine.get(oid)})
         e.setdefault("kinds", []).append(r.kind)
-        e["how"].append({"known": "you know each other", "introduced": "introduced by SocialBrain"}.get(r.kind, "connected"))
+        e["how"].append({"known": "you know each other", "introduced": "introduced through Social Print"}.get(r.kind, "connected"))
         e["since"] = min(e["since"], r.created_at.isoformat())
     for oid, e in out.items():
         # How strong the tie is from your side: your own level (never theirs) and how long it has lasted.

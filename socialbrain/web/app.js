@@ -6,6 +6,7 @@ import { Missions, Introductions, Network, Search, Privacy, Evidence } from "/pa
 import { MapPage } from "/map.js";
 import { PeoplePage, AskPage, ActivityPage, YouPage } from "/social.js";
 import { Icon, SheetHost } from "/ui.js";
+import { markSVG } from "/mark.js";
 
 const TABS = [["map", "Map", Icon.map], ["people", "People", Icon.people], ["ask", "Ask", Icon.spark], ["activity", "Activity", Icon.bell], ["you", "You", Icon.user]];
 const MORE = {
@@ -18,7 +19,9 @@ const route = () => {
   return { tab: TABS.some((t) => t[0] === parts[0]) ? parts[0] : "map", more: null };
 };
 
-export const Orb = ({ size = 56 }) => html`<span class="orb" style=${`width:${size}px;height:${size}px`} aria-hidden="true"><span></span></span>`;
+// The logo: a print in a red stamp ring.
+export const Orb = ({ size = 56 }) => html`<span class="orb" style=${`width:${size}px;height:${size}px`} aria-hidden="true"
+  dangerouslySetInnerHTML=${{ __html: markSVG("Social Print", { size: Math.round(size * 0.72) }) }}></span>`;
 
 function Welcome({ meta, onDone }) {
   const [mode, setMode] = useState(null);
@@ -38,8 +41,8 @@ function Welcome({ meta, onDone }) {
   return html`<div class="welcome">
     <div class="welcome-card">
       <${Orb} size=${72} />
-      <h1>SocialBrain</h1>
-      <p>Meet the people who matter to you, and see your world light up.</p>
+      <h1>Social <b>Print</b></h1>
+      <p>Everyone leaves a print. Meet the people whose prints fit yours.</p>
       ${meta && meta.demo_account ? html`<button class="btn-primary wide big" disabled=${busy} onClick=${() => go(null, meta.demo_account)}>Enter the demo</button>
         <p class="fine">A made-up world. Everyone in it is fictional.</p>` : null}
       ${!mode ? html`<button class="btn-quiet wide" onClick=${() => setMode("login")}>Sign in with email</button>` : html`
@@ -67,7 +70,7 @@ function App() {
   useEffect(() => { auth.onUnauthorized(() => setSignedIn(false)); counts(); }, [signedIn]);
   const signOut = async () => { try { await post("/auth/logout"); } catch (_) { /* already signed out */ } auth.set(""); setSignedIn(false); location.hash = "#/map"; };
 
-  if (failed) return html`<div class="welcome"><div class="welcome-card"><h1>Can't reach SocialBrain</h1><p>${failed}</p><p class="fine">Is the app still running on your computer?</p></div></div>`;
+  if (failed) return html`<div class="welcome"><div class="welcome-card"><h1>Can't reach Social Print</h1><p>${failed}</p><p class="fine">Check your connection and try again.</p></div></div>`;
   if (!meta) return html`<div class="welcome"><${Orb} size=${56} /></div>`;
   if (!signedIn) return html`<${Welcome} meta=${meta} onDone=${() => setSignedIn(true)} /><${Toasts} />`;
 

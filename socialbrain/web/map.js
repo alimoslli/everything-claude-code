@@ -1,7 +1,7 @@
 // The map, the home screen. A real, smooth map (MapLibre) drawn from data shipped with the app, so it
 // needs no tile server: a soft paper-and-sky world with country, state and city names.
 //
-// What it shows is the idea of SocialBrain:
+// What it shows is the idea of Social Print:
 //   * You are at the middle, in your city, with your circle orbiting you.
 //   * Coloured arcs run from you to the cities where your people are. Thicker means closer.
 //   * Amber dashes are introductions travelling toward you, waiting for your answer.
@@ -9,13 +9,17 @@
 // Everyone sits at the middle of their city, never where they live, and the map will not zoom in
 // past city level.
 import { html, useState, useEffect, useRef, get, useLoad } from "/lib.js";
-import { Icon, sheet, hueOf, initials } from "/ui.js";
+import { Icon, sheet } from "/ui.js";
+import { markSVG, INK, PAPER } from "/mark.js";
 
 const MAX_ZOOM = 9.4; // about a city across; nothing on this map is more exact than that
 const NEAR_KM = 220;
 const CLUSTER_PX = 54;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LEVEL_W = { best_friend: 4.5, close_friend: 3.8, family: 3.8, close: 3.6, friend: 3, colleague: 2.6, acquaintance: 2.2 };
+const RED = "#d9402b", MUSTARD = "#c98a12";
+// Line thickness: how strong a tie is, where strength already counts how long it has lasted.
+const widthOf = (strength) => 1 + Math.pow(Math.max(0, Math.min(1, strength)), 1.6) * 7;
+const yearsText = (y) => (y >= 1 ? `${Math.round(y)} year${Math.round(y) === 1 ? "" : "s"}` : y > 0.08 ? `${Math.max(1, Math.round(y * 12))} months` : "new");
 const DEG = Math.PI / 180;
 
 // ---- loading -----------------------------------------------------------------------------------
@@ -45,7 +49,7 @@ const km = (a, b) => {
 };
 const angle = (a, b) => km(a, b) / 111.2; // degrees of arc between two points
 // A gentle arc from a to b: the great circle, lifted a little to one side so short hops curve too.
-function arc(a, b, n = 64) {
+function arc(a, b, n = 64, side = 1) {
   const [l1, p1, l2, p2] = [a.lon * DEG, a.lat * DEG, b.lon * DEG, b.lat * DEG];
   const d = 2 * Math.asin(Math.sqrt(Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((l2 - l1) / 2) ** 2));
   const pts = [];
@@ -62,7 +66,7 @@ function arc(a, b, n = 64) {
     }
     const lift = Math.sin(Math.PI * t) * Math.min(0.22, 0.08 + 0.4 / (1 + d / DEG / 3)) * (d / DEG);
     const dx = b.lon - a.lon, dy = b.lat - a.lat, len = Math.hypot(dx, dy) || 1;
-    pts.push([lon + (-dy / len) * lift * 0.6, lat + (dx / len) * lift * 0.6]);
+    pts.push([lon + (-dy / len) * lift * 0.6 * side, lat + (dx / len) * lift * 0.6 * side]);
   }
   for (let i = 1; i < pts.length; i++) { // keep the line continuous across the date line
     while (pts[i][0] - pts[i - 1][0] > 180) pts[i][0] -= 360;
@@ -80,11 +84,11 @@ function jitter(id, lat, lon, i) {
   return [lon + (Math.cos(a) * r) / Math.cos(lat * DEG), lat + Math.sin(a) * r];
 }
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const faceHTML = (name, size, cls = "") => {
-  const h = hueOf(name);
-  return `<span class="mface ${cls}" style="width:${size}px;height:${size}px"><span style="background:linear-gradient(135deg,hsl(${h} 78% 66%),hsl(${(h + 40) % 360} 70% 52%));font-size:${Math.round(size * 0.36)}px">${esc(initials(name))}</span></span>`;
-};
-const PASTELS = ["#fbf5ea", "#f4f0fb", "#edf6ef", "#fdf0ea", "#eef3fb", "#f8f6e6"];
+// A person on the map is their print mark; how much of it shows grows with how close you are.
+// Someone waiting on you has not been introduced yet, so theirs is still a blank print.
+const faceOf = (p, size) => p.kind === "waiting"
+  ? `<span class="mface wait">${markSVG(p.name, { size, anon: true })}</span>`
+  : `<span class="mface">${markSVG(p.name, { size, reveal: 0.35 + 0.65 * (p.strength ?? 0.5) })}</span>`;
 
 // ---- who goes where ----------------------------------------------------------------------------
 function buildGroups(map, matches) {
@@ -97,15 +101,15 @@ function buildGroups(map, matches) {
   const home = map && map.home && map.home.lat != null ? map.home : null;
   if (home) group(home.lat, home.lon, home.city).isHome = true;
   const seen = new Set();
-  const add = (p, kind, level) => {
+  const add = (p, kind, e = {}) => {
     if (!p || p.lat == null || seen.has(p.id)) return;
     seen.add(p.id);
     const g = group(p.lat, p.lon, p.city);
-    g.people.push({ id: p.id, name: p.display_name, headline: p.headline, kind });
-    if (kind === "known") g.w = Math.max(g.w, LEVEL_W[level] || 2.4);
+    g.people.push({ id: p.id, name: p.display_name, headline: p.headline, kind, strength: e.strength ?? 0.5, years: e.years ?? 0 });
+    if (kind === "known") g.w = Math.max(g.w, e.strength ?? 0.5);
   };
   if (map) {
-    for (const e of map.people || []) add(e.person, "known", e.your_level);
+    for (const e of map.people || []) add(e.person, "known", e);
     for (const w of map.waiting || []) add(w.other, "waiting");
   }
   for (const m of (matches && matches.matches) || []) add(m.person, "suggested");
@@ -113,40 +117,42 @@ function buildGroups(map, matches) {
 }
 
 function styleFor(b) {
-  const land = { ...b.land, features: b.land.features.map((f) => { let h = 0; for (const c of f.properties.n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return { ...f, properties: { ...f.properties, c: h % PASTELS.length } }; }) };
   const empty = { type: "FeatureCollection", features: [] };
+  const line = (id, source, paint, extra = {}) => ({ id, type: "line", source, layout: { "line-cap": "round", "line-join": "round" }, paint, ...extra });
   return {
     version: 8,
     projection: { type: "globe" },
-    sky: { "sky-color": "#dcebfb", "horizon-color": "#ffffff", "fog-color": "#ffffff", "sky-horizon-blend": 0.7, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.9,
-      "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 4, 0.8, 6, 0] },
+    sky: { "sky-color": "#efeadf", "horizon-color": PAPER, "fog-color": PAPER, "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.9,
+      "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 4, 0.7, 6, 0] },
     sources: {
-      land: { type: "geojson", data: land },
+      land: { type: "geojson", data: b.land },
       borders: { type: "geojson", data: { type: "Feature", properties: {}, geometry: b.borders } },
       states: { type: "geojson", data: { type: "Feature", properties: {}, geometry: b.states } },
-      glow: { type: "geojson", data: empty },
       others: { type: "geojson", data: empty },
-      arcs: { type: "geojson", data: empty, lineMetrics: true },
-      waits: { type: "geojson", data: empty, lineMetrics: true },
+      ties: { type: "geojson", data: empty },
+      arcs: { type: "geojson", data: empty },
+      waits: { type: "geojson", data: empty },
       pulses: { type: "geojson", data: empty },
     },
     layers: [
-      { id: "sea", type: "background", paint: { "background-color": "#cfe6f6" } },
-      { id: "land", type: "fill", source: "land", paint: { "fill-color": ["match", ["get", "c"], ...PASTELS.flatMap((c, i) => [i, c]), PASTELS[0]] } },
-      { id: "coast", type: "line", source: "land", paint: { "line-color": "#a9cde6", "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 8, 2] } },
-      { id: "states", type: "line", source: "states", minzoom: 2.6, paint: { "line-color": "#d8cdbb", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.6, 9, 1.4], "line-dasharray": [3, 2] } },
-      { id: "borders", type: "line", source: "borders", paint: { "line-color": "#c9bba5", "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 6, 1.4] } },
-      { id: "glow", type: "circle", source: "glow", paint: { "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 1, 26, 6, 120, 10, 420], "circle-color": "#8a6cff", "circle-opacity": 0.13, "circle-blur": 1, "circle-pitch-alignment": "map" } },
-      { id: "others-halo", type: "circle", source: "others", paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 2, 7, 10, 13], "circle-color": "#7b6fd6", "circle-opacity": 0.14 } },
-      { id: "others", type: "circle", source: "others", paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 2, 3.2, 10, 6], "circle-color": "#7b6fd6", "circle-stroke-color": "#ffffff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 2, 1, 10, 2] } },
-      { id: "waits", type: "line", source: "waits", layout: { "line-cap": "round" }, paint: { "line-width": 2.4, "line-dasharray": [0.1, 2.2], "line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, "rgba(245,165,36,.25)", 1, "#f5a524"] } },
-      { id: "arcs-halo", type: "line", source: "arcs", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": ["+", ["get", "w"], 5], "line-opacity": 0.75 } },
-      { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-width": ["get", "w"], "line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, "#7a5cff", 0.55, "#e9559b", 1, "#ff9d45"] } },
-      { id: "pulses", type: "circle", source: "pulses", paint: { "circle-radius": ["get", "r"], "circle-color": ["get", "c"], "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } },
+      { id: "sea", type: "background", paint: { "background-color": "#dbe4e3" } },
+      { id: "land", type: "fill", source: "land", paint: { "fill-color": "#fbf8f0" } },
+      line("coast", "land", { "line-color": "#8c9c9c", "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 8, 1.3] }),
+      line("states", "states", { "line-color": "#c9bfae", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.5, 9, 1.1], "line-dasharray": [2, 2] }, { minzoom: 2.6 }),
+      line("borders", "borders", { "line-color": "#a99d8a", "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 6, 1.2], "line-dasharray": [4, 2] }),
+      { id: "others", type: "circle", source: "others", paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 2, 2.6, 10, 5], "circle-color": PAPER,
+        "circle-stroke-color": INK, "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 2, 1, 10, 1.6] } },
+      line("ties-halo", "ties", { "line-color": PAPER, "line-width": ["+", ["get", "w"], 3], "line-opacity": 0.8 }),
+      line("ties", "ties", { "line-color": INK, "line-width": ["get", "w"], "line-opacity": 0.78 }),
+      line("waits", "waits", { "line-color": MUSTARD, "line-width": 2.2, "line-dasharray": [1, 2.2] }),
+      line("arcs-halo", "arcs", { "line-color": PAPER, "line-width": ["+", ["get", "w"], 3.5], "line-opacity": 0.85 }),
+      line("arcs", "arcs", { "line-color": RED, "line-width": ["get", "w"] }),
+      { id: "pulses", type: "circle", source: "pulses", paint: { "circle-radius": 3.2, "circle-color": PAPER, "circle-stroke-color": ["get", "c"], "circle-stroke-width": 2 } },
     ],
   };
 }
+
+const LINE_LAYERS = { mine: ["arcs-halo", "arcs", "waits", "pulses"], theirs: ["ties-halo", "ties"] };
 
 // ---- the labels and faces, drawn as light HTML on top of the map --------------------------------
 function makeOverlay(map, root, labels) {
@@ -201,15 +207,15 @@ function makeOverlay(map, root, labels) {
       el.className = "mk mk-home" + (n ? "" : " solo");
       el.setAttribute("aria-label", `You, in ${c.groups[0].title}${c.mine.length ? `, with ${c.mine.length} of your people nearby` : ""}`);
       el.innerHTML = `<span class="mk-ring"></span><span class="mk-ring r2"></span>
-        ${n ? `<span class="orbit" style="--r:${n > 5 ? 50 : 44}px">${circle.map((p, i) => `<span class="orb-slot" style="--a:${(360 / n) * i}deg">${faceHTML(p.name, 30)}</span>`).join("")}</span>` : ""}
-        <span class="mk-you">You</span>
-        <span class="mk-name">${esc(c.groups[0].title)}${c.mine.length > 8 ? ` · +${c.mine.length - 8}` : ""}</span>`;
+        ${n ? `<span class="orbit" style="--r:${n > 5 ? 50 : 44}px">${circle.map((p, i) => `<span class="orb-slot" style="--a:${(360 / n) * i}deg">${faceOf(p, 30)}</span>`).join("")}</span>` : ""}
+        <span class="mk-you">${markSVG("you", { size: 58, you: true })}</span>
+        <span class="mk-name"><b>You</b> · ${esc(c.groups[0].title)}${c.mine.length > 8 ? ` · +${c.mine.length - 8}` : ""}</span>`;
     } else {
       const shown = [...c.waiting, ...c.mine].slice(0, 3);
       const more = c.waiting.length + c.mine.length - shown.length;
       el.className = "mk mk-city" + (c.waiting.length ? " has-wait" : "");
       el.setAttribute("aria-label", `${c.title}: ${c.mine.length} of your people${c.waiting.length ? `, ${c.waiting.length} waiting for you` : ""}`);
-      el.innerHTML = `<span class="mk-stack">${shown.map((p) => faceHTML(p.name, 38, p.kind === "waiting" ? "wait" : "")).join("")}${more > 0 ? `<span class="mk-more">+${more}</span>` : ""}</span>
+      el.innerHTML = `<span class="mk-stack">${shown.map((p) => faceOf(p, 38)).join("")}${more > 0 ? `<span class="mk-more">+${more}</span>` : ""}</span>
         <span class="mk-name">${esc(c.title)}</span>`;
     }
     el.addEventListener("click", (e) => { e.stopPropagation(); tapMark(c); });
@@ -308,7 +314,7 @@ function makeOverlay(map, root, labels) {
 
   const pad = () => {
     const narrow = root.clientWidth < 700;
-    return { top: narrow ? 130 : 110, bottom: narrow ? 170 : 90, left: narrow ? 40 : 80, right: narrow ? 70 : 100 };
+    return { top: narrow ? 140 : 120, bottom: narrow ? 190 : 150, left: narrow ? 95 : 120, right: narrow ? 95 : 120 };
   };
   map.on("move", () => { if (performance.now() - lastLayout > 140) layout(); else place(); });
   map.on("moveend", layout);
@@ -330,6 +336,18 @@ export function MapPage() {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState("");
   const [far, setFar] = useState(true);
+  const [card, setCard] = useState(null);
+  const [lines, setLinesState] = useState(() => localStorage.getItem("sp_lines") || "all");
+  // Which lines show: all of them, only yours, or none.
+  const applyLines = (mode) => {
+    const m = M.current;
+    if (!m || !m.map.isStyleLoaded()) return;
+    m.lines = mode;
+    const vis = (on) => (on ? "visible" : "none");
+    for (const id of LINE_LAYERS.mine) m.map.setLayoutProperty(id, "visibility", vis(mode !== "off"));
+    for (const id of LINE_LAYERS.theirs) m.map.setLayoutProperty(id, "visibility", vis(mode === "all"));
+  };
+  const setLines = (mode) => { setLinesState(mode); localStorage.setItem("sp_lines", mode); applyLines(mode); setCard(null); };
   const built = buildGroups(mine.data, matched.data);
   const home = built.home;
 
@@ -345,23 +363,29 @@ export function MapPage() {
       });
       map.touchZoomRotate.disableRotation();
       map.keyboard.disableRotation();
-      map.addControl(new ml.AttributionControl({ compact: true, customAttribution: "Natural Earth · GeoNames" }), "bottom-right");
+      map.addControl(new ml.AttributionControl({ compact: true, customAttribution: "Natural Earth · GeoNames" }), "top-right");
       const overlay = makeOverlay(map, over.current, labels);
       M.current = { map, overlay, arcs: [] };
       map.on("zoom", () => setFar(map.getZoom() < 4));
       map.on("click", "others", (e) => { const f = e.features && e.features[0]; if (f) sheet.person(f.properties.id, { anon: true }); });
       map.on("mouseenter", "others", () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", "others", () => { map.getCanvas().style.cursor = ""; });
-      map.on("load", () => { if (!dead) setReady(true); });
+      for (const id of ["arcs", "ties", "waits"]) {
+        map.on("click", id, (e) => { const f = e.features && e.features[0]; if (f) setCard({ text: f.properties.label, x: e.point.x, y: e.point.y, t: Date.now() }); });
+        map.on("mouseenter", id, () => { map.getCanvas().style.cursor = "pointer"; });
+        map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; });
+      }
+      map.on("movestart", () => setCard(null));
+      map.on("load", () => { if (!dead) { setReady(true); applyLines(lines); } });
       // the travelling lights on each arc
       const tick = (t) => {
         const m = M.current;
-        if (m && m.arcs.length && map.isStyleLoaded()) {
+        if (m && m.arcs.length && m.lines !== "off" && map.isStyleLoaded()) {
           const feats = m.arcs.map((a, i) => {
             const u = ((t / (a.wait ? 2600 : 3400) + i * 0.37) % 1);
             const s = a.wait ? 1 - u : u;
             const p = a.pts[Math.min(a.pts.length - 1, Math.floor(s * (a.pts.length - 1)))];
-            return { type: "Feature", properties: { r: a.wait ? 4 : 3 + a.w * 0.5, c: a.wait ? "#f5a524" : "#e9559b" }, geometry: { type: "Point", coordinates: p } };
+            return { type: "Feature", properties: { c: a.wait ? MUSTARD : RED }, geometry: { type: "Point", coordinates: p } };
           });
           map.getSource("pulses").setData({ type: "FeatureCollection", features: feats });
         }
@@ -381,22 +405,40 @@ export function MapPage() {
     const hg = built.groups.find((g) => g.isHome) || null;
     overlay.setGroups(built.groups, hg);
     const pt = (lon, lat, props = {}) => ({ type: "Feature", properties: props, geometry: { type: "Point", coordinates: [lon, lat] } });
-    map.getSource("glow").setData({ type: "FeatureCollection", features: home ? [pt(home.lon, home.lat)] : [] });
     const others = [];
     for (const g of built.groups) g.people.filter((p) => p.kind === "suggested").forEach((p, i) => others.push(pt(...jitter(p.id, g.lat, g.lon, i), { id: p.id })));
     map.getSource("others").setData({ type: "FeatureCollection", features: others });
+    // Your lines: one to each city where you have people, as thick as your strongest tie there.
     const arcs = [];
     if (home) {
       for (const g of built.groups) {
         if (g.isHome || km(home, g) < 8) continue;
-        if (g.people.some((p) => p.kind === "known")) arcs.push({ pts: arc(home, g), w: g.w || 2.4, wait: false });
-        else if (g.people.some((p) => p.kind === "waiting")) arcs.push({ pts: arc(g, home), w: 2, wait: true });
+        const known = g.people.filter((p) => p.kind === "known").sort((a, b) => b.strength - a.strength);
+        if (known.length) {
+          const top = known[0];
+          const label = known.length === 1 ? `You and ${top.name} · known ${yearsText(top.years)}`
+            : `You and ${known.length} people in ${g.title} · longest ${yearsText(Math.max(...known.map((p) => p.years)))}`;
+          arcs.push({ pts: arc(home, g), w: widthOf(g.w), wait: false, label });
+        } else if (g.people.some((p) => p.kind === "waiting")) arcs.push({ pts: arc(g, home), w: 2, wait: true, label: `Someone in ${g.title} is waiting for your answer` });
       }
     }
     m.arcs = arcs;
-    const line = (a) => ({ type: "Feature", properties: { w: a.w }, geometry: { type: "LineString", coordinates: a.pts } });
+    const line = (a) => ({ type: "Feature", properties: { w: a.w, label: a.label }, geometry: { type: "LineString", coordinates: a.pts } });
     map.getSource("arcs").setData({ type: "FeatureCollection", features: arcs.filter((a) => !a.wait).map(line) });
     map.getSource("waits").setData({ type: "FeatureCollection", features: arcs.filter((a) => a.wait).map(line) });
+    // Their lines: which of your people know each other, city to city, as thick as that tie.
+    const byId = new Map((mine.data.people || []).map((e) => [e.person.id, e.person]));
+    const pairs = new Map();
+    for (const t of mine.data.ties || []) {
+      const a = byId.get(t.a), b = byId.get(t.b);
+      if (!a || !b || a.lat == null || b.lat == null || km(a, b) < 8) continue;
+      const k = [a.city, b.city].sort().join("|");
+      const cur = pairs.get(k);
+      if (!cur || t.strength > cur.t.strength) pairs.set(k, { a, b, t });
+    }
+    map.getSource("ties").setData({ type: "FeatureCollection", features: [...pairs.values()].map(({ a, b, t }) => line({
+      pts: arc(a, b, 48, -1), w: widthOf(t.strength) * 0.8, label: `${a.display_name} and ${b.display_name} know each other · ${yearsText(t.years)}` })) });
+    applyLines(lines);
     if (!m.flown && home) {
       m.flown = true;
       map.jumpTo({ center: [home.lon + 35, 28], zoom: 1.1 });
@@ -434,15 +476,21 @@ export function MapPage() {
     ${reach ? html`<div class="map-reach">
       <b>${reach.people}</b> people <i></i> <b>${reach.cities}</b> cities <i></i> <b>${(reach.countries || []).length}</b> countries</div>` : null}
     <div class="map-zoom">
-      <button class="round-btn" aria-label="Zoom in" onClick=${() => zoomBy(1)}><${Icon.plus} /></button>
-      <button class="round-btn" aria-label="Zoom out" onClick=${() => zoomBy(-1)}><${Icon.minus} /></button>
+      <button class="round-btn zoom-step" aria-label="Zoom in" onClick=${() => zoomBy(1)}><${Icon.plus} /></button>
+      <button class="round-btn zoom-step" aria-label="Zoom out" onClick=${() => zoomBy(-1)}><${Icon.minus} /></button>
       <button class="round-btn" aria-label="Back to my city" onClick=${() => nearMe()}><${Icon.locate} /></button>
     </div>
     <div class="map-legend" aria-label="Key">
-      <span><i class="lg-arc"></i>Your people</span>
-      ${nWait ? html`<a href="#/activity"><i class="lg-wait"></i>${nWait} waiting for you</a>` : null}
+      <div class="seg small" role="group" aria-label="Lines">
+        ${[["all", "All lines"], ["mine", "Mine"], ["off", "Off"]].map(([k, t]) => html`<button class=${lines === k ? "on" : ""} aria-pressed=${lines === k} onClick=${() => setLines(k)}>${t}</button>`)}
+      </div>
+      ${lines !== "off" ? html`<span><i class="lg-arc"></i>You and your people</span>` : null}
+      ${lines === "all" ? html`<span><i class="lg-tie"></i>They know each other</span>` : null}
+      ${nWait ? html`<a href="#/activity"><i class="lg-wait"></i>${nWait} waiting</a>` : null}
       <a href="#/people"><i class="lg-dot"></i>${nOthers} you could meet</a>
+      ${lines !== "off" ? html`<span class="lg-note">Thicker = closer, and known for longer</span>` : null}
     </div>
+    ${card ? html`<div class="line-card" style=${`left:${card.x}px;top:${card.y}px`} key=${card.t}>${card.text}</div>` : null}
     ${failed || mine.error ? html`<div class="map-hint"><div><b>The map could not load</b><span>${failed || mine.error}</span></div></div>` : null}
   </div>`;
 }
