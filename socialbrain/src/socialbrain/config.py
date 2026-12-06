@@ -65,5 +65,8 @@ def get_settings() -> Settings:
         s.database_url = postgres_url(s.database_url)
     if hosted() and "SOCIALBRAIN_DATA_DIR" not in os.environ:
         s.data_dir = Path("/tmp/socialbrain")
+    if hosted() and s.database_url.startswith("sqlite:///./"):
+        # No hosted database connected yet: a throwaway one per server instance, seeded on start.
+        s.database_url = "sqlite:////tmp/socialbrain/socialbrain.db"
     s.data_dir.mkdir(parents=True, exist_ok=True)
     return s

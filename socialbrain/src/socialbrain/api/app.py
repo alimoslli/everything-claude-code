@@ -287,6 +287,14 @@ class PresentIn(BaseModel):
 async def lifespan(_app: FastAPI):
     dbmod.get_engine()
     dbmod.create_all()
+    from ..config import hosted
+
+    if hosted() and get_settings().database_url.startswith("sqlite"):
+        # Hosted without a database connected: give this instance its own demo world.
+        from ..simulation import demo
+
+        with dbmod.session_scope() as s:
+            demo.seed(s)
     yield
 
 
