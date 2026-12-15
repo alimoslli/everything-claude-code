@@ -1,0 +1,676 @@
+[
+ {
+  "line": "Panoramic court, EU ex-works/web price (court kit only)",
+  "low": 18700,
+  "mid": 21000,
+  "high": 28000,
+  "unit": "EUR per court",
+  "source_ids": [
+   "C06",
+   "C07",
+   "C08"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Panoramic court, China ex-factory",
+  "low": 8000,
+  "mid": 10000,
+  "high": 12000,
+  "unit": "USD per court",
+  "source_ids": [
+   "C09"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Premium-brand panoramic court (Mejorset / AFP-adidas / Padel Galis class), ex-works",
+  "low": 25000,
+  "mid": 30000,
+  "high": 38000,
+  "unit": "EUR per court",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Panoramic court installed in the US (kit + freight + install; excl. slab/building)",
+  "low": 50000,
+  "mid": 70000,
+  "high": 100000,
+  "unit": "USD per court",
+  "source_ids": [
+   "C01",
+   "C04",
+   "C05",
+   "C11"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Premium turf, installed",
+  "low": 10000,
+  "mid": 12000,
+  "high": 14000,
+  "unit": "USD per court",
+  "source_ids": [
+   "C05"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Ocean freight, 40ft HC container EU -> US West Coast",
+  "low": 6000,
+  "mid": 9000,
+  "high": 14000,
+  "unit": "USD per container",
+  "source_ids": [
+   "C51",
+   "C06"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "US import duty on EU-origin court (HTS 7308.90.9590), % of FULL customs value",
+  "low": 15,
+  "mid": 25,
+  "high": 50,
+  "unit": "% of customs value",
+  "source_ids": [
+   "C12",
+   "C13",
+   "C14",
+   "C15",
+   "C16",
+   "C18",
+   "C19"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "US import duty on China-origin court, % of customs value",
+  "low": 25,
+  "mid": 50,
+  "high": 75,
+  "unit": "% of customs value",
+  "source_ids": [
+   "C14",
+   "C15",
+   "C19",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Duty cost per EU court at EUR 21,000 kit value (approx USD 24,000)",
+  "low": 3600,
+  "mid": 6000,
+  "high": 12000,
+  "unit": "USD per court",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Reference: SF office fit-out (not sports)",
+  "low": 174,
+  "mid": 228,
+  "high": 342,
+  "unit": "USD per sf",
+  "source_ids": [
+   "C22",
+   "C20",
+   "C21"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Reference: US gym / fitness TI",
+  "low": 50,
+  "mid": 100,
+  "high": 160,
+  "unit": "USD per sf",
+  "source_ids": [
+   "C23"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Warehouse-to-padel conversion, blended over gross building sf",
+  "low": 40,
+  "mid": 65,
+  "high": 110,
+  "unit": "USD per sf",
+  "source_ids": [
+   "C20",
+   "C23",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Building size for 6 courts + lounge/pro shop/lockers",
+  "low": 20000,
+  "mid": 25000,
+  "high": 30000,
+  "unit": "sf",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "HVAC / ventilation (within blended rate)",
+  "low": 8,
+  "mid": 15,
+  "high": 30,
+  "unit": "USD per sf",
+  "source_ids": [
+   "C20",
+   "C23",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Fire sprinkler modification (existing sprinklered warehouse)",
+  "low": 3,
+  "mid": 6,
+  "high": 12,
+  "unit": "USD per sf",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Sports LED lighting per court (if not in court kit)",
+  "low": 6000,
+  "mid": 10000,
+  "high": 18000,
+  "unit": "USD per court",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Restrooms / showers / lockers package",
+  "low": 150000,
+  "mid": 300000,
+  "high": 500000,
+  "unit": "USD lump sum",
+  "source_ids": [
+   "C51",
+   "C23"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Electrical (trade reference)",
+  "low": 10,
+  "mid": 25,
+  "high": 58,
+  "unit": "USD per sf",
+  "source_ids": [
+   "C23",
+   "C20"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Soft costs (A&E, permits, CUP, legal) as % of hard cost",
+  "low": 10,
+  "mid": 15,
+  "high": 20,
+  "unit": "%",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Construction contingency as % of hard cost",
+  "low": 10,
+  "mid": 15,
+  "high": 20,
+  "unit": "%",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Landlord TI allowance (offset)",
+  "low": 10,
+  "mid": 30,
+  "high": 60,
+  "unit": "USD per sf",
+  "source_ids": [
+   "C23",
+   "C22"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Pre-opening + working-capital reserve",
+  "low": 150000,
+  "mid": 250000,
+  "high": 400000,
+  "unit": "USD",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "TOTAL project cost, 6 indoor courts (before TI allowance)",
+  "low": 1470000.0,
+  "mid": 2908000.0,
+  "high": 5860000.0,
+  "unit": "USD",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Rent, industrial asking, NNN (Tri-Valley / East Bay-Silicon Valley / Peninsula)",
+  "low": 1.19,
+  "mid": 1.6,
+  "high": 1.96,
+  "unit": "USD per sf per month",
+  "source_ids": [
+   "C52"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "NNN operating charges on top of base rent",
+  "low": 0.21,
+  "mid": 0.35,
+  "high": 0.45,
+  "unit": "USD per sf per month",
+  "source_ids": [
+   "C52",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Occupancy cost per year, 25,000 sf (rent + NNN)",
+  "low": 420000,
+  "mid": 585000,
+  "high": 723000,
+  "unit": "USD per year",
+  "source_ids": [
+   "C52",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "California minimum wage (2026 -> 1 Jan 2027)",
+  "low": 16.9,
+  "mid": 17.4,
+  "high": 17.4,
+  "unit": "USD per hour",
+  "source_ids": [
+   "C24"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Bay Area city minimum wages 2026 (Alameda / Palo Alto / San Francisco)",
+  "low": 17.46,
+  "mid": 18.7,
+  "high": 19.61,
+  "unit": "USD per hour",
+  "source_ids": [
+   "C25",
+   "C26"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Front-desk / recreation worker wage, SF metro (P10 / median / P90)",
+  "low": 18.26,
+  "mid": 22.26,
+  "high": 29.77,
+  "unit": "USD per hour",
+  "source_ids": [
+   "C28"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Coach base pay, SF metro (P25 / median / P75)",
+  "low": 43950,
+  "mid": 54770,
+  "high": 73270,
+  "unit": "USD per year",
+  "source_ids": [
+   "C29"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "General manager salary",
+  "low": 95000,
+  "mid": 130000,
+  "high": 175000,
+  "unit": "USD per year",
+  "source_ids": [
+   "C51",
+   "C27"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Employer burden (payroll tax, workers' comp, benefits)",
+  "low": 12,
+  "mid": 20,
+  "high": 30,
+  "unit": "% of wages",
+  "source_ids": [
+   "C50",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Electricity rate, PG&E small commercial B-1 bundled (avg / avg / summer peak)",
+  "low": 0.415,
+  "mid": 0.415,
+  "high": 0.478,
+  "unit": "USD per kWh",
+  "source_ids": [
+   "C30"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Electricity cost per year, ~25,000 sf hall",
+  "low": 104000,
+  "mid": 145000,
+  "high": 215000,
+  "unit": "USD per year",
+  "source_ids": [
+   "C30",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Insurance (GL + property + umbrella, excl. workers' comp)",
+  "low": 20000,
+  "mid": 35000,
+  "high": 60000,
+  "unit": "USD per year",
+  "source_ids": [
+   "C34",
+   "C35",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Card processing",
+  "low": 2.7,
+  "mid": 2.9,
+  "high": 3.5,
+  "unit": "% of card revenue",
+  "source_ids": [
+   "C49"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Booking / club-management software",
+  "low": 199,
+  "mid": 499,
+  "high": 599,
+  "unit": "USD per month",
+  "source_ids": [
+   "C31",
+   "C32",
+   "C33"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "AI replay camera subscription (MATCHi TV)",
+  "low": 25,
+  "mid": 25,
+  "high": 25,
+  "unit": "GBP per court per month",
+  "source_ids": [
+   "C48"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Court rental, US secondary markets (Texas)",
+  "low": 25,
+  "mid": 45,
+  "high": 60,
+  "unit": "USD per court-hour",
+  "source_ids": [
+   "C41",
+   "C42"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Court rental, premium metros (SF / LA / NYC / Miami)",
+  "low": 100,
+  "mid": 140,
+  "high": 200,
+  "unit": "USD per court-hour",
+  "source_ids": [
+   "C36",
+   "C37",
+   "C38",
+   "C40"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Bay Area per-player fee (member / open-play member / non-member)",
+  "low": 30,
+  "mid": 37.5,
+  "high": 52.5,
+  "unit": "USD per person per session",
+  "source_ids": [
+   "C36"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Membership, standard tier",
+  "low": 65,
+  "mid": 125,
+  "high": 150,
+  "unit": "USD per month",
+  "source_ids": [
+   "C36",
+   "C37",
+   "C40",
+   "C41"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Membership, unlimited / premium tier",
+  "low": 225,
+  "mid": 300,
+  "high": 319,
+  "unit": "USD per month",
+  "source_ids": [
+   "C36",
+   "C40"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Initiation fee",
+  "low": 0,
+  "mid": 0,
+  "high": 490,
+  "unit": "USD one-off",
+  "source_ids": [
+   "C37"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Booking revenue per court per month, top-performing clubs (global)",
+  "low": 3531,
+  "mid": 3531,
+  "high": 3531,
+  "unit": "EUR per court per month",
+  "source_ids": [
+   "C43"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Booking revenue per court per month, bottom-performing clubs (global)",
+  "low": 736,
+  "mid": 736,
+  "high": 736,
+  "unit": "EUR per court per month",
+  "source_ids": [
+   "C43"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Utilisation of bookable court hours",
+  "low": 30,
+  "mid": 45,
+  "high": 60,
+  "unit": "%",
+  "source_ids": [
+   "C44",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Revenue per court per year, US (vendor/consultant claims)",
+  "low": 80000,
+  "mid": 120000,
+  "high": 250000,
+  "unit": "USD per court per year",
+  "source_ids": [
+   "C44"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Court-related revenue per court per year, Bay Area model",
+  "low": 115000.0,
+  "mid": 234000.0,
+  "high": 394000.0,
+  "unit": "USD per court per year",
+  "source_ids": [
+   "C36",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "EBITDA margin, fitness clubs (HFA 2024 average)",
+  "low": 23.6,
+  "mid": 23.6,
+  "high": 23.6,
+  "unit": "%",
+  "source_ids": [
+   "C45"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "EBITDA margin, single padel club (modelling range)",
+  "low": 5,
+  "mid": 18,
+  "high": 30,
+  "unit": "%",
+  "source_ids": [
+   "C51",
+   "C45"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Break-even / payback claim",
+  "low": 24,
+  "mid": 30,
+  "high": 36,
+  "unit": "months",
+  "source_ids": [
+   "C44"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Annual member retention, fitness clubs (HFA 2024)",
+  "low": 66.4,
+  "mid": 66.4,
+  "high": 66.4,
+  "unit": "%",
+  "source_ids": [
+   "C45"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Annual churn, US consumer panel (2025 / 2025 / 2024)",
+  "low": 7.1,
+  "mid": 7.1,
+  "high": 10.2,
+  "unit": "%",
+  "source_ids": [
+   "C46"
+  ],
+  "basis": "Published price"
+ },
+ {
+  "line": "Monthly member churn (modelling range)",
+  "low": 2.5,
+  "mid": 4.0,
+  "high": 7.0,
+  "unit": "% per month",
+  "source_ids": [
+   "C45",
+   "C46",
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Customer acquisition cost per member",
+  "low": 60,
+  "mid": 125,
+  "high": 250,
+  "unit": "USD per member",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ },
+ {
+  "line": "Lifetime value per member",
+  "low": 1500,
+  "mid": 2625,
+  "high": 4200,
+  "unit": "USD per member",
+  "source_ids": [
+   "C51"
+  ],
+  "basis": "Estimate"
+ }
+]

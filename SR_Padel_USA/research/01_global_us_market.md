@@ -93,7 +93,7 @@ GB context for the US: Britain went from 870 to 2,445 courts in under two years 
 | Padel Browser (Texas post) | 2026 | 1,564 | 401 | — | tracked = open + announced | [E] [S02] |
 
 - **Working number for the deck:** ~1,300 open courts in ~335–350 open clubs across 38 states at end-October 2026 [U06]. The USPA "just over 1,000 courts in 31 states" is the official federation figure but is dated April 2026 [U01].
-- **Growth [D]:** 688 (Q2 2025, Misitrano) → ~1,000 (Apr 2026, USPA) → 1,305 (Oct 2026, Padel Browser). Across different sources this is roughly +90% in ~16 months; Misitrano's own like-for-like figure is +51% YoY to Q2 2025 [U05]. Treat the cross-source growth rate as indicative only.
+- **Growth [D]:** 688 (Q2 2025, Misitrano) → ~1,000 (Apr 2026, USPA) → 1,305 (Oct 2026, Padel Browser). Across different sources this is roughly +90% in ~16–17 months; Misitrano's own like-for-like figure is +51% YoY to Q2 2025 [U05]. Treat the cross-source growth rate as indicative only.
 - **States with no padel (Padel Browser):** Alabama, Alaska, Delaware, Hawaii, Maine, Mississippi, Nebraska, New Hampshire, North Dakota, South Dakota, Wyoming [U06].
 - **Concentration:** Florida, Texas, California and New York hold 847 of 1,305 open courts (65%); Florida alone 373 (29%) [U06].
 - **Projections [P]:** USPA release: 10,000 courts and 10 million+ players by 2030 [U01]. The Padel Paper attributes 20,000 courts / 15 million players by 2030 to USPA [U08]. Misitrano: 6,800 courts by 2030 "if" the right investments are made [U05]. A casino-affiliate article cites 30,000 (discard). See C6.
@@ -217,11 +217,11 @@ Populations are Census Vintage 2025 (1 July 2025) MSA estimates as relayed by a 
 |---|---|---|---|---|---|---|
 | **Miami** | ≥214 (Miami-Dade County only; Broward + Palm Beach n/r). Florida total 373. | 38 (Miami-Dade) | Padel Browser [M01] | n/r — below 7.90M (not in the top five) [M07] | **>27** (lower bound: 214 / 7.90M; true value higher on both numerator and denominator) | n/r |
 | **Houston** | 87–90 | 21 | Padel Browser, Greater Houston [M02] | 7,904,627 | **11.0–11.4** | n/r |
-| **Austin** | 51 (68 incl. pipeline) | 8 (11 incl. pipeline) | Padel Browser [S02] | n/r — below 7.90M | **>6.5** lower bound; true value clearly higher | n/r |
-| **San Diego** | 44 | 7 | SDBJ citing Playtomic, undated [M06] | n/r — below 7.90M | **>5.6** lower bound; true value clearly higher | n/r |
+| **Austin** | 51 (68 incl. pipeline) | 8 (11 incl. pipeline) | Padel Browser [S02] | n/r — below 7.90M | **>6.4** lower bound (51 / 7.90M); true value clearly higher | n/r |
+| **San Diego** | 44 | 7 | SDBJ citing Playtomic, undated [M06] | n/r — below 7.90M | **>5.5** lower bound (44 / 7.90M); true value clearly higher | n/r |
 | **New York** | ~66–106 (NY State 66–80, incl. upstate, + NJ 26) | NY 23–27, NJ 8 | Padel Browser / CourtSource, state-level proxies [S03][S04][U06] | ~20.1 million | **~3.3–5.3** | n/r |
-| **Phoenix** | ~17–25 (Conquer Tempe 5–8, Mesa/East Valley 2 clubs / 11 courts, Camelback 1–2) | ~3–5 | Padel Browser / Axios [M05][B03] | 5,228,938 | **~3.3–4.8** | n/r |
-| **Los Angeles** | ≤49 (CourtSource LA city guide: 17 venues / 49 courts, broad definition); Padel Browser: 12 clubs in Greater LA, court total n/r | 12 | [S04][S01] | >10 million (only MSA besides New York above 10M) | **<4.9** | n/r |
+| **Phoenix** | ~12–21 (Mesa/East Valley guide: 2 clubs / 11 courts, which may already include Conquer Tempe at 5–8; Camelback 1–2) | ~3–5 | Padel Browser / Axios [M05][B03] | 5,228,938 | **~2.3–4.0** | n/r |
+| **Los Angeles** | ~31–49. Upper: CourtSource LA city guide, 17 venues / 49 courts, broad definition. Lower-end cross-check [D]: California 102 open courts minus San Diego 44 minus Bay Area ~27 leaves ~31 for Los Angeles and the rest of the state (mixed sources and dates). Padel Browser: 12 clubs in Greater LA, court total n/r | 12 | [S04][S01][U06] | >10 million (only MSA besides New York above 10M) | **<3.1–4.9** (upper bounds, because population exceeds 10M) | n/r |
 | **SF Bay Area** (SF–Oakland–Fremont MSA) | ~17–21 (Treasure Island 6, Dogpatch 2, Park Padel Oyster Point 6, Embarcadero 3; San Rafael 4 unverified). San Jose MSA adds Sunnyvale 4 + Bay Padel San Jose 6 (status disputed). | 4–5 (+2 in San Jose MSA) | Project notes from Padel Browser / Playtomic listings + Padel Browser [M08] | 4,630,041 (San Jose MSA n/r) | **~3.7–4.5** | n/r |
 | **Chicago** | ~15–40 (city clubs listed: 3 + 7 + 5 courts; Illinois 9 venues / 40 courts) | 5 city clubs (Apr 2026); 9 statewide | Padel Browser / CourtSource [M04][S04] | 9,434,123 | **~1.6–4.2** | n/r |
 | **Dallas–Fort Worth** | 21 | 7 | Padel Browser [M03] | 8,477,157 | **2.5** | n/r |
@@ -233,7 +233,7 @@ Populations are Census Vintage 2025 (1 July 2025) MSA estimates as relayed by a 
 - **Miami is in a different league.** Miami-Dade alone has more open courts (~214) than the whole of California (102) [M01][U06]. Even on the most conservative denominator it exceeds 27 courts per million.
 - **Houston is second** at ~11 courts per million, with many small clubs (4.3 courts per club versus Austin's 6.4) and "little left under construction" [M02].
 - **Austin and San Diego** sit above the big coastal metros even on worst-case denominators.
-- **New York, Los Angeles, SF Bay Area, Phoenix, Chicago, DFW** all sit in a 2–5 courts-per-million band — an order of magnitude below Miami.
+- **New York, Los Angeles, SF Bay Area, Phoenix, Chicago, DFW** all sit in a roughly 1.6–5 courts-per-million band — an order of magnitude below Miami.
 - **SF–Oakland at ~4 courts per million** is in the low-density group, with very high incomes and only two meaningful operators (Bay Padel, Park Padel) [M08].
 
 ### 4.3 Proposed scoring method (transparent, reproducible)
@@ -253,7 +253,7 @@ Formula: `score_i = Σ_k w_k × norm_k(x_ik)`, with `norm = (x − min)/(max −
 
 A separate **saturation flag** (not a score): raise it when two of three hold — density above ~10 courts per million; pipeline above 20% of open stock with stalled projects; at least one closure or rebrand in the last 24 months.
 
-**Provisional supply-only ranking** (indicator 1 alone; lower density = more whitespace): DFW → Chicago → Phoenix / SF Bay / Los Angeles / New York (overlapping ranges) → San Diego → Austin → Houston → Miami. This is not an attractiveness ranking: low density can also mean weak demand (Chicago and DFW have climate and culture headwinds, Miami and Houston have large Latin American and Spanish-speaking player communities).
+**Provisional supply-only ranking** (indicator 1 alone; lower density = more whitespace): DFW → Chicago / Phoenix → SF Bay / Los Angeles / New York (overlapping ranges) → San Diego → Austin → Houston → Miami. This is not an attractiveness ranking: low density can also mean weak demand (Chicago and DFW have climate and culture headwinds, Miami and Houston have large Latin American and Spanish-speaking player communities).
 
 ---
 
@@ -275,7 +275,7 @@ A separate **saturation flag** (not a score): raise it when two of three hold �
 | | **Houston** | ~11 courts per million; 21 small clubs; pipeline has dried up [M02] |
 | | **Austin** | 51 open + 17 pipeline courts in a mid-sized metro; first branded closure (Sensa) [S02][U13] |
 | **Developing — competitive but not full** | San Diego, New York (Brooklyn cluster; one Greenpoint closure) | [M06][S03][U14] |
-| **Early / under-supplied on density** | **SF Bay Area**, Los Angeles, Phoenix, Chicago, Dallas–Fort Worth | 2–5 courts per million [section 4.1] |
+| **Early / under-supplied on density** | **SF Bay Area**, Los Angeles, Phoenix, Chicago, Dallas–Fort Worth | ~1.6–5 courts per million [section 4.1] |
 
 "Saturation" here is relative. No US metro shows Swedish-style distress, and no saturation threshold in courts per million was verified from a primary source in this session.
 
