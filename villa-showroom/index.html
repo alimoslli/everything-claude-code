@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<title>Villa in Madinaty</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="claude:search" content="Walk-through 3D model of a standalone villa in Madinaty, New Cairo, presented by Fares Mousselli: exterior, two floor plans, every room, day to night." />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="Walk through a standalone villa in Madinaty, New Cairo, room by room. Presented by Fares Mousselli." />
+<meta name="theme-color" content="#14171a" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@300;400;500&family=Tajawal:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/app.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/app.css">
+</head>
+<body>
+<div id="app" class="app is-intro">
+  <div id="stage" class="stage" tabindex="0" aria-label="3D model of the house"></div>
+  <div class="shade" aria-hidden="true"></div>
+
+  <header class="bar">
+    <span class="mark" data-t="agent"></span>
+    <nav class="levels" aria-label="View">
+      <button type="button" data-view="outside" data-c="outside"></button>
+      <button type="button" data-view="ground" data-c="ground"></button>
+      <button type="button" data-view="first" data-c="first"></button>
+    </nav>
+    <div class="bar-end">
+      <button type="button" class="text-btn" id="open-details" data-c="details"></button>
+      <button type="button" class="text-btn lang" id="lang" data-c="lang"></button>
+      <button type="button" class="cta" id="open-request" data-c="request"></button>
+    </div>
+  </header>
+
+  <section class="intro" id="intro">
+    <p class="intro-place" data-t="place"></p>
+    <h1 class="intro-title" data-t="title"></h1>
+    <p class="intro-line" data-t="statement"></p>
+    <button type="button" class="enter" id="enter" data-c="enter"></button>
+    <p class="intro-note" data-c="modelNote"></p>
+  </section>
+
+  <aside class="rooms" id="rooms" aria-label="Rooms"><ol id="room-list"></ol></aside>
+
+  <div class="here" id="here" hidden>
+    <button type="button" class="round" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <div class="here-text"><span class="here-floor" id="here-floor"></span><strong class="here-name" id="here-name" aria-live="polite"></strong></div>
+    <button type="button" class="round" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+    <button type="button" class="text-btn back" id="back" data-c="backToPlan"></button>
+  </div>
+
+  <footer class="foot">
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <label class="light">
+      <span data-c="day"></span>
+      <input type="range" id="light" min="0" max="100" value="72" />
+      <span data-c="night"></span>
+    </label>
+  </footer>
+
+  <dialog class="sheet" id="details">
+    <button type="button" class="sheet-close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 data-c="houseTitle"></h2>
+    <dl class="facts" id="facts"></dl>
+    <h3 data-c="aboutTitle"></h3>
+    <p class="sheet-body" data-c="about"></p>
+  </dialog>
+
+  <dialog class="sheet" id="request">
+    <button type="button" class="sheet-close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 data-c="requestTitle"></h2>
+    <p class="sheet-body" data-c="requestIntro"></p>
+    <form id="request-form" novalidate>
+      <label><span data-c="name"></span><input name="name" autocomplete="name" /></label>
+      <label><span data-c="phone"></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" /></label>
+      <label><span data-c="when"></span><input name="when" /></label>
+      <label><span><span data-c="message"></span> <em data-c="optional"></em></span><textarea name="message" rows="3"></textarea></label>
+      <p class="form-note" id="form-note" role="status"></p>
+      <div class="form-actions" id="form-actions"></div>
+      <textarea class="request-text" id="request-text" readonly hidden rows="6"></textarea>
+    </form>
+  </dialog>
+
+  <button type="button" class="cta solid photos-btn" id="open-photos" hidden></button>
+
+  <dialog class="viewer" id="photos" aria-label="Photographs">
+    <button type="button" class="sheet-close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <img id="photo" alt="" />
+    <button type="button" class="round viewer-prev" id="photo-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <button type="button" class="round viewer-next" id="photo-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+    <p class="viewer-cap"><strong id="photo-room"></strong><span id="photo-count"></span><span data-c="credit"></span></p>
+  </dialog>
+
+  <p class="fallback" id="fallback" hidden></p>
+</div>
+</body>
+</html>
