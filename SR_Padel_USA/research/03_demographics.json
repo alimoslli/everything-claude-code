@@ -1,0 +1,137 @@
+[
+  {
+    "city": "San Francisco",
+    "population": 826079,
+    "median_household_income": 140970,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/sanfranciscocitycalifornia/INC110222",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Oakland",
+    "population": 440838,
+    "median_household_income": 101600,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/oaklandcitycalifornia/INC110222",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Fremont",
+    "population": 226442,
+    "median_household_income": 181506,
+    "source_url": "https://www.census.gov/quickfacts/fremontcitycalifornia",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Hayward",
+    "population": 157113,
+    "median_household_income": 113318,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/haywardcitycalifornia/INC110219",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Dublin",
+    "population": 71602,
+    "median_household_income": 214385,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/dublincitycalifornia/PST045225",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Pleasanton",
+    "population": 74556,
+    "median_household_income": 190124,
+    "source_url": "https://www.census.gov/quickfacts/pleasantoncitycalifornia",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": "2020 Census count 79,871",
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "San Ramon",
+    "population": 86209,
+    "median_household_income": 196161,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/pleasantoncitycalifornia,sanramoncitycalifornia/PST040223",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Livermore",
+    "population": 83457,
+    "median_household_income": 160775,
+    "source_url": "https://www.census.gov/quickfacts/livermorecitycalifornia",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "San Leandro",
+    "population": 85353,
+    "median_household_income": 101420,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/sanleandrocitycalifornia/INC110224",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "San Jose",
+    "population": 989814,
+    "median_household_income": 146427,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/sanjosecitycalifornia/INC110223",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Santa Clara",
+    "population": null,
+    "median_household_income": null,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/santaclaracitycalifornia,redwoodcitycitycalifornia/POP060210",
+    "data_period": "NOT RETRIEVED",
+    "note": "Search budget exhausted before this city was retrieved; do not fill from memory. Santa Clara COUNTY (not city): 1,914,391 pop (V2025), $164,281 MHI (2020-2024).",
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Sunnyvale",
+    "population": null,
+    "median_household_income": null,
+    "source_url": null,
+    "data_period": "NOT RETRIEVED",
+    "note": "Search budget exhausted before this city was retrieved; QuickFacts page exists but URL was not returned by search.",
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Redwood City",
+    "population": 82982,
+    "median_household_income": 150840,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/santaclaracitycalifornia,redwoodcitycitycalifornia/POP060210",
+    "data_period": "OLDER VINTAGE: population estimate July 1, 2024 (V2024); median household income 2019-2023 ACS 5-year, 2023 dollars",
+    "note": "Not comparable with the 2024-dollar rows; 2020 Census count 84,292. Refresh needed.",
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "San Mateo",
+    "population": 103337,
+    "median_household_income": 153504,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/sanmateocitycalifornia/INC110223",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  },
+  {
+    "city": "Walnut Creek",
+    "population": 70012,
+    "median_household_income": 130432,
+    "source_url": "https://www.census.gov/quickfacts/fact/table/walnutcreekcitycalifornia/PST045224",
+    "data_period": "Population estimate July 1, 2025 (V2025); median household income 2020-2024 ACS 5-year, 2024 dollars",
+    "note": null,
+    "retrieval": "Values read from WebSearch summaries of census.gov QuickFacts (census.gov itself was not reachable by direct fetch); confidence Medium - re-check on the live page before publication"
+  }
+]
