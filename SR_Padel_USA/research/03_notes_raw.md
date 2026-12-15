@@ -7,3 +7,27 @@
 - Bay Padel San Jose: 92 S Montgomery St (Google Downtown West/Creekside), 6 outdoor, soft opening est July 11 2026
 - Taktika Sunnyvale; Diablo Padel Oakland indoor; Oakland padel Embarcadero Cove; SJC Tennis padel; San Jose Swim & Racquet Club (Campbell)
 - Aggregators: 38 clubs/148 courts CA Q2 2026 (simplepadel); 44 clubs/28 cities (padelbrowser); 39 venues 67 confirmed courts (courtsource)
+
+## Run 2 notes (2026-12-15) - WebFetch still blocked (baypadel.us, parkpadel.com, padelbrowser.com ENOTFOUND); WebSearch snippets only
+- Oakland Padel: 2102 Dennison St, Embarcadero Cove, 2 lighted outdoor, $75/court/hr no membership, 24/7 code access, target Nov 11 2026 -> homepage "Opening in December" (padelbrowser listing/blog)
+- Diablo Padel: Oakland, address TBA, 6 indoor planned, 30ft ceilings, cafe/sauna/lockers/table tennis; "Opening 2027"; founding memberships sold out; waitlist diablopadel.com
+- Flyte Racquet Club: 440 Smith Ranch Rd San Rafael, 4 padel courts (indoor+outdoor?) per padelbrowser - VERIFY
+- Bay Padel TI: expansion +2 padel (to 8 padel + 8 pickleball) in Hangar 3 - VERIFY
+- Bay Padel Dogpatch 1070 Maryland St Pier 70, 2 indoor
+- Bay Padel Sunnyvale 1365 Geneva Dr, 4 indoor, 7am-11pm, (408) 480-9851
+- Bay Padel San Jose 92 S Montgomery St, 6 outdoor, status conflict (opening soon vs open); NBC Bay Area article exists
+- Park Padel Embarcadero: 3 outdoor per Playtomic; West Sacramento 4-court outdoor planned (not Bay Area)
+- Taktika x Lifetime Activities pop-up court at Sunnyvale Tennis Center - VERIFY status
+- padeldir lists Bay Club Fremont (1 outdoor) / Bay Club Courtside / Napa Valley Paddle - low-quality directory, likely NOT padel
+- Tri-Valley: no padel found in first search
+- Bay Padel San Jose: soft open Jul 11 2026 at 87 Barack Obama Blvd (Creekside Socials) per thesanjoseblog + sanjoseca.gov news 7415; full ops Sept; hours 7-23 wkdy, 8-20 wkend (padelcourtsfinder); grand opening Sep 12 (courtsource) vs Oct 24 2026 event (sweatpals); address conflict 92 S Montgomery St (padelbrowser)
+- Bay Padel Dogpatch: outdoor expansion soft opening Sat Oct 3 (2026 inferred) - 4 outdoor padel + 7 outdoor pickleball at 1070 Maryland St (funcheap); + 2 indoor = 6 padel? earlier funcheap: 4 new padel + 6 outdoor pickleball at Building 12 target Oct 2025
+- Bay Padel TI: opened Sept 2023 Hangar 3; 6 padel + 7 pickleball; planned +2 padel -> 8 (funcheap) status unverified
+- Park Padel Embarcadero: 3 outdoor (Playtomic), hours 9-21; price conflict: $40pp/hr 2023 launch ($28 member); $100/court-hr Aug 2025 (embarcaderoplaza.com); members from $16-20, non-members $25-40 pp (padelbrowser); Premier $120/mo; multi-club $85/mo offpeak? (Playtomic)
+- Park Padel Oyster Point: 6 indoor, 28ft ceilings, lounge, lockers, hot showers; hours M-F 9-22, Sa-Su 8-20 (Playtomic); Academy Foundation/Development/Performance courses; clinics $35-60; coaching@parkpadel.com
+- Flyte: 4 padel, 7 indoor + 16 outdoor pickleball, 6 outdoor tennis (PlaySight PR June 2026); padel clinics $40-50; (805) 463-5983; flytemarin.com
+- Sunnyvale Tennis Center pop-up padel (Lifetime Activities x Taktika): 1 court, $40/hr resident $44 non-res, 90 min max, racket rental $5; temporary; status unverified
+- Diablo Padel: diablopadel.com "Sold out. Join the waitlist"; East Bay 2027; pricing unpublished; hello@diablopadel.com (padelbrowser read 9 Nov 2026)
+- Oakland Padel: padelcourtsfinder says soft opening Nov 1; padelbrowser Nov 11 -> "Opening in December"
+- No padel found: Tri-Valley, Walnut Creek, Berkeley, Alameda, Emeryville, San Leandro, Hayward, Fremont, Peninsula south of SSF (RWC, San Mateo, Palo Alto), Napa, Sonoma; planning agendas search no Bay Area hits; no national chain (Padel Haus/Ultra/Reserve/Ballers/Epic) Bay Area announcement found
+- WebFetch blocked for ALL hosts tried (census.gov, playtomic.com, diablopadel.com, thesanjoseblog.com)
