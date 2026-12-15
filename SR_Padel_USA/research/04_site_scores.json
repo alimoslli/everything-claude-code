@@ -1,0 +1,262 @@
+{
+  "weights": {
+    "population_density": 8,
+    "household_income": 15,
+    "drive_time_access": 12,
+    "competitor_proximity": 15,
+    "parking": 8,
+    "rent": 12,
+    "building_suitability": 12,
+    "zoning_feasibility": 13,
+    "expansion_potential": 5
+  },
+  "scale": "1-5, 5 = most favourable for SR Padel (for rent and competitor_proximity, 5 = cheapest / least competition)",
+  "weighted_score_formula": "sum(weight*score)/100",
+  "submarkets": [
+    {
+      "name": "Livermore (Tri-Valley East, I-580)",
+      "scores": {
+        "population_density": 2,
+        "household_income": 4,
+        "drive_time_access": 3,
+        "competitor_proximity": 5,
+        "parking": 4,
+        "rent": 5,
+        "building_suitability": 5,
+        "zoning_feasibility": 4,
+        "expansion_potential": 4
+      },
+      "weighted_score": 4.11,
+      "justification": {
+        "population_density": "Lowest density of the set; catchment relies on drawing Dublin/Pleasanton/San Ramon along I-580. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "household_income": "High-income suburb, slightly below Dublin/Pleasanton/San Ramon. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "drive_time_access": "On I-580 but at the eastern edge of the Bay Area; ~10-15 min from Dublin/Pleasanton, long drive from the urban core (analyst estimate).",
+        "competitor_proximity": "No padel club found in Tri-Valley in project competitor scan (03_notes_raw.md); note Pickleball Kingdom 8-court indoor club approved June 2026 as adjacent-racquet competitor (R24).",
+        "parking": "Suburban industrial parks, generally surface-parked; ratios to confirm per site.",
+        "rent": "Cheapest verified ask at right size: 6567 Brisa St $34,800/mo for 33,143 sf (~$1.05/sf/mo) (R30); CBRE Tri-Valley avg $1.19 NNN in Q4 2025 (R14).",
+        "building_suitability": "Two listings at 24 ft clear in the 30-33k sf band (6567 Brisa St, Prologis Park Livermore 3) (R30, R31).",
+        "zoning_feasibility": "CUP required but well-trodden: Dec 2024 staff report says PC 'previously approved other CUPs for indoor commercial recreation in industrial buildings' (I-3 batting facility); Pickleball Kingdom CUP approved 4-0 (R24, R25).",
+        "expansion_potential": "Tri-Valley vacancy 10.0% (Lee Q3 2026) = landlord flexibility; larger buildings available (R12)."
+      },
+      "risks": "Demand risk: thinner, more car-dependent catchment; a flagship here is less visible to SF/Silicon Valley players. Institutional landlord (Prologis) may refuse assembly use."
+    },
+    {
+      "name": "Dublin / Pleasanton / San Ramon (Tri-Valley West, I-580/I-680)",
+      "scores": {
+        "population_density": 3,
+        "household_income": 5,
+        "drive_time_access": 4,
+        "competitor_proximity": 5,
+        "parking": 4,
+        "rent": 3,
+        "building_suitability": 2,
+        "zoning_feasibility": 4,
+        "expansion_potential": 3
+      },
+      "weighted_score": 3.81,
+      "justification": {
+        "population_density": "Medium suburban density; strong family/tech-commuter base. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "household_income": "Among the highest household incomes in the Bay Area. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "drive_time_access": "I-580/I-680 interchange + two BART stations; central to Tri-Valley and reachable from Fremont/Walnut Creek corridors (analyst estimate).",
+        "competitor_proximity": "No padel club found in Tri-Valley (03_notes_raw.md) - clearest white space among affluent submarkets.",
+        "parking": "Flex/R&D parks typically have higher parking ratios than pure warehouse; confirm per site.",
+        "rent": "Dublin flex asks $22.20-$25.20/sf/yr (~$1.85-$2.10/sf/mo) on Sierra Ct/Sierra Ln listings (search snippets) - above East Bay warehouse average $1.43-$1.60 (R06, R09).",
+        "building_suitability": "Weak: most Dublin/Pleasanton/San Ramon listings found are 16-20 ft clear; only 5990-5996 Gleason Dr reaches 22 ft (6.7 m) (R33).",
+        "zoning_feasibility": "Dublin is the most permissive city found: Indoor Recreational Facility allowed in M-P/M-1/M-2 by ministerial Zoning Clearance or Minor Use Permit (DMC Ch. 8.70) (R18). Pleasanton status unconfirmed (Table 18.44.080 / PUDs) (R19).",
+        "expansion_potential": "Limited stock of tall buildings restricts both first site and later expansion."
+      },
+      "risks": "Building risk dominates: may not find >=24 ft clear at 22-30k sf; marginal 22 ft buildings need a laser survey of lowest obstruction. Pleasanton/San Ramon zoning not confirmed."
+    },
+    {
+      "name": "Fremont / Newark (I-880 South)",
+      "scores": {
+        "population_density": 4,
+        "household_income": 5,
+        "drive_time_access": 4,
+        "competitor_proximity": 4,
+        "parking": 3,
+        "rent": 3,
+        "building_suitability": 4,
+        "zoning_feasibility": 2,
+        "expansion_potential": 3
+      },
+      "weighted_score": 3.64,
+      "justification": {
+        "population_density": "Large city (4th largest in Bay Area) with medium density. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "household_income": "Very high household income; large tech workforce and international community familiar with racquet sports. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "drive_time_access": "I-880/I-680 + Warm Springs BART; bridges East Bay and Silicon Valley catchments (analyst estimate).",
+        "competitor_proximity": "No verified padel club in Fremont (a directory entry for Bay Club Fremont is flagged unreliable in 03_notes_raw.md); Bay Padel Sunnyvale/San Jose are the nearest.",
+        "parking": "Industrial/manufacturing parks; parking ratios to confirm - traffic study was required in the badminton precedent (R23).",
+        "rent": "Asks $17.40-$19.80/sf/yr (~$1.45-$1.65/sf/mo) (R36, R39); Kidder shows Fremont/Newark ~$1.71; C&W notes newer listings $1.95-$2.25 (R06, R08).",
+        "building_suitability": "Several 24 ft clear options at 23-25k sf (45388 Warm Springs, 2700-2728 Prune Ave, 48541 Warm Springs) (R36-R38).",
+        "zoning_feasibility": "Hardest precedent found: CUP for indoor badminton in an industrial zone took ~1 year and was described as the first of its kind (R23); use table 18.50.090 status not confirmed (R20).",
+        "expansion_potential": "48541 Warm Springs offers 10,000-61,340 sf divisible (R38)."
+      },
+      "risks": "Entitlement duration and outcome risk (industrial-land protection); rent while waiting for CUP."
+    },
+    {
+      "name": "Hayward (I-880 Central)",
+      "scores": {
+        "population_density": 4,
+        "household_income": 3,
+        "drive_time_access": 4,
+        "competitor_proximity": 4,
+        "parking": 2,
+        "rent": 4,
+        "building_suitability": 5,
+        "zoning_feasibility": 3,
+        "expansion_potential": 3
+      },
+      "weighted_score": 3.63,
+      "justification": {
+        "population_density": "Dense mid-county population along I-880. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "household_income": "Middle household income for the Bay Area; affluent pockets reachable via SR-92 (Peninsula) and Castro Valley. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "drive_time_access": "I-880 + SR-92 San Mateo Bridge gives access to both East Bay and mid-Peninsula (analyst estimate).",
+        "competitor_proximity": "No padel club found in Hayward; Diablo Padel (Oakland, 6 indoor, 2027) is the nearest planned East Bay competitor (03_notes_raw.md).",
+        "parking": "Truck-oriented distribution parks with low car-parking ratios and shared truck courts.",
+        "rent": "Asks $1.20/sf/mo NNN (Eichler St) and $1.38/sf/mo (Hayman St) (R41, R42); below Kidder East Bay average $1.60 (R06).",
+        "building_suitability": "Best height found: 2263-2277 National Ave 25,784 sf at 24-28 ft; Eichler St 24,000 sf at 22-24 ft (R40, R41).",
+        "zoning_feasibility": "Table 10-1.1603 has a 'Recreational Facility' row with P/AUP/CUP codes, but the IL/IG/IP cells were not retrieved (R21) - neutral score.",
+        "expansion_potential": "Large industrial base (East Bay vacancy 8.3-10.0%) (R06)."
+      },
+      "risks": "Brand/positioning risk for a premium flagship in a logistics district; parking conflicts with trucks; zoning path unconfirmed."
+    },
+    {
+      "name": "Oakland (Coliseum / East Oakland, I-880)",
+      "scores": {
+        "population_density": 5,
+        "household_income": 2,
+        "drive_time_access": 4,
+        "competitor_proximity": 2,
+        "parking": 3,
+        "rent": 5,
+        "building_suitability": 5,
+        "zoning_feasibility": 3,
+        "expansion_potential": 4
+      },
+      "weighted_score": 3.51,
+      "justification": {
+        "population_density": "Highest population density in the East Bay. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "household_income": "Citywide income is mid-range and the Coliseum area is lower-income, although Oakland hills/Alameda/Piedmont are affluent. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "drive_time_access": "I-880 + Coliseum BART; central East Bay (analyst estimate).",
+        "competitor_proximity": "Diablo Padel plans 6 indoor courts in Oakland for 2027 with founding memberships sold out; Oakland Padel (2 outdoor) opening Dec 2026; Bay Padel Treasure Island across the bridge (03_notes_raw.md).",
+        "parking": "Multi-tenant park; parking count not shown.",
+        "rent": "Lowest asks found: $0.90-$0.95/sf/mo at 6195-6201 Coliseum Way (R46).",
+        "building_suitability": "24 ft clear, ESFR sprinklers, LED, units 19,000-39,830 sf (R46).",
+        "zoning_feasibility": "Snippet indicates CUP for 'entertainment, educational and athletic uses'; Ch. 17.73 table row not retrieved; 2025 CUP-streamlining amendments pending (R27).",
+        "expansion_potential": "11,503-140,822 sf available in the same park (R46)."
+      },
+      "risks": "Direct head-to-head with a funded local first mover (Diablo Padel); security/perception risk for evening play; Oakland permitting timelines."
+    },
+    {
+      "name": "San Jose (North / Central)",
+      "scores": {
+        "population_density": 5,
+        "household_income": 4,
+        "drive_time_access": 4,
+        "competitor_proximity": 2,
+        "parking": 3,
+        "rent": 3,
+        "building_suitability": 4,
+        "zoning_feasibility": 3,
+        "expansion_potential": 3
+      },
+      "weighted_score": 3.4,
+      "justification": {
+        "population_density": "Largest city in the Bay Area. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "household_income": "High household income. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "drive_time_access": "US-101/I-880/I-280 hub (analyst estimate).",
+        "competitor_proximity": "Bay Padel San Jose (6 outdoor, 2026), Bay Padel Sunnyvale (4 indoor), Taktika and club courts already serve the South Bay (03_notes_raw.md).",
+        "parking": "Mixed; to confirm per site.",
+        "rent": "Asks $1.49/sf/mo NNN (890 Service St) and $0.99 NNN (470 Needles, to verify) vs Silicon Valley warehouse average $1.72 NNN (R47, R48, R10).",
+        "building_suitability": "24 ft clear at 25-30k sf available (R47, R48).",
+        "zoning_feasibility": "Table 20-110 snippet shows 'Recreation, commercial indoor' as conditional (C / GP-dependent) in several industrial districts and prohibited in one (R26) - columns unverified.",
+        "expansion_potential": "Silicon Valley warehouse vacancy only 6.7% (R10) - tighter market."
+      },
+      "risks": "Competitive density in South Bay; San Jose employment-land policies can block non-industrial uses depending on General Plan designation."
+    },
+    {
+      "name": "Peninsula (South San Francisco / San Mateo County) - reference",
+      "scores": {
+        "population_density": 4,
+        "household_income": 5,
+        "drive_time_access": 4,
+        "competitor_proximity": 1,
+        "parking": 2,
+        "rent": 1,
+        "building_suitability": 3,
+        "zoning_feasibility": 4,
+        "expansion_potential": 2
+      },
+      "weighted_score": 2.96,
+      "justification": {
+        "population_density": "Dense corridor. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "household_income": "Very high income. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "drive_time_access": "US-101/I-280; close to SF and SFO (analyst estimate).",
+        "competitor_proximity": "Park Padel Oyster Point (6 indoor, 28 ft ceilings) is in South San Francisco; Bay Padel in SF (03_notes_raw.md, R22).",
+        "parking": "Tight parking in older industrial stock (analyst judgment).",
+        "rent": "Highest asking rent: $1.96/sf/mo NNN (Kidder and CBRE Q3 2026) (R15, R16).",
+        "building_suitability": "Not searched at listing level in this session.",
+        "zoning_feasibility": "Positive precedent: SSF processed a CUP for indoor padel at 550 Eccles Ave (BTP-H district) with a CEQA exemption (R22).",
+        "expansion_potential": "Direct vacancy 7.8%, little large tall product (R15)."
+      },
+      "risks": "Most expensive and already served by an indoor 6-court competitor."
+    },
+    {
+      "name": "San Leandro",
+      "scores": {
+        "population_density": 4,
+        "household_income": 2,
+        "drive_time_access": 4,
+        "competitor_proximity": 3,
+        "parking": 2,
+        "rent": 3,
+        "building_suitability": 4,
+        "zoning_feasibility": 2,
+        "expansion_potential": 2
+      },
+      "weighted_score": 2.91,
+      "justification": {
+        "population_density": "Dense inner East Bay. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "household_income": "Lower-middle household income relative to the set. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "drive_time_access": "I-880/I-580/I-238, BART (analyst estimate).",
+        "competitor_proximity": "Close to planned Diablo Padel and Oakland Padel (03_notes_raw.md).",
+        "parking": "Older industrial stock with limited car parking (analyst judgment).",
+        "rent": "Rates mostly undisclosed (835 Fremont Ave 'TBD'); East Bay averages $1.43-$1.60 (R06, R09).",
+        "building_suitability": "24 ft at 835 Fremont Ave (~25.9k sf incl. office), 23-26 ft at 2300 Polvorosa, 22-24 ft at W Ave 140th (R43-R45).",
+        "zoning_feasibility": "Commercial recreation in IL/IG/IP was contested; assembly-type uses were channelled to (AU) overlay parcels with CUP (Ord. 2012-004) (R28).",
+        "expansion_potential": "Limited."
+      },
+      "risks": "Zoning eligibility is parcel-specific (AU overlay)."
+    },
+    {
+      "name": "Santa Clara / Sunnyvale / Milpitas",
+      "scores": {
+        "population_density": 4,
+        "household_income": 5,
+        "drive_time_access": 4,
+        "competitor_proximity": 1,
+        "parking": 3,
+        "rent": 2,
+        "building_suitability": 2,
+        "zoning_feasibility": 3,
+        "expansion_potential": 2
+      },
+      "weighted_score": 2.91,
+      "justification": {
+        "population_density": "Dense job-rich corridor. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "household_income": "Very high income. [demographics = analyst prior from ACS, NOT re-verified in this session - search budget exhausted]",
+        "drive_time_access": "US-101/SR-237/I-880 (analyst estimate).",
+        "competitor_proximity": "Bay Padel Sunnyvale (4 indoor) and Taktika operate here (03_notes_raw.md).",
+        "parking": "To confirm per site.",
+        "rent": "Silicon Valley direct industrial ask ~$1.83 NNN (R10).",
+        "building_suitability": "No listing with confirmed 24 ft clear in the 20-35k sf band found (950 Yosemite Dr Milpitas 24 ft but size not shown).",
+        "zoning_feasibility": "Not researched; Bay Padel Sunnyvale shows it is feasible - neutral score.",
+        "expansion_potential": "Tight market."
+      },
+      "risks": "Competitor saturation relative to available product."
+    }
+  ],
+  "caveats": "Demographic criteria (population_density, household_income) and drive_time_access are analyst priors not re-sourced in this session because the shared web-search budget was exhausted; replace with ACS 2020-2024 5-year data and drive-time isochrones before using the ranking for a decision. Sensitivity: the four demand criteria together weigh 50%; Livermore leads on supply-side criteria, Dublin/Pleasanton/San Ramon leads on demand-side criteria.",
+  "checked_on": "2026-12-15"
+}
