@@ -53,26 +53,24 @@ The report's own conclusion, as relayed by trade press: the winner is the club t
 
 | Country | Courts | Players | Other | Label | Source |
 |---|---|---|---|---|---|
-| **Spain** | ~17,300 (largest in the world) | n/r | Federation licences 109,040 in 2024 (+8%); record 111,866 announced 2025-11-14. Growth "continuing at a more moderate rate". | [F] licences, [E] courts | [G08][G09] |
-| **Italy** | 10,017 at June 2025 (45% indoor) across 3,716 clubs; 10,220 in FIP 2025 report | n/r | 7,798 courts in 2022 → +29% to 2025 | [F] | [G08][G09] |
-| **Great Britain (LTA)** | 870 (end-2024) → 1,553 (end-2025) → 1,825 (May 2026) → 2,445 (Oct 2026) | 860,000 (end-2025, "played at least once in last year", more than double 2024) → 1,000,000 (May 2026) → 1,500,000 (Oct 2026) | Venues 293 → 559 → 551 → 682 | [F] | [G10][G11] |
-| **Egypt** | ~1,500 | >380,000 amateur players | Not in FIP top 15 by courts. Hosts FIP events (Junior Africa Padel Cup, Alexandria, June 2026). | [E] | [G12] |
-| **UAE** | ~950–1,000 across 320+ venues (secondary sources) | ~250,000 "fans" (unverified) | Dubai alone quoted at "900+ courts / 250+ facilities" by UAE Padel Association leadership (early 2026) versus "400+ courts / 40+ venues" in a property guide — unresolved (C11) | [E]/[OC], low confidence | [G13] |
-| **Sweden** | see 1.4 | 600,000 (FIP, Feb 2024) | — | — | [G16] |
+| **Spain** | ~17,300 (largest in the world) | n/r | Growth described as continuing "at a more moderate rate". Federation licence counts were seen in search extracts but are not in the source register. | [E] | [G02] |
+| **Italy** | 10,017 at June 2025 (45% indoor) across 3,716 clubs; 10,220 in FIP 2025 report | n/r | 7,798 courts in 2022 → +29% to 2025 | [F] | [G07][G02] |
+| **Great Britain (LTA)** | 870 (end-2024) → 1,553 (end-2025) → 1,825 (May 2026) → 2,445 (Oct 2026) | 860,000 (end-2025, "played at least once in last year", more than double 2024) → 1,000,000 (May 2026) → 1,500,000 (Oct 2026) | Venues 293 → 559 → 551 → 682 | [F] | [G08][G09] |
+| **Egypt** | ~1,500 | >380,000 amateur players | Not in FIP top 15 by courts. Hosts FIP events (Junior Africa Padel Cup, Alexandria, June 2026). | [E] | [G10] |
+| **UAE** | ~950–1,000 across 320+ venues (secondary sources) | ~250,000 "fans" (unverified) | Dubai alone quoted at "900+ courts / 250+ facilities" by UAE Padel Association leadership (early 2026) versus "400+ courts / 40+ venues" in a property guide — unresolved (C11) | [E]/[OC], low confidence | [G11] |
+| **Sweden** | see 1.4 | 600,000 (FIP, Feb 2024) | — | — | [G14] |
 
-GB context for the US: Britain went from 870 to 2,445 courts in under two years [G10][G11] and now has almost twice as many courts as the whole United States (1,305, section 2.1).
+GB context for the US: Britain went from 870 to 2,445 courts in under two years [G08][G09] and now has almost twice as many courts as the whole United States (1,305, section 2.1).
 
 ### 1.4 Sweden — the cautionary case
 
 | Phase | Evidence | Label | Source |
 |---|---|---|---|
-| Boom 2018–2021 | Courts rose from ~300 to ~3,500 | [E] | [G15] |
-| Peak 2022 | "Over 4,000" / "over 4,200" courts between 2019 and 2022 | [E] | [G14] |
-| Federation view Feb 2024 | "Over 4,000 courts and 600,000 players" still quoted by FIP | [E] | [G16] |
-| Saturation point | ~3,700 courts cited as the saturation level | [E] | [G17] |
-| Bust | By end-2024: more than 100 facilities closed, ~90 padel companies bankrupt, Triton-backed We Are Padel closed 50 of its 63 Swedish clubs | [E] (press tally) | [G14] |
-| Stated cause | Operators themselves (We Are Padel, Padel United) cite oversupply / over-establishment | qualitative | [G14][G15] |
-| Demand signal | Search interest in padel down ~18% over five years, the steepest fall in the EU sample | [E] | [G17] |
+| Boom 2018–2021 | Courts rose from ~300 to ~3,500 | [E] | [G13] |
+| Peak 2022 | "Over 4,000" / "over 4,200" courts between 2019 and 2022 | [E] | [G12] |
+| Federation view Feb 2024 | "Over 4,000 courts and 600,000 players" still quoted by FIP | [E] | [G14] |
+| Bust | By end-2024: more than 100 facilities closed, ~90 padel companies bankrupt, Triton-backed We Are Padel closed 50 of its 63 Swedish clubs | [E] (press tally) | [G12] |
+| Stated cause | Operators themselves (We Are Padel, Padel United) cite oversupply / over-establishment | qualitative | [G12] |
 
 **What was not found:** an official year-by-year Swedish court count for 2023–2025 and an official bankruptcy series. The size of the court-count decline is therefore not quantified here; the closure evidence is press-compiled. One source dates the 100+ hall closures to 2022 rather than "by end-2024" (C9).
 
@@ -86,41 +84,40 @@ GB context for the US: Britain went from 870 to 2,445 courts in under two years 
 
 | Source | As of | Courts | Clubs / facilities | States | What is counted | Label |
 |---|---|---|---|---|---|---|
-| Axios (press) | Mar 2025 | "fewer than 500" | — | — | press estimate | [E] [M05] |
-| Misitrano Consulting, State of Padel in the U.S. 2025 | Q2 2025 | 688 | 180 | 31 | active facilities; +51% YoY; 39% of courts indoor | [E] [U06] |
+| Misitrano Consulting, State of Padel in the U.S. 2025 | Q2 2025 | 688 | 180 | 31 | active facilities; +51% YoY; 39% of courts indoor | [E] [U05] |
 | **USPA** (padelusa.org) | Apr 2026 | "just over 1,000" | n/r | 31 | open courts, federation tally | [F/E] [U01] |
-| PadelGrids | 2 Jun 2026 | n/r | 587 (61 of them announced / under construction) | 38 | directory listings, includes venues with a single padel court | [E] [U08] |
+| PadelGrids | 2 Jun 2026 | n/r | 587 (61 of them announced / under construction) | 38 | directory listings, includes venues with a single padel court | [E] [U07] |
 | Padel Browser (earlier post) | mid-2026 | 1,236 | 328 open | 40 states and territories | open clubs only | [E] [M03] |
-| **Padel Browser** | 24 Oct 2026 | **1,305 open** (+344 in pipeline = +26%) | **335 open** (410–412 tracked) | 38 (US + Puerto Rico); 11 states with none | open courts that a club itself breaks out; stated as a floor | [E] [U07] |
-| Padel Browser (later post) | 2 Nov 2026 | 1,309 | 353 open | — | same method, later date | [E] [U07] |
+| **Padel Browser** | 24 Oct 2026 | **1,305 open** (+344 in pipeline = +26%) | **335 open** (410–412 tracked) | 38 (US + Puerto Rico); 11 states with none | open courts that a club itself breaks out; stated as a floor | [E] [U06] |
+| Padel Browser (later post) | 2 Nov 2026 | 1,309 | 353 open | — | same method, later date | [E] [U06] |
 | Padel Browser (Texas post) | 2026 | 1,564 | 401 | — | tracked = open + announced | [E] [S02] |
 
-- **Working number for the deck:** ~1,300 open courts in ~335–350 open clubs across 38 states at end-October 2026 [U07]. The USPA "just over 1,000 courts in 31 states" is the official federation figure but is dated April 2026 [U01].
-- **Growth [D]:** 688 (Q2 2025, Misitrano) → ~1,000 (Apr 2026, USPA) → 1,305 (Oct 2026, Padel Browser). Across different sources this is roughly +90% in ~16 months; Misitrano's own like-for-like figure is +51% YoY to Q2 2025 [U06]. Treat the cross-source growth rate as indicative only.
-- **States with no padel (Padel Browser):** Alabama, Alaska, Delaware, Hawaii, Maine, Mississippi, Nebraska, New Hampshire, North Dakota, South Dakota, Wyoming [U07].
-- **Concentration:** Florida, Texas, California and New York hold 847 of 1,305 open courts (65%); Florida alone 373 (29%) [U07].
-- **Projections [P]:** USPA release: 10,000 courts and 10 million+ players by 2030 [U01]. The Padel Paper attributes 20,000 courts / 15 million players by 2030 to USPA [U09]. Misitrano: 6,800 courts by 2030 "if" the right investments are made [U06]. A casino-affiliate article cites 30,000 (discard). See C6.
+- **Working number for the deck:** ~1,300 open courts in ~335–350 open clubs across 38 states at end-October 2026 [U06]. The USPA "just over 1,000 courts in 31 states" is the official federation figure but is dated April 2026 [U01].
+- **Growth [D]:** 688 (Q2 2025, Misitrano) → ~1,000 (Apr 2026, USPA) → 1,305 (Oct 2026, Padel Browser). Across different sources this is roughly +90% in ~16 months; Misitrano's own like-for-like figure is +51% YoY to Q2 2025 [U05]. Treat the cross-source growth rate as indicative only.
+- **States with no padel (Padel Browser):** Alabama, Alaska, Delaware, Hawaii, Maine, Mississippi, Nebraska, New Hampshire, North Dakota, South Dakota, Wyoming [U06].
+- **Concentration:** Florida, Texas, California and New York hold 847 of 1,305 open courts (65%); Florida alone 373 (29%) [U06].
+- **Projections [P]:** USPA release: 10,000 courts and 10 million+ players by 2030 [U01]. The Padel Paper attributes 20,000 courts / 15 million players by 2030 to USPA [U08]. Misitrano: 6,800 courts by 2030 "if" the right investments are made [U05]. A casino-affiliate article cites 30,000 (discard). See C6.
 
 ### 2.2 Demand — participation (SFIA 2026 Topline, calendar 2025)
 
 | Sport | US participants 2025 | Core | Casual | Notes | Source |
 |---|---|---|---|---|---|
-| **Padel** | 1.073 million (first year SFIA tracked padel; rounded to 1.1M in the USTA/NGF table) | ~238,000 (8+ times a year) = 22% [D] | ~835,000 = 78% [D: 1,073k − 238k] | No prior-year SFIA baseline, so **no SFIA YoY growth rate exists yet**. Padel was one of two activities added in 2026 (126 tracked). | [U01][U02][U03][U04] |
-| Pickleball | 24.3 million | 7.5 million (8+ times) = 31% [D] | 16.8 million [D] | Growth slowed to 1.3% after five years as SFIA's fastest-growing sport | [U05] |
-| Tennis | 27.3 million | n/r | n/r | USTA/NGF 2026 US Tennis Participation Report (different survey blend from SFIA Topline) | [U04] |
+| **Padel** | 1.073 million (first year SFIA tracked padel; rounded to 1.1M in the USTA/NGF table) | ~238,000 (8+ times a year) = 22% [D] | ~835,000 = 78% [D: 1,073k − 238k] | No prior-year SFIA baseline, so **no SFIA YoY growth rate exists yet**. Padel was one of two activities added in 2026 (126 tracked). | [U01][U02][U03] |
+| Pickleball | 24.3 million | 7.5 million (8+ times) = 31% [D] | 16.8 million [D] | Growth slowed to 1.3% after five years as SFIA's fastest-growing sport | [U04] |
+| Tennis | 27.3 million | n/r | n/r | USTA/NGF 2026 US Tennis Participation Report (different survey blend from SFIA Topline) | [U03] |
 
 - **Ratios [D]:** padel players = 4.4% of pickleball players and 3.9% of tennis players. Padel core players = 3.2% of pickleball core players.
 - **Players per court [D]:** 1,073,000 / ~1,000–1,305 courts ≈ 820–1,070 participants per court, but only ~180–240 **core** players per court. Benchmarks for comparison were not retrieved; treat as an internal ratio only.
-- **Caveat on the core figure:** the 238,000 core number surfaced in one secondary extract and could not be re-confirmed in a second search; SFIA's own padel single-sport report (paywalled) is the primary source [U03].
+- **Caveat on the core figure:** the 238,000 core number surfaced in one secondary extract and could not be re-confirmed in a second search; SFIA's own padel single-sport report (paywalled) is the primary source [U02].
 
 ### 2.3 Demographics
 
 | Claim | Value | Confidence | Source |
 |---|---|---|---|
-| Share of US padel players with household income ≥ $100K | 67% | Low — media-kit statistic, no method shown | [U18] |
-| Share aged 25–44 | 52% | Low — same media kit | [U18] |
-| Conflicting figure for "$100K+" share (North America) | 35% | Low — content aggregator | [U18] |
-| Positioning | US padel "emerging as a luxury sport"; growth driven by premium clubs, hospitality, wellness and real-estate integration | Medium (Playtomic/PwC narrative) | [G05][G06] |
+| Share of US padel players with household income ≥ $100K | 67% | Low — media-kit statistic, no method shown | [U15] |
+| Share aged 25–44 | 52% | Low — same media kit | [U15] |
+| Conflicting figure for "$100K+" share (North America) | 35% | Low — content aggregator | [U15] |
+| Positioning | US padel "emerging as a luxury sport"; growth driven by premium clubs, hospitality, wellness and real-estate integration | Medium (Playtomic/PwC narrative) | [G05] |
 | Price evidence | US average booking €92 per session, highest globally | Medium | [G05] |
 
 No verified SFIA age or income table was retrieved. The paid SFIA Padel Single Sport Report is the source to buy before the numbers go into an investment memo.
@@ -129,9 +126,8 @@ No verified SFIA age or income table was retrieved. The paid SFIA Padel Single S
 
 | Property | 2026 status | Source |
 |---|---|---|
-| **Pro Padel League (PPL)** | 10 city franchises across US, Canada, Mexico. 2026 season: 5 events — New York (Hammerstein Ballroom, 9–12 Jul), Los Angeles (13–16 Aug), Playa del Carmen (24–27 Sep), Guadalajara (19–22 Nov), "The City's Cup" finals in Miami (3–6 Dec). Funding: $25M raised in total including a $15M Series A [OC]. | [U10] |
-| **Premier Padel Miami P1** | Second edition held 23–29 March 2026 (some listings say 22–29) at Miami Beach Convention Center; US debut was 18–23 March 2025. | [U11] |
-| National Padel League (amateur/club league) | 2026 regionals → nationals referenced; details n/r | [M03] |
+| **Pro Padel League (PPL)** | 10 city franchises across US, Canada, Mexico. 2026 season: 5 events — New York (Hammerstein Ballroom, 9–12 Jul), Los Angeles (13–16 Aug), Playa del Carmen (24–27 Sep), Guadalajara (19–22 Nov), "The City's Cup" finals in Miami (3–6 Dec). Funding: $25M raised in total including a $15M Series A [OC]. | [U09] |
+| **Premier Padel Miami P1** | Second edition held 23–29 March 2026 (some listings say 22–29) at Miami Beach Convention Center; US debut was 18–23 March 2025. | [U10] |
 
 No Bay Area stop exists on either pro calendar in 2026.
 
@@ -139,28 +135,28 @@ No Bay Area stop exists on either pro calendar in 2026.
 
 | Operator | Footprint (2026) | Funding / expansion | Label | Source |
 |---|---|---|---|---|
-| **Padel Haus** | 6 clubs open, 7th planned (Dallas); present in 5 states — the widest state spread of any US brand | $5M Series C (oversubscribed) for acquisitions and new clubs; ~$25M total equity since 2022; earlier $7M Series B at $33M valuation | [OC] | [U12][U15] |
-| **Ultra Padel** (Miami) | 48 courts across 3 Florida sites, incl. 29-court Magic City flagship (15 outdoor, 11 indoor A/C, 1 singles, 2 kids) — largest court count of any US brand | Midtown Miami pop-up tied to a $2bn mixed-use project; permanent club construction expected 2026 | [E]/[OC] | [U15][M01] |
-| **Racquet 360 / Racket Social Club** | 4 locations, flagship Houston; 3 states | $9M round closed March 2026 | [OC] | [U13][U15] |
-| **Epic Padel** (Virginia) | 3 states | $10M seed (Sept 2025) | [OC] | [U14][U15] |
-| **Padel39** (Texas) | 21 courts over 3 sites (~11% of Texas open courts); Austin base, first DFW club in Carrollton | n/r | [E] | [U15][S02] |
-| **Conquer Padel** | Locator lists 10 US cities; only 2 clubs open; stated ambition 50 US clubs (franchise model) | franchise | [OC] vs [E] | [U16] |
-| **Bay Padel** (SF Bay Area) | 3 open clubs (Treasure Island, Dogpatch, Sunnyvale) = 12 indoor courts; San Jose next; first SoCal site planned in Marina del Rey | n/r | [E] | [M09] |
-| Ace Padel, M Padel, Ballers, pATL | each in 3 states | Ace Padel: first US club in Miami (Coconut Grove), national roll-out announced | [OC] | [U15] |
+| **Padel Haus** | 6 clubs open, 7th planned (Dallas); present in 5 states — the widest state spread of any US brand | $5M Series C (oversubscribed) for acquisitions and new clubs; ~$25M total equity since 2022; earlier $7M Series B at $33M valuation | [OC] | [U11][U13] |
+| **Ultra Padel** (Miami) | 48 courts across 3 Florida sites, incl. 29-court Magic City flagship (15 outdoor, 11 indoor A/C, 1 singles, 2 kids) — largest court count of any US brand | Midtown Miami pop-up tied to a $2bn mixed-use project; permanent club construction expected 2026 | [E]/[OC] | [U13][M01] |
+| **Racquet 360 / Racket Social Club** | 4 locations, flagship Houston; 3 states | $9M round closed March 2026 | [OC] | [U12][U13] |
+| **Epic Padel** (Virginia) | 3 states | Seed round reported in 2025 trade press; amount not carried in the source register | [OC] | [U13] |
+| **Padel39** (Texas) | 21 courts over 3 sites (~11% of Texas open courts); Austin base, first DFW club in Carrollton | n/r | [E] | [U13][S02] |
+| **Conquer Padel** | Locator lists 10 US cities; only 2 clubs open; stated ambition 50 US clubs (franchise model) | franchise | [OC] vs [E] | [U13] |
+| **Bay Padel** (SF Bay Area) | 3 open clubs (Treasure Island, Dogpatch, Sunnyvale) = 12 indoor courts; San Jose next; first SoCal site planned in Marina del Rey | n/r | [E] | [M08] |
+| Ace Padel, M Padel, Ballers, pATL | each in 3 states | Ace Padel: first US club in Miami (Coconut Grove), national roll-out announced | [OC] | [U13] |
 | Reserve Padel, Pura Padel, Taktika, Taboo, "Padel Club" | **n/r** — no 2026 funding or footprint data surfaced in the searches run | — | — |
 
-Structure of the operator market (Padel Browser, club data at 22 Oct 2026): 32 multi-club brands, 98 locations, 72 open; 19 brands operate in a single state, 13 have crossed a state line [U15]. The market is fragmented: no brand has more than ~50 courts.
+Structure of the operator market (Padel Browser, club data at 22 Oct 2026): 32 multi-club brands, 98 locations, 72 open; 19 brands operate in a single state, 13 have crossed a state line [U13]. The market is fragmented: no brand has more than ~50 courts.
 
 ### 2.6 US padel closures and struggles, 2024–2026
 
 | Case | What happened | Confidence | Source |
 |---|---|---|---|
-| **Sensa Padel** | Ran 3 US clubs. Austin site closed; Boston venue now trades as Bosse Sports; Nashville is the only club still under the Sensa brand. | Medium (tracker report) | [U15] |
-| **"Padel &" — Greenpoint, Brooklyn** | Local press (12 May 2026) reports the club is closing its Greenpoint location, renewing concern about the 67 West development. Operator did not comment. Reason n/r. Not Padel Haus. | Low–Medium (headline + fragment only) | [U17] |
-| **Conquer Padel** | 10 markets advertised, 2 doors open — franchise announcements running far ahead of delivery | Medium | [U16] |
+| **Sensa Padel** | Ran 3 US clubs. Austin site closed; Boston venue now trades as Bosse Sports; Nashville is the only club still under the Sensa brand. | Medium (tracker report) | [U13] |
+| **"Padel &" — Greenpoint, Brooklyn** | Local press (12 May 2026) reports the club is closing its Greenpoint location, renewing concern about the 67 West development. Operator did not comment. Reason n/r. Not Padel Haus. | Low–Medium (headline + fragment only) | [U14] |
+| **Conquer Padel** | 10 markets advertised, 2 doors open — franchise announcements running far ahead of delivery | Medium | [U13] |
 | **Miami-Dade pipeline** | 45 courts across 6 projects with no confirmed opening date; The Gables Padel "opening soon" for almost a year; Padel X Miami Beach awaiting a city vote | Medium | [M01] |
 | **Phoenix mega-projects** | PURE Pickleball & Padel (Scottsdale) slipped from 2026 to a 2027 target | Medium | [M05] |
-| Structural barriers | High commercial rents, slow permitting, strict zoning, courts imported from Europe at significant extra cost | Medium (trade commentary) | [G07] |
+| Structural barriers | High commercial rents, slow permitting, strict zoning, courts imported from Europe at significant extra cost | Medium (trade commentary) | [G06] |
 
 No US padel operator bankruptcy was found. Evidence of stress is local and thin so far. Absence of evidence here partly reflects the limited search budget — a local-news sweep per metro was not done.
 
@@ -171,10 +167,10 @@ No US padel operator bankruptcy was found. Evidence of stress is local and thin 
 | The Picklr (largest indoor pickleball franchisor) | Parent filed Chapter 11 in October 2026; $19M liabilities, 2025 net loss $4.4M, $4.5M DIP financing; several locations closed, consolidated or de-branded during the year | [B01] |
 | **Northern California specifically** | JLL: new pickleball leasing in Northern California has slowed "due to oversupply in the market" | [B02] |
 | National court growth | Courts in the 100 largest US cities grew 4% from 2025 to 2026, against 13% in 2025 and 14% in 2024 (Trust for Public Land data via Axios) | [B03] |
-| Participation growth | Pickleball player growth slowed to 1.3% | [U05] |
+| Participation growth | Pickleball player growth slowed to 1.3% | [U04] |
 | Unit economics | Typical 10-court indoor facility pays ~$30K–$50K rent a month; facility listings are being cut in price | [B04] |
 | Counter-evidence | Six large pickleball brands still opened 50+ clubs in the first nine months of 2026 — a shake-out of leveraged operators, not a collapse | [B04] |
-| Conversion signal | Conquer (Tempe) shifted its plan from 50 pickleball + 2 padel courts to 40 pickleball + 8 padel | [M05] |
+| Conversion signal | Conquer (Tempe) shifted its plan from 50 pickleball + 2 padel courts to 40 pickleball + 8 padel | [B03] |
 
 ---
 
@@ -182,14 +178,14 @@ No US padel operator bankruptcy was found. Evidence of stress is local and thin 
 
 **Definitions matter more than the numbers.** Four things differ between sources: (a) *clubs/venues* versus *courts*; (b) *open* versus *tracked* (open + announced + under construction); (c) *dedicated padel clubs* versus *any venue with one padel court* (PadelGrids and CourtSource count the latter and so show more venues); (d) *date*. Padel Browser states its counts are floors because some clubs publish no court count. USPA's federation map (padelusa.org) could not be opened in this session.
 
-### 3.1 Primary table — Padel Browser, open courts, 24 Oct 2026 [U07] (plus alternates)
+### 3.1 Primary table — Padel Browser, open courts, 24 Oct 2026 [U06] (plus alternates)
 
 | State | Clubs tracked | Clubs open | **Open courts** | Share of US open courts [D] | Alternate counts (source, definition) |
 |---|---|---|---|---|---|
-| **Florida** | 97 | 76 | **373** | 28.6% | 93 clubs / 474 courts tracked [S01]; 124 open courts at fully indoor clubs [S04]; 41% of 688 ≈ 282 courts at Q2 2025 [D][U06] |
-| **Texas** | 75 | 65 | **292** | 22.4% | 71 clubs / 333 courts tracked, 24 cities [S02]; 70 / 336 [S01]; 64 indoor courts [S04]; 18% of 688 ≈ 124 at Q2 2025 [D][U06] |
-| **California** | 41 | 31 | **102** | 7.8% | 37 clubs / 126 courts tracked, 25 cities (31 open, 6 pipeline) [S01]; 38 clubs / 148 courts Q2 2026 (SimplePadel, via project notes) [M09]; 50 venues / 165 courts (CourtSource) [S05]; 10% of 688 ≈ 69 at Q2 2025 [D][U06] |
-| **New York** | 27 | 27 | **80** | 6.1% | 23 clubs / 66 courts [S03]; 25 / 72 [S01]; 23 venues / 80 courts (CourtSource) [S05]; 48 indoor courts [S04]; 4.7% of 688 ≈ 32 at Q2 2025 [D][U06] |
+| **Florida** | 97 | 76 | **373** | 28.6% | 93 clubs / 474 courts tracked [S01]; 41% of 688 ≈ 282 courts at Q2 2025 [D][U05] |
+| **Texas** | 75 | 65 | **292** | 22.4% | 71 clubs / 333 courts tracked, 24 cities [S02]; 70 / 336 [S01]; 18% of 688 ≈ 124 at Q2 2025 [D][U05] |
+| **California** | 41 | 31 | **102** | 7.8% | 37 clubs / 126 courts tracked, 25 cities (31 open, 6 pipeline) [S01]; 38 clubs / 148 courts Q2 2026 (SimplePadel, via project notes) [M08]; 50 venues / 165 courts (CourtSource) [S04]; 10% of 688 ≈ 69 at Q2 2025 [D][U05] |
+| **New York** | 27 | 27 | **80** | 6.1% | 23 clubs / 66 courts [S03]; 25 / 72 [S01]; 23 venues / 80 courts (CourtSource) [S04]; 4.7% of 688 ≈ 32 at Q2 2025 [D][U05] |
 | **Top-4 subtotal** | 240 | 199 | **847** | 64.9% | — |
 | **All other states + PR** | ~170 | ~136 | **458** [D] | 35.1% | — |
 | **US + Puerto Rico** | 410–412 | 335 | **1,305** | 100% | +344 pipeline courts |
@@ -198,15 +194,14 @@ No US padel operator bankruptcy was found. Evidence of stress is local and thin 
 
 | State | Figure | Definition | Source |
 |---|---|---|---|
-| New Jersey | 8 clubs / 26 courts; 11 clubs (PadelGrids) | open clubs vs any venue | [S03][U08] |
+| New Jersey | 8 clubs / 26 courts; 11 clubs (PadelGrids) | open clubs vs any venue | [S03][U07] |
 | Connecticut | 9 clubs / 13 courts | open clubs | [S03] |
-| Massachusetts | 12 clubs | any venue (PadelGrids) | [U08] |
-| Pennsylvania | 11 clubs | any venue (PadelGrids) | [U08] |
-| Illinois | 9 clubs (Padel Browser); 9 venues / 40 courts (CourtSource) | mixed | [M04][S05] |
-| Arizona | 11 clubs in directory; 5 open fully indoor clubs with 25 courts; CourtSource "12 venues / 98 courts" looks inflated by pickleball | mixed | [S04][M05][S05] |
-| Utah | 1 club in 2024 → "on track" for 7 on the Wasatch Front by end-2026 | [P] | [M05] |
+| Massachusetts | 12 clubs | any venue (PadelGrids) | [U07] |
+| Pennsylvania | 11 clubs | any venue (PadelGrids) | [U07] |
+| Illinois | 9 clubs (Padel Browser); 9 venues / 40 courts (CourtSource) | mixed | [M04][S04] |
+| Arizona | 11 clubs in directory (Padel Browser); CourtSource "12 venues / 98 courts" looks inflated by pickleball | mixed | [M05][S04] |
 | Georgia, Virginia, Tennessee, Colorado, Nevada, Washington, others | **n/r** | — | — |
-| AL, AK, DE, HI, ME, MS, NE, NH, ND, SD, WY | 0 | open clubs | [U07] |
+| AL, AK, DE, HI, ME, MS, NE, NH, ND, SD, WY | 0 | open clubs | [U06] |
 
 Courts per million residents by state was not computed: state populations were not retrieved in this session (no memory-based fill).
 
@@ -224,23 +219,22 @@ Populations are Census Vintage 2025 (1 July 2025) MSA estimates as relayed by a 
 | **Houston** | 87–90 | 21 | Padel Browser, Greater Houston [M02] | 7,904,627 | **11.0–11.4** | n/r |
 | **Austin** | 51 (68 incl. pipeline) | 8 (11 incl. pipeline) | Padel Browser [S02] | n/r — below 7.90M | **>6.5** lower bound; true value clearly higher | n/r |
 | **San Diego** | 44 | 7 | SDBJ citing Playtomic, undated [M06] | n/r — below 7.90M | **>5.6** lower bound; true value clearly higher | n/r |
-| **New York** | ~66–106 (NY State 66–80, incl. upstate, + NJ 26) | NY 23–27, NJ 8 | Padel Browser / CourtSource, state-level proxies [S03][S05][U07] | ~20.1 million | **~3.3–5.3** | n/r |
-| **Phoenix** | ~17–25 (Conquer Tempe 5–8, Mesa/East Valley 2 clubs / 11 courts, Camelback 1–2; statewide 25 open indoor courts) | ~3–5 | Padel Browser / Axios [M05][S04] | 5,228,938 | **~3.3–4.8** | n/r |
-| **Los Angeles** | ≤49 (CourtSource LA city guide: 17 venues / 49 courts, broad definition); Padel Browser: 12 clubs in Greater LA, court total n/r | 12 | [S05][S01] | >10 million (only MSA besides New York above 10M) | **<4.9** | n/r |
-| **SF Bay Area** (SF–Oakland–Fremont MSA) | ~17–21 (Treasure Island 6, Dogpatch 2, Park Padel Oyster Point 6, Embarcadero 3; San Rafael 4 unverified). San Jose MSA adds Sunnyvale 4 + Bay Padel San Jose 6 (status disputed). | 4–5 (+2 in San Jose MSA) | Project notes from Padel Browser / Playtomic listings + Padel Browser [M09] | 4,630,041 (San Jose MSA n/r) | **~3.7–4.5** | n/r (reported as the highest-income large metro in coverage of the 2025 ACS release [M08]) |
-| **Chicago** | ~15–40 (city clubs listed: 3 + 7 + 5 courts; Illinois 9 venues / 40 courts) | 5 city clubs (Apr 2026); 9 statewide | Padel Browser / CourtSource [M04][S05] | 9,434,123 | **~1.6–4.2** | n/r |
+| **New York** | ~66–106 (NY State 66–80, incl. upstate, + NJ 26) | NY 23–27, NJ 8 | Padel Browser / CourtSource, state-level proxies [S03][S04][U06] | ~20.1 million | **~3.3–5.3** | n/r |
+| **Phoenix** | ~17–25 (Conquer Tempe 5–8, Mesa/East Valley 2 clubs / 11 courts, Camelback 1–2) | ~3–5 | Padel Browser / Axios [M05][B03] | 5,228,938 | **~3.3–4.8** | n/r |
+| **Los Angeles** | ≤49 (CourtSource LA city guide: 17 venues / 49 courts, broad definition); Padel Browser: 12 clubs in Greater LA, court total n/r | 12 | [S04][S01] | >10 million (only MSA besides New York above 10M) | **<4.9** | n/r |
+| **SF Bay Area** (SF–Oakland–Fremont MSA) | ~17–21 (Treasure Island 6, Dogpatch 2, Park Padel Oyster Point 6, Embarcadero 3; San Rafael 4 unverified). San Jose MSA adds Sunnyvale 4 + Bay Padel San Jose 6 (status disputed). | 4–5 (+2 in San Jose MSA) | Project notes from Padel Browser / Playtomic listings + Padel Browser [M08] | 4,630,041 (San Jose MSA n/r) | **~3.7–4.5** | n/r |
+| **Chicago** | ~15–40 (city clubs listed: 3 + 7 + 5 courts; Illinois 9 venues / 40 courts) | 5 city clubs (Apr 2026); 9 statewide | Padel Browser / CourtSource [M04][S04] | 9,434,123 | **~1.6–4.2** | n/r |
 | **Dallas–Fort Worth** | 21 | 7 | Padel Browser [M03] | 8,477,157 | **2.5** | n/r |
-| *US national median HH income (ACS 2024)* | | | | | | *$81,604* [M08] |
 
-**Gaps to close before this table goes into a deck:** (1) Census CBSA-EST2025 populations for Miami, Los Angeles, San Diego, Austin, New York (exact) and San Jose; (2) ACS 1-year median household income for all ten metros (Census brief ACSBR-025, Appendix Table 2, covers the 25 largest metros) [M08]; (3) Broward and Palm Beach court counts; (4) a single-source court count per metro pulled the same day from one directory.
+**Gaps to close before this table goes into a deck:** (1) Census CBSA-EST2025 populations for Miami, Los Angeles, San Diego, Austin, New York (exact) and San Jose; (2) ACS 1-year median household income for all ten metros (Census brief ACSBR-025, Appendix Table 2, covers the 25 largest metros; https://www.census.gov/library/publications/2025/acs/acsbr-025.html — returned by search, not opened); (3) Broward and Palm Beach court counts; (4) a single-source court count per metro pulled the same day from one directory.
 
 ### 4.2 What the table already shows (robust to the gaps)
 
-- **Miami is in a different league.** Miami-Dade alone has more open courts (~214) than the whole of California (102) [M01][U07]. Even on the most conservative denominator it exceeds 27 courts per million.
+- **Miami is in a different league.** Miami-Dade alone has more open courts (~214) than the whole of California (102) [M01][U06]. Even on the most conservative denominator it exceeds 27 courts per million.
 - **Houston is second** at ~11 courts per million, with many small clubs (4.3 courts per club versus Austin's 6.4) and "little left under construction" [M02].
 - **Austin and San Diego** sit above the big coastal metros even on worst-case denominators.
 - **New York, Los Angeles, SF Bay Area, Phoenix, Chicago, DFW** all sit in a 2–5 courts-per-million band — an order of magnitude below Miami.
-- **SF–Oakland at ~4 courts per million** is in the low-density group, with very high incomes and only two meaningful operators (Bay Padel, Park Padel) [M09].
+- **SF–Oakland at ~4 courts per million** is in the low-density group, with very high incomes and only two meaningful operators (Bay Padel, Park Padel) [M08].
 
 ### 4.3 Proposed scoring method (transparent, reproducible)
 
@@ -267,11 +261,11 @@ A separate **saturation flag** (not a score): raise it when two of three hold �
 
 ### 5.1 Is the US early-stage? Yes — nationally.
 
-1. **Absolute supply is tiny.** ~1,300 open courts [U07] against ~17,300 in Spain and ~10,200 in Italy [G09], 2,445 in Great Britain [G11], and about the same as Egypt's ~1,500 [G12].
-2. **Participation was measured for the first time in 2025.** 1.07 million players, of whom roughly 78% played fewer than eight times [U03]. Padel is 4% the size of pickleball [U05].
-3. **Geography is unfilled.** 11 states have no club; four states hold 65% of courts [U07].
+1. **Absolute supply is tiny.** ~1,300 open courts [U06] against ~17,300 in Spain and ~10,200 in Italy [G02], 2,445 in Great Britain [G09], and about the same as Egypt's ~1,500 [G10].
+2. **Participation was measured for the first time in 2025.** 1.07 million players, of whom roughly 78% played fewer than eight times [U02]. Padel is 4% the size of pickleball [U04].
+3. **Geography is unfilled.** 11 states have no club; four states hold 65% of courts [U06].
 4. **Independent classification.** Playtomic/PwC label the US a "Diamond in the Rough", with the world's highest booking price (€92 per session) — the signature of scarce supply and premium positioning [G05].
-5. **Capital is early.** The largest disclosed raises are $5–15M rounds [U10][U12][U13][U14]; no national chain exceeds ~50 courts [U15].
+5. **Capital is early.** The largest disclosed raises are $5–15M rounds [U09][U11][U12]; no national chain exceeds ~50 courts [U13].
 
 ### 5.2 Which markets look closer to saturation?
 
@@ -279,8 +273,8 @@ A separate **saturation flag** (not a score): raise it when two of three hold �
 |---|---|---|
 | **Closest to local saturation — enter only with a differentiated product** | **Miami / South Florida** | ≥214 courts in one county, 38 clubs, >27 courts per million; six pipeline projects (45 courts) stalled without dates [M01] |
 | | **Houston** | ~11 courts per million; 21 small clubs; pipeline has dried up [M02] |
-| | **Austin** | 51 open + 17 pipeline courts in a mid-sized metro; first branded closure (Sensa) [S02][U15] |
-| **Developing — competitive but not full** | San Diego, New York (Brooklyn cluster; one Greenpoint closure) | [M06][S03][U17] |
+| | **Austin** | 51 open + 17 pipeline courts in a mid-sized metro; first branded closure (Sensa) [S02][U13] |
+| **Developing — competitive but not full** | San Diego, New York (Brooklyn cluster; one Greenpoint closure) | [M06][S03][U14] |
 | **Early / under-supplied on density** | **SF Bay Area**, Los Angeles, Phoenix, Chicago, Dallas–Fort Worth | 2–5 courts per million [section 4.1] |
 
 "Saturation" here is relative. No US metro shows Swedish-style distress, and no saturation threshold in courts per million was verified from a primary source in this session.
@@ -293,17 +287,17 @@ The density evidence supports the Bay Area as an under-supplied, high-income mar
 
 ## 6. Bear case
 
-1. **The demand base is thin and mostly casual.** Only ~238,000 Americans play eight or more times a year [U03]. Spread over ~1,300 courts that is ~180 core players per court [D]. Clubs live on core players.
+1. **The demand base is thin and mostly casual.** Only ~238,000 Americans play eight or more times a year [U02]. Spread over ~1,300 courts that is ~180 core players per court [D]. Clubs live on core players.
 2. **The global player numbers are disputed by a factor of two.** Playtomic's 19.4M versus FIP's 35–40M [G03][G01]. Any top-down "share of global players" argument inherits this uncertainty.
-3. **Sweden shows the failure mode is fast.** Roughly 300 → 4,000+ courts in four years, then 100+ closures, ~90 bankruptcies and a chain closing 50 of 63 clubs [G14][G15]. Even Playtomic now lists Spain, Italy, Sweden and Finland as early-mature [G04].
+3. **Sweden shows the failure mode is fast.** Roughly 300 → 4,000+ courts in four years, then 100+ closures, ~90 bankruptcies and a chain closing 50 of 63 clubs [G12][G13]. Even Playtomic now lists Spain, Italy, Sweden and Finland as early-mature [G04].
 4. **Performance dispersion is extreme.** Bottom-tier clubs earn €736 per court per month in bookings — about one-fifth of top clubs [G04]. A new entrant without a community is more likely to start in the bottom tier.
-5. **Pickleball is the live US precedent.** Growth fell to 1.3%; court building slowed from +14% to +4%; the biggest franchisor is in Chapter 11; JLL reports oversupply in Northern California [U05][B01][B02][B03].
-6. **Announcements run ahead of delivery.** Conquer: 10 markets, 2 open. Miami: 45 courts with no dates. PURE Scottsdale slipped a year. 344 pipeline courts nationally [U16][M01][M05][U07]. Supply can arrive in a lump.
-7. **US costs are structurally higher.** Rent, zoning, permitting and imported courts [G07]. The €92 session price may be what the cost base requires rather than proof of pricing power.
+5. **Pickleball is the live US precedent.** Growth fell to 1.3%; court building slowed from +14% to +4%; the biggest franchisor is in Chapter 11; JLL reports oversupply in Northern California [U04][B01][B02][B03].
+6. **Announcements run ahead of delivery.** Conquer: 10 markets, 2 open. Miami: 45 courts with no dates. PURE Scottsdale slipped a year. 344 pipeline courts nationally [U13][M01][M05][U06]. Supply can arrive in a lump.
+7. **US costs are structurally higher.** Rent, zoning, permitting and imported courts [G06]. The €92 session price may be what the cost base requires rather than proof of pricing power.
 8. **"Luxury" positioning caps the addressable market.** If padel stays a premium, members-club product (62 of 412 tracked clubs are members-only [M03]), the path from 1 million to the projected 10 million players [U01] is not obvious.
-9. **Projections come from interested parties.** USPA (10,000 or 20,000 courts by 2030, depending on who quotes it), Misitrano (6,800), Playtomic and FIP all benefit from growth narratives [U01][U09][U06].
-10. **Early closures exist.** Sensa Padel (Austin closed, Boston rebranded) and a Greenpoint club closing [U15][U17].
-11. **Foreign-operator execution risk.** No evidence was found in this workstream of a non-US operator scaling beyond a handful of US clubs; Sensa's retreat is the nearest comparable [U15].
+9. **Projections come from interested parties.** USPA (10,000 or 20,000 courts by 2030, depending on who quotes it), Misitrano (6,800), Playtomic and FIP all benefit from growth narratives [U01][U08][U05].
+10. **Early closures exist.** Sensa Padel (Austin closed, Boston rebranded) and a Greenpoint club closing [U13][U14].
+11. **Foreign-operator execution risk.** No evidence was found in this workstream of a non-US operator scaling beyond a handful of US clubs; Sensa's retreat is the nearest comparable [U13].
 
 ---
 
