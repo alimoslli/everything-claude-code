@@ -1,1 +1,70 @@
-{"colors":[],"fonts":[],"logo_description":"","logo_urls":[],"image_urls":[],"style_notes":"","taglines":[],"court_look":""}
+{
+  "colors": [
+    {
+      "name": "UNVERIFIED - SR Padel brand colours not observed",
+      "hex": "",
+      "confidence": "none - no website CSS, meta theme-color, logo file or image could be opened; no visual estimate was possible"
+    }
+  ],
+  "fonts": [],
+  "logo_description": "NOT OBSERVED. No source reached describes the SR Padel logo (wordmark vs monogram, shapes, lock-ups). Nothing here is confirmed from source code or from viewing a file. Obtain the vector logo and brand guideline from the founders, or view the App Store icon once apps.apple.com is reachable.",
+  "logo_urls": [],
+  "image_urls": [],
+  "style_notes": "CONFIRMED FROM TEXT SOURCES ONLY (no imagery seen): credential-led, sport-first positioning - 'professional platform', 'certified coaches', FIP-sanctioned events, corporate sponsor Allianz. Venues sit inside upscale compounds, a boutique club and a mall. INFERRED: upper-mid to premium by Egyptian standards; institutional and competitive rather than boutique-luxury. Photography style, typography and colour: unknown.",
+  "taglines": [
+    "Booking Padel Tennis Court was Never Easier (App Store subtitle of the SR Padel app; app copy, not a confirmed brand tagline)"
+  ],
+  "court_look": "Turf colour NOT OBSERVED. Text sources confirm 'panoramic' glass courts; Mostakbal City flagship is a 3,000 sqm covered indoor hall with five courts (one main + four standard), capacity 700; New Giza site listed as outdoor (3 match + 1 practice court). Lighting, materials, interior finishes unknown.",
+  "verification_status": {
+    "confirmed_from_source_code": [],
+    "confirmed_from_text_sources": [
+      "panoramic courts",
+      "indoor 5-court hall at Mostakbal City",
+      "app subtitle"
+    ],
+    "estimated_or_inferred": [
+      "premium positioning",
+      "tone of voice"
+    ],
+    "not_obtained": [
+      "logo",
+      "hex colours",
+      "fonts",
+      "photography style",
+      "turf colour",
+      "official social handles",
+      "follower counts"
+    ]
+  },
+  "candidate_pages_for_assets_not_opened": [
+    "https://apps.apple.com/eg/app/sr-padel/id1672785006",
+    "https://www.allianz.com.eg/about-us/partnerships/culture-sports/padelpod-partnership",
+    "https://padelfip.com/es/?p=234671",
+    "https://scenenow.com/Sports/The-Clubs-Driving-the-MENA-Region-s-Padel-Obsession",
+    "https://scenenow.com/Sports/Seif-Abousenna-Turned-His-Passion-for-Padel-Into-a-Regional-Movement",
+    "https://midar.org/vibes"
+  ],
+  "inferred_domain_unconfirmed": "srpadelegypt.com (from contact email domain on FIP listing; not confirmed as a live website)",
+  "fallback_palette_NOT_SR_PADEL_BRAND": {
+    "note": "Neutral placeholder for laying out a draft only. These are NOT SR Padel's colours and must be replaced once real brand assets arrive.",
+    "colors": [
+      {
+        "name": "placeholder ink",
+        "hex": "#111827"
+      },
+      {
+        "name": "placeholder paper",
+        "hex": "#FFFFFF"
+      },
+      {
+        "name": "placeholder mid grey",
+        "hex": "#6B7280"
+      },
+      {
+        "name": "placeholder light grey",
+        "hex": "#E5E7EB"
+      }
+    ]
+  },
+  "blocked_reason": "Direct fetching was refused by the session network policy for every host tried; web search snippets carry no visual or CSS information. Checked 2026-12-15."
+}
