@@ -29,9 +29,9 @@ const each = (table, f) => { for (const [i, v] of Object.entries(table)) for (co
 each(NOT, (i, name, x) => { const a = need(i, name); a.n = a.n.filter((n) => !x.includes(n)); });
 for (const [i, v] of Object.entries(ALSO)) for (const name of Object.keys(v)) if (!v[name].length) delete v[name];
 each(ALSO, (i, name, x) => { const a = need(i, name); a.n = uniq([...a.n, ...x]); });
+each(NAME, (i, name, x) => { const a = need(i, name); a.n = uniq([x, ...a.n.slice(1)]); });
 let extra = {}; try { extra = JSON.parse(readFileSync(at('spellings.json'), 'utf8')); } catch { /* none yet */ }
 each(extra, (i, name, x) => { const a = cards[i].a.find((y) => y.n[0] === name); if (a) a.n = uniq([...a.n, ...x]); });
-each(NAME, (i, name, x) => { const a = need(i, name); a.n = uniq([x, ...a.n.slice(1)]); });
 for (const [i, names] of Object.entries(OUT)) for (const name of names) { need(i, name); cards[i].a = cards[i].a.filter((x) => x.n[0] !== name); }
 for (const [i, more] of Object.entries(ADD)) for (const n of more) cards[i].a.push({ p: 50, x: 1, n });
 for (const [i, w] of Object.entries(WRONG)) { const c = cards[i], known = new Set(c.a.flatMap((a) => a.n.map((n) => n.toLowerCase()))); c.w = w.filter((x) => !known.has(x.toLowerCase())); }

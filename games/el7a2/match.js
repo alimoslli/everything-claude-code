@@ -97,18 +97,62 @@ export function find(typed, answers, { wrong, inside, whole } = {}) {
   return -1;
 }
 
+/** Friends mix English, Franco and Arabic. These are one word each. */
+const ONE = `ac, a c, air con, aircon, air condition, air conditioner, air conditioning, takyeef, takeef, تكييف
+tv, television, telly, telefezyon, تلفزيون, تليفزيون
+wifi, wi fi, internet, el net, انترنت, النت, واي فاي
+shoes, shoe, heels, heel, high heels, gazma, kaab, جزمه, كعب
+ok, okay, okey, oki, k, اوكي, اوك
+phone, mobile, mobile phone, cell phone, telephone, telephon, موبايل, تليفون
+car, 3arabeya, 3arabia, 3arbeya, عربيه
+money, cash, floos, feloos, فلوس, كاش
+food, akl, اكل
+sleep, noom, nom, نوم
+water, mayya, maya, مايه, ميه
+charger, sha7en, شاحن
+keys, key, mafatee7, mofta7, مفاتيح, مفتاح
+traffic, za7ma, zahma, زحمه
+mum, mom, mama, mother, ماما, امي
+dad, baba, father, papa, بابا
+coffee, ahwa, 2ahwa, قهوه
+tea, shai, shay, شاي
+bathroom, toilet, 7ammam, 7amam, wc, restroom, حمام
+fries, french fries, batates, بطاطس
+perfume, cologne, barfan, parfum, برفان
+wallet, ma7faza, محفظه
+bill, check, 7esab, el 7esab, حساب
+laundry, ghaseel, غسيل
+dog, kalb, كلب
+cat, otta, قطه
+home, house, beit, بيت
+work, shoghl, شغل
+cigarettes, cigarette, sagayer, سجاير`.split('\n').map((l) => l.split(', '));
+/** sleeping is sleep, driving is drive. */
+const stem = (w) => { const m = /^(.*[aeiou].*)ing$/.exec(w); if (m) w = m[1].length > 3 ? m[1].replace(/([^aeiouls])\1$/, '$1') : m[1]; return w.length > 3 ? w.replace(/(?<=[^aeiou])e$/, '') : w; };
+const plain = (t) => (ARABIC.test(t) ? arabic(t) : bare(t).split(' ').map(stem).join(' '));
+const SAME = ONE.flatMap(([to, ...rest]) => [to, ...rest].map((x) => [plain(x), to.replace(/ /g, '')])).sort((x, y) => y[0].length - x[0].length);
+const mean = cache((t) => { let x = ` ${plain(t)} `; for (const [from, to] of SAME) if (x.includes(` ${from} `)) x = x.replaceAll(` ${from} `, ` ${to} `); return x.trim(); });
+/** Little words that say nothing alone. */
+const LITTLE = new Set('get got not you for his her your one all out off too how why who can have with from very when what that this mish mesh msh with'.split(' '));
+
+/** "money in the car" is money, but "phone charger" is not a phone. */
+const LINK = new Set('in on at to for with from of my your the a an all and w el fel fi fe early late more again up out off over under near next'.split(' '));
+const few = new Set([...VAGUE, ...LITTLE].map(sound));
+
 /** Did two people type the same thing? A bit kinder: "phone charger" is "charger", and "5 minutes" is 5. */
 export function same(a, b) {
   [a, b] = [digits(a), digits(b)];
   const n = (t) => t.match(/(?<![\p{L}\d])\d+(?![\p{L}\d])/gu)?.join(' ') ?? '', rest = (t) => t.replace(/(?<![\p{L}\d])\d+(?![\p{L}\d])/gu, ' ').trim();
   if (n(a) || n(b)) return n(a) === n(b) && (!rest(a) || !rest(b) || same(rest(a), rest(b))) && (rest(a) + rest(b)).split(/\s+/).length < 5;
+  [a, b] = [mean(a), mean(b)];
+  const starts = (l, x) => l.startsWith(`${x} `) && LINK.has(l.slice(x.length + 1).split(' ')[0]);
   if (ARABIC.test(a) !== ARABIC.test(b)) return false;
   const [x, y] = ARABIC.test(a) ? [arabic(a), arabic(b)] : [sound(a), sound(b)], [fx, fy] = [x.replace(/ /g, ''), y.replace(/ /g, '')];
   if (!fx || !fy) return false;
-  if (fx === fy) return true;
+  if (fx === fy || x.split(' ').sort().join() === y.split(' ').sort().join()) return true;
   const [short, long] = fx.length < fy.length ? [x, y] : [y, x];
   // A list of everything you can think of is not an answer.
   if (long.split(' ').length > short.split(' ').length + 2) return false;
-  if (short.replace(/ /g, '').length > 3 && has(long, short)) return true;
+  if (short.replace(/ /g, '').length > 2 && !few.has(short) && (ARABIC.test(a) ? has(long, short) : long.endsWith(` ${short}`) || starts(a, b) || starts(b, a))) return true;
   return Math.min(fx.length, fy.length) > 4 && fx[0] === fy[0] && near(fx, fy);
 }

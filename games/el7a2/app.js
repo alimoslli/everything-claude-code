@@ -151,7 +151,7 @@ const play = {
   list() {
     const q = view.q;
     return `${clock()}<p class="q">${esc(q.q)}</p>
-      <div class="left"><i>Answers left</i>${q.left.map(([p, n]) => `<span class="${n ? '' : 'none'}"><b>${n}</b> at ${p}</span>`).join('')}</div>
+      <div class="left">${q.left.some((x) => x[1]) ? `<i>Answers left</i>${q.left.map(([p, n]) => `<span class="${n ? '' : 'none'}"><b>${n}</b> at ${p}</span>`).join('')}` : '<span class="gone">The famous ones are gone. Others still count!</span>'}</div>
       ${chips(q.hits)}${note()}`;
   },
   emoji() {

@@ -62,6 +62,9 @@ function draw(s, k) {
   if (i === undefined || !DECK[k][i]) {
     let left = DECK[k].map((_, j) => j).filter((j) => !s.seen[k].includes(j));
     if (!left.length) { s.seen[k] = s.seen[k].slice(-Math.floor(DECK[k].length / 4)); left = DECK[k].map((_, j) => j).filter((j) => !s.seen[k].includes(j)); }
+    // A big group needs a long list.
+    const need = k === 'c' && !s.solo ? Math.min(55, Math.max(s.players.length * 3, s.teams.length * 5)) : 0, long = left.filter((j) => DECK[k][j].a?.length >= need);
+    if (need && long.length) left = long;
     i = left[Math.floor(rand(s) * left.length)];
   }
   s.seen[k] = [...s.seen[k].filter((j) => j !== i), i];
@@ -272,6 +275,7 @@ function say(s, p, m, now) {
   if (h) return note(s, p, h.t === p.t ? 'have' : 'taken', { text: all[i].n[0], t: h.t });
   const pts = all[i].p * mult(s);
   q.hits.push({ a: i, t: p.t, by: p.id, p: pts });
+  if (open(s) < 1) sooner(s, now, 1.2 * S);
   p.hits += 1;
   if (!p.best || all[i].p > p.best.p) p.best = { a: all[i].n[0], p: all[i].p };
   pay(s, p.t, pts);

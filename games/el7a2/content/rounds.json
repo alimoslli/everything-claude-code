@@ -1,1 +1,1730 @@
-{"emoji": [{"emoji": "🔵🐘", "kind": "Egyptian film", "answer": "El Feel El Azra2", "also": ["El Fil El Azraq", "El Feel El Azraq", "Feel Azra2", "Al Feel Al Azraq", "El Fil El Azra2", "El Feel", "الفيل الأزرق", "الفيل الازرق", "The Blue Elephant", "Blue Elephant"]}, {"emoji": "🚗👋🪙", "kind": "Thing", "answer": "Sayes", "also": ["El Sayes", "Sayis", "Sais", "Saayes", "Sayes 3arabeyat", "سايس", "السايس", "Parking guy", "Parking man", "Valet"]}, {"emoji": "🥇🤿🏖️", "kind": "Place", "answer": "Dahab", "also": ["Dahb", "Dahab Sinai", "Dahab City", "دهب", "ذهب", "Gold"]}, {"emoji": "💡👁️", "kind": "Song", "answer": "Nour El 3ein", "also": ["Nour El Ein", "Noor El 3een", "Nour El 3een", "Nour El Ain", "Habibi Ya Nour El 3ein", "Habibi Ya Nour El Ein", "Habibi", "نور العين", "حبيبي يا نور العين", "Light of the Eye"]}, {"emoji": "🌽🚀🕳️⏳", "kind": "Film", "answer": "Interstellar", "also": ["Intersteller", "Interstelar", "Inter Stellar", "Interstellar Movie", "انترستيلر", "إنترستيلر", "بين النجوم"]}, {"emoji": "🍎👨‍🔬🎲", "kind": "Series", "answer": "Le3bet Newton", "also": ["Lo3bet Newton", "Lebet Newton", "Loabet Newton", "Le3bt Newton", "Lo3bt Newton", "لعبة نيوتن", "Newton's Game", "Newton's Cradle", "Newton Game"]}, {"emoji": "🍝🍚🧅🍅", "kind": "Food", "answer": "Koshary", "also": ["Koshari", "Kushari", "Koshry", "Kosharee", "Koshary Masry", "كشري", "كشرى"]}, {"emoji": "👮‍♂️🎒📚", "kind": "Egyptian film", "answer": "El Basha Telmeez", "also": ["El Basha Telmiz", "Al Basha Telmeez", "Basha Telmeez", "El Pasha Telmeez", "الباشا تلميذ", "الباشا تلميد", "The Pasha is a Student"]}, {"emoji": "📸💸⚡", "kind": "Brand", "answer": "InstaPay", "also": ["Insta Pay", "Instapay Egypt", "Insta Bay", "Instabay", "انستاباي", "إنستاباي", "إنستا باي", "انستا باي"]}, {"emoji": "🦁🌉🦁", "kind": "Place", "answer": "Kobry 2asr El Nil", "also": ["Kobri Asr El Nil", "Kobry Asr El Nil", "Kobry Qasr El Nil", "Qasr El Nil Bridge", "Kasr El Nil", "Kasr El Nile Bridge", "Asr El Nil", "2asr El Nil", "كوبري قصر النيل", "قصر النيل", "Lions Bridge"]}, {"emoji": "🧇👧🚲🔦", "kind": "Series", "answer": "Stranger Things", "also": ["Stranger Thing", "Strangerthings", "Strange Things", "ST", "سترينجر ثينجز", "سترينجر ثينقز", "أشياء غريبة"]}, {"emoji": "🍯⚫🛂", "kind": "Egyptian film", "answer": "3asal Eswed", "also": ["Asal Eswed", "Assal Eswed", "3asal Iswid", "3asal Eswid", "Asal Aswad", "عسل إسود", "عسل اسود", "عسل أسود", "Black Honey"]}, {"emoji": "👧🏘️❤️", "kind": "Song", "answer": "Bent El Geran", "also": ["Bint El Geran", "Bent El Giran", "Bent El Jiran", "Bent El Giraan", "Bent Elgeran", "بنت الجيران", "The Neighbours' Daughter", "The Neighbors' Daughter", "Girl Next Door"]}, {"emoji": "👁️🐪", "kind": "Food", "answer": "3ein Gamal", "also": ["Ein Gamal", "Ain Gamal", "3een Gamal", "3en Gamal", "3ein El Gamal", "عين جمل", "عين الجمل", "Walnut", "Walnuts", "Camel's Eye"]}, {"emoji": "👳‍♂️👬🤠", "kind": "Series", "answer": "El Kabeer Awy", "also": ["El Kebeer Awi", "El Kabir Awi", "El Kabeer Awi", "El Kebeer Awy", "El Kabeer", "El Kebir", "El Kabeer Awy Awy", "الكبير أوي", "الكبير اوي", "The Very Big One"]}, {"emoji": "🛍️⛷️🐧", "kind": "Place", "answer": "Mall of Egypt", "also": ["MOE", "Mall Of Egypt October", "Mall Masr", "Egypt Mall", "Ski Egypt", "مول مصر", "مول أوف إيجيبت", "سكي إيجيبت"]}, {"emoji": "🍫👨‍🦯🛵", "kind": "Egyptian film", "answer": "El Kit Kat", "also": ["Kit Kat", "El Kitkat", "Kitkat", "Al Kit Kat", "The Kit Kat", "الكيت كات", "كيت كات"]}, {"emoji": "🏠📄🎭", "kind": "Series", "answer": "La Casa de Papel", "also": ["Money Heist", "Casa de Papel", "La Casa", "La Casa de Papel Money Heist", "لا كاسا دي بابيل", "البروفيسور", "The Paper House", "House of Paper"]}, {"emoji": "🥤🌊🐊❓", "kind": "Song", "answer": "Mashrebtesh Men Nilha", "also": ["Ma Shrebtesh Men Nilha", "Mashrabtesh Men Nelha", "Masherebtesh Min Nilha", "Mashrebtesh Min Nilha", "Mashrebtesh Men Nelha", "Shrebt Men Nilha", "ماشربتش من نيلها", "ما شربتش من نيلها", "مشربتش من نيلها", "Haven't You Drunk From Her Nile"]}, {"emoji": "🩳🎽🧢", "kind": "Egyptian film", "answer": "Short w Fanella w Cap", "also": ["Short we Fanella we Cap", "Short Fanella Cap", "Short w Fanela w Cab", "Short wa Fanilla wa Cap", "Short w Fanila w Cap", "شورت وفانلة وكاب", "شورت و فانلة و كاب", "Shorts, T-shirt and Cap"]}, {"emoji": "👩🩴💨", "kind": "Thing", "answer": "Shebsheb", "also": ["Shibshib", "El Shebsheb", "Shebsheb Mama", "Flying Shebsheb", "Zanooba", "شبشب", "الشبشب", "شبشب ماما", "Slipper", "Slippers", "Flip Flop"]}, {"emoji": "🎉🏙️⛲", "kind": "Place", "answer": "Cairo Festival City", "also": ["Festival City", "CFC", "Festival", "Cairo Festival", "Festival Mall", "Cairo Festival City Mall", "كايرو فيستيفال", "كايرو فستيفال سيتي", "فستيفال"]}, {"emoji": "🏎️💨😡👨‍👩‍👧", "kind": "Film", "answer": "Fast & Furious", "also": ["Fast and Furious", "The Fast and the Furious", "Fast Furious", "Fast w Furious", "Fast X", "Furious 7", "فاست اند فيوريوس", "فاست أند فيوريس", "السرعة والغضب"]}, {"emoji": "🏨🎩🔍", "kind": "Series", "answer": "Grand Hotel", "also": ["Grand Otel", "Grand Hotel Masr", "The Grand Hotel", "جراند أوتيل", "جراند اوتيل", "جراند هوتيل", "Secret of the Nile"]}, {"emoji": "🚫↩️🚫🏳️👊", "kind": "Egyptian film", "answer": "La Taragoo3 wala Esteslam", "also": ["La Tarago3 wala Esteslam", "La Taragoa Wala Esteslam", "La Taraago3 wala Estslam", "La Tarago3", "El Qabda El Damya", "لا تراجع ولا استسلام", "لا تراجع و لا استسلام القبضة الدامية", "No Retreat No Surrender"]}, {"emoji": "💓💓💓", "kind": "Song", "answer": "3 Da2at", "also": ["Talat Da2at", "3 Dakat", "Talat Dakat", "3 Daqat", "Tlat Da2at", "Talat Daqat", "3 دقات", "تلات دقات", "ثلاث دقات", "٣ دقات", "Three Beats", "3 Beats"]}, {"emoji": "👩👦🥛🍮", "kind": "Food", "answer": "Om Ali", "also": ["Om 3ali", "Omm Ali", "Um Ali", "Umm Ali", "Om 3aly", "Omali", "أم علي", "ام علي", "أم على", "Ali's Mother"]}, {"emoji": "🧢🪒🐎", "kind": "Series", "answer": "Peaky Blinders", "also": ["Peaky Blinder", "Peeky Blinders", "Picky Blinders", "Peaky Blinderz", "Peaky", "بيكي بلايندرز"]}, {"emoji": "👁️🔥🏖️", "kind": "Place", "answer": "El Sokhna", "also": ["El 3ein El Sokhna", "Ain Sokhna", "3ein Sokhna", "El Ein El Sokhna", "Sokhna", "El So5na", "Al Ain Al Sokhna", "العين السخنة", "السخنة", "Hot Spring"]}, {"emoji": "🐦🤔💔", "kind": "Egyptian film", "answer": "Bolbol 7ayran", "also": ["Bolbol Hayran", "Bulbul Hayran", "Bolbol 7eran", "Bolbol Heran", "Bolbol", "بلبل حيران", "Confused Nightingale"]}, {"emoji": "🪟🪟🎶", "kind": "Song", "answer": "Shababeek", "also": ["Shababik", "Shbabeek", "Shababeek Mounir", "El Shababeek", "شبابيك", "الشبابيك", "Windows"]}, {"emoji": "👹🚪🏭", "kind": "Film", "answer": "Monsters, Inc.", "also": ["Monsters Inc", "Monster Inc", "Monsters Incorporated", "Sherket El Mor3ebeen", "Sherket El Moreabeen El Mahdouda", "Sherket El Mor3ebeen El Ma7douda", "شركة المرعبين المحدودة", "شركة المرعبين"]}, {"emoji": "🦹‍♂️👧🖍️🧸", "kind": "Egyptian film", "answer": "7arameya fe KG2", "also": ["Harameya fi KG2", "Harameya fe KG2", "7aramya fi KG2", "7aramya fe KG2", "Harameya KG2", "حرامية في كي جي تو", "حرامية في كي جي 2", "حرامية في KG2", "Thieves in KG2", "Thieves in Kindergarten"]}, {"emoji": "🍉🧀", "kind": "Food", "answer": "Batteekh w Gebna", "also": ["Bateekh w Gebna", "Batikh we Gebna", "Batee5 w Gebna", "Batteekh be Gebna", "Gebna w Batteekh", "بطيخ وجبنة", "بطيخ بالجبنة", "جبنة وبطيخ", "Watermelon and Cheese", "Watermelon and Feta"]}, {"emoji": "🙅‍♂️👴👘", "kind": "Series", "answer": "Lan A3eesh fe Gelbab Aby", "also": ["Lan Aeesh fi Gelbab Abi", "Lan A3ish fi Gilbab Abi", "Lan A3eesh fi Gelbab Abi", "Gelbab Aby", "Gelbab Abi", "لن أعيش في جلباب أبي", "لن اعيش في جلباب ابي", "I Won't Live in My Father's Galabeya"]}, {"emoji": "💎🏖️", "kind": "Place", "answer": "Almaza Bay", "also": ["Almaza", "Almaza Sahel", "Almazah Bay", "Almaza Beach", "ألماظة باي", "الماظة باي", "ألماظة", "Diamond Bay"]}, {"emoji": "🏦🍀🦹‍♂️", "kind": "Egyptian film", "answer": "Bank El 7az", "also": ["Bank El Haz", "Bank Al Haz", "Bank El Hazz", "Bank El 7azz", "Bank 7az", "بنك الحظ", "Bank of Luck", "Luck Bank"]}, {"emoji": "🔥➡️🔥🔥", "kind": "Song", "answer": "Nary Narein", "also": ["Nari Narein", "Nari Narain", "Nary Nareen", "Naari Naarein", "Habibi Dah", "Habibi Da", "ناري نارين", "حبيبي ده", "My Fire is Two Fires"]}, {"emoji": "🦑🍪☂️", "kind": "Series", "answer": "Squid Game", "also": ["Squid Games", "The Squid Game", "Squidgame", "Le3bet El 7abbar", "Lo3bet El 7abbar", "لعبة الحبار", "سكويد جيم"]}, {"emoji": "👷📐🏘️", "kind": "Place", "answer": "El Mohandeseen", "also": ["Mohandessin", "Mohandseen", "El Mohandesin", "El Mohandseen", "Mohandeseen", "Al Mohandessin", "المهندسين", "مهندسين", "Engineers"]}, {"emoji": "🤫👨👨👨🚪", "kind": "Egyptian film", "answer": "Nady El Regal El Serry", "also": ["Nady El Regala El Serry", "Nadi El Rigal El Serri", "Nadi El Regal El Serri", "Nady El Regal El Seri", "Nady El Regala", "Nady El Regal", "نادي الرجال السري", "نادى الرجال السرى", "The Secret Men's Club", "Men's Secret Club"]}, {"emoji": "🌕🌕👀", "kind": "Song", "answer": "2amarein", "also": ["Amarein", "Amarain", "Qamarain", "2amareen", "2amarain", "Amareen", "قمرين", "Two Moons"]}, {"emoji": "🐇🌿🍲", "kind": "Food", "answer": "Molokheya", "also": ["Molokhia", "Mulukhiyah", "Mlokheya", "Molo5eya", "Molokheyya", "Molokheya bel Araneb", "Molokhia bel Araneb", "ملوخية", "ملوخية بالأرانب", "Molokhia with Rabbit"]}, {"emoji": "☕🛋️👬👭", "kind": "Series", "answer": "Friends", "also": ["Friends Series", "F.R.I.E.N.D.S", "Frends", "فريندز", "الأصدقاء"]}, {"emoji": "🏰🐘👻", "kind": "Place", "answer": "2asr El Baron", "also": ["Asr El Baron", "Qasr El Baron", "Kasr El Baron", "El Baron", "قصر البارون", "البارون", "Baron Palace", "Baron Empain Palace"]}, {"emoji": "👳‍♂️🎓🗽", "kind": "Egyptian film", "answer": "Se3eedy fel Gam3a El Amrikeya", "also": ["Saidi fel Gamaa El Amrikeya", "Sa3eedy fel Gam3a El Amrikia", "Se3eedy fel Gam3a", "Sa3idi fi El Gam3a El Amrikeya", "Sa3eedy fel Gam3a", "صعيدي في الجامعة الأمريكية", "صعيدي فى الجامعة الامريكية", "صعيدي في الجامعة", "Upper Egyptian at the American University", "Se3eedy fel AUC"]}, {"emoji": "👨‍⚕️👻🌳", "kind": "Series", "answer": "Ma Wara2 El Tabe3a", "also": ["Paranormal", "Ma Waraa El Tabiaa", "Ma Wara El Tabi3a", "Ma Wara2 El Tabi3a", "Ma Waraa Al Tabia", "ما وراء الطبيعة", "ما وراء الطبيعه"]}, {"emoji": "☕🔮👩", "kind": "Song", "answer": "2are2at El Fengan", "also": ["Qareat El Fengan", "Kareat El Fingan", "Qariat Al Finjan", "2ar2et El Fengan", "Are2at El Fengan", "El Fengan", "قارئة الفنجان", "The Cup Reader", "The Fortune Teller"]}, {"emoji": "🏠👦🪤", "kind": "Film", "answer": "Home Alone", "also": ["Homealone", "Home Alone 1", "Home Alone 2", "هوم ألون", "هوم الون", "وحدي في المنزل", "وحيد في المنزل"]}, {"emoji": "🧂🌴🏜️", "kind": "Place", "answer": "Siwa", "also": ["Seewa", "Siwah", "Wa7et Siwa", "Wahet Siwa", "Siwa Oasis", "سيوة", "سيوه", "واحة سيوة"]}, {"emoji": "🥣🐉🧱", "kind": "Egyptian film", "answer": "Fool El Seen El 3azeem", "also": ["Foul El Seen El Azeem", "Fool El Sein El Azim", "Foul El Sin El 3azeem", "Fool El Seen", "Foul El Seen", "فول الصين العظيم", "The Great Beans of China", "Great Fava Beans of China"]}, {"emoji": "👮‍♂️⛓️👐", "kind": "Series", "answer": "Kalabsh", "also": ["Kalabsh 1", "Kalabch", "Kalabshat", "El Kalabsh", "كلبش", "كلبشات", "Handcuffs"]}, {"emoji": "🎋🥤💚", "kind": "Food", "answer": "3aseer 2asab", "also": ["Aseer Asab", "3asir Asab", "3aseer Asab", "3aseer Qasab", "2asab", "Asab", "Qasab", "عصير قصب", "قصب", "Sugarcane Juice", "Sugar Cane"]}, {"emoji": "👨👨👨1️⃣🪪", "kind": "Egyptian film", "answer": "Keda Reda", "also": ["Kedda Reda", "Kda Reda", "Keda Rida", "Kida Rida", "Kida Reda", "Reda", "كده رضا", "كدة رضا"]}, {"emoji": "💭🎢", "kind": "Place", "answer": "Dream Park", "also": ["Dreampark", "Dream Bark", "Dreem Park", "The Dream Park", "دريم بارك"]}, {"emoji": "🧱🕳️🏃‍♂️🚔", "kind": "Series", "answer": "Prison Break", "also": ["Prisonbreak", "Prison Brake", "The Prison Break", "بريزون بريك", "الهروب من السجن"]}, {"emoji": "🕊️🚲🌷", "kind": "Egyptian film", "answer": "Hamam fe Amsterdam", "also": ["Hammam fi Amsterdam", "Hamam fi Amsterdam", "Hammam fe Amsterdam", "Hammam Amsterdam", "همام في أمستردام", "همام فى امستردام", "Hamam in Amsterdam"]}, {"emoji": "🚫👬💔", "kind": "Song", "answer": "Mafeesh Sa7eb Yetsa7eb", "also": ["Mafish Saheb Yetsaheb", "Mafeesh Saheb Yetsaheb", "Mfesh Sa7eb Yetsa7eb", "Mafish Sa7eb Yetsa7eb", "Mafeesh Sa7eb", "مفيش صاحب يتصاحب", "مافيش صاحب يتصاحب", "No Friend Worth Having"]}, {"emoji": "🙋‍♀️💍👰", "kind": "Series", "answer": "3ayza Atgawez", "also": ["Ayza Atgawez", "3ayza Atgwez", "Aayza Atgawwez", "3aiza Atgawez", "3ayza Etgawez", "عايزة أتجوز", "عايزة اتجوز", "I Want to Get Married"]}, {"emoji": "👤🦉🏖️", "kind": "Place", "answer": "Ras El 7ekma", "also": ["Ras El Hekma", "Ras Al Hikma", "Ras El Hikma", "Ras El 7ikma", "رأس الحكمة", "راس الحكمة", "Head of Wisdom"]}, {"emoji": "☀️🤠🏜️", "kind": "Egyptian film", "answer": "Shams El Zanaty", "also": ["Shams El Zanati", "Shams Al Zanaty", "Shams Zanaty", "Shams El Zenaty", "شمس الزناتي", "شمس الزناتى"]}, {"emoji": "😈👠👜", "kind": "Film", "answer": "The Devil Wears Prada", "also": ["Devil Wears Prada", "The Devil Wear Prada", "Devil Wear Prada", "El Sheitan Yartady Prada", "الشيطان يرتدي برادا"]}, {"emoji": "👅🐦🍲", "kind": "Food", "answer": "Lesan 3asfour", "also": ["Lesan Asfour", "Lisan 3asfoor", "Lesan El 3asfour", "Lisan Asfour", "Lesan 3asfoor", "Shorbet Lesan 3asfour", "لسان عصفور", "شوربة لسان عصفور", "Orzo", "Orzo Soup", "Bird's Tongue"]}, {"emoji": "🏭🇪🇬🐼", "kind": "Egyptian film", "answer": "Sone3 fe Masr", "also": ["Sonea fi Masr", "Son3 fe Masr", "Sone3 fi Masr", "Sana3 fi Misr", "Sone3a fe Masr", "صنع في مصر", "صُنع في مصر", "Made in Egypt"]}, {"emoji": "👦🐐⛵", "kind": "Series", "answer": "Bakkar", "also": ["Bakar", "Bakaar", "Bakkaar", "Bakkar w Rashida", "بكار", "بكار ورشيدة"]}, {"emoji": "🏙️⭐🛍️", "kind": "Place", "answer": "City Stars", "also": ["Citystars", "City Star", "Stars", "City Stars Mall", "Stars Centre", "Stars Center", "سيتي ستارز", "ستارز"]}, {"emoji": "🕺🕺🕺⏳", "kind": "Egyptian film", "answer": "Samir w Shahir w Bahir", "also": ["Samir we Shahir we Bahir", "Sameer w Shaheer w Baheer", "Samir Shahir Bahir", "Samir wa Shahir wa Bahir", "سمير وشهير وبهير", "سمير و شهير و بهير", "Samir and Shahir and Bahir"]}, {"emoji": "🐥🕵️‍♂️", "kind": "Egyptian film", "answer": "Katkoot", "also": ["Katkout", "Katkot", "Katkoute", "El Katkoot", "كتكوت", "Chick", "The Chick"]}, {"emoji": "🤴🌊⚓", "kind": "Egyptian film", "answer": "Amir El Be7ar", "also": ["Amir El Behar", "Ameer El Behar", "Ameer El Be7ar", "Emir El Be7ar", "Amir Al Bihar", "أمير البحار", "امير البحار", "Prince of the Seas", "Prince of the Sea"]}, {"emoji": "👋👬🍉", "kind": "Egyptian film", "answer": "Salam Ya Sa7by", "also": ["Salam Ya Sahby", "Salam Ya Sahbi", "Salam Ya Sa7bi", "Salam Ya Sa7bee", "سلام يا صاحبي", "سلام يا صاحبى", "Goodbye My Friend", "Bye My Friend"]}], "prompts": ["The best thing on top of koshary", "Where you really are when you say \"5 minutes away\"", "The Friends character everyone thinks they are", "The Sahel compound with the best beach", "The WhatsApp group you mute first", "What dads always walk in and turn off", "The first thing people take off on a wedding dance floor", "The right tip for a sayes, in pounds", "The gift you buy when you have no idea what to get", "The Spacetoon cartoon everyone remembers", "The Cairo area where parking is impossible", "The first thing to go from a plate of torshi", "The first guess for anyone's password", "The hardest part of planning a padel game", "What people do on a Zoom call with the camera off", "The best thing to eat on the beach", "A typical name for an Egyptian street cat", "Where everyone goes on honeymoon", "What the front passenger always plays with", "The fruit that is not worth the mess", "The Egyptian film everyone can quote", "What you buy at a koshk just to get change", "How many alarms a normal person sets in the morning", "What mum only takes out for guests", "The Tagamoa place where you always bump into someone you know", "The animal that would be rude if it could talk", "The part of a group project nobody wants to do", "What everyone takes home from a hotel room", "The best Chipsy flavour", "What always cuts you off when you are driving in Cairo", "What you call someone when you forget their name", "The cafe drink people order just for the photo", "The Cairo area that is always \"too far\"", "The Disney film with the best songs", "What you miss most when the power goes out", "Who fans blame when their team loses", "What you buy at the rest stop on the Sahel road", "The instrument people give up after a month", "What people pick off their pizza", "How many times you say \"yalla bye\" before you really leave", "What one friend always does when the bill comes", "The best type of mango, end of discussion", "What people do when they are alone in a lift", "The worst road in Cairo at 5 pm", "The gift every new couple gets three of", "The rapper always playing in someone's car", "The worst thing to step on barefoot", "The game that gets loudest at an ahwa", "The most annoying words in a work email", "The photo everyone posts from Sahel", "The dish nobody makes like teta", "Where to take a tourist after the Pyramids", "What people lie about most on a CV", "The most annoying one-word reply on WhatsApp", "The best thing at a hotel breakfast", "What you always find under a car seat", "The Avenger you would leave at home", "What Egyptian homes never throw away", "The foreign club with the most fans in Egypt", "What you order so you can sit in a cafe for five hours", "What Tagamoa has too many of", "How you avoid someone you know in the mall", "The school canteen snack everyone wanted", "What makes anyone look rich", "The first problem when it rains in Cairo", "What everyone runs to at a wedding open buffet", "The first place you check in hide and seek", "What ruins a perfect beach day in Sahel", "How many minutes is too long for a voice note", "The old gadget everyone misses", "What the repair man really means when he says \"bokra\"", "The best filling for sweet feteer", "The film series that should have stopped earlier", "What someone always tries to sell you at a traffic light", "What you suddenly do instead of studying", "The name that turns ten heads in any Egyptian mall", "What people who hate sushi order at a sushi place", "What airport security always takes from people", "The singer everyone wants at their wedding", "What compound security always asks you for", "The group plan that never happens", "The first place you think of for food at 4 am", "What people do badly but think they do well", "How many minutes late still counts as on time in Egypt", "What someone always brings on a felucca", "What should be banned in cinemas", "What mum blames when you get a cold", "The language everyone starts on Duolingo", "The first thing an Uber driver asks you", "The beach game that always ends in a fight"], "numbers": [{"q": "How wide is the Tahya Misr Bridge, in metres, according to Guinness?", "a": 67.3, "unit": "metres", "note": "It took the world's widest cable-stayed bridge record in 2019.", "source": "https://www.guinnessworldrecords.com/news/commercial/2019/6/egypts-new-bridge-becomes-the-widest-cable-stayed-bridge-580736"}, {"q": "How tall is the giant flagpole in the New Capital, in metres?", "a": 202, "unit": "metres", "note": "201.95 to be exact. Taller than the Cairo Tower.", "source": "https://www.guinnessworldrecords.es/world-records/tallest-unsupported-flagpole"}, {"q": "How tall is the Iconic Tower in the New Capital, in metres?", "a": 394, "unit": "metres", "note": "393.8 officially. More than two Cairo Towers.", "source": "https://worldsteel.org/?p=43340"}, {"q": "How long is the East Nile monorail, Nasr City to the New Capital, in km?", "a": 56.5, "unit": "km", "note": "22 stations, and it runs through New Cairo.", "source": "https://english.ahram.org.eg/News/571668.aspx"}, {"q": "In 2026, how many stations are on Metro Line 1, Helwan to New El Marg?", "a": 35, "unit": "stations", "note": "Only 5 of them are underground.", "source": "https://cairo.gov.eg/en/governorate-services/transportation-services/metro/"}, {"q": "How long is the Suez Canal, in km, according to the Suez Canal Authority?", "a": 193.3, "unit": "km", "note": "It was 164 km when it opened in 1869.", "source": "https://www.suezcanal.gov.eg/English/About/SuezCanal/pages/canalcharacteristics.aspx"}, {"q": "How long is the Ever Given, the ship that blocked Suez, in metres?", "a": 400, "unit": "metres", "note": "399.94 to be exact. It was stuck for six days.", "source": "https://www.vesselfinder.com/vessels/details/9811000"}, {"q": "How high is El Salam Bridge above the Suez Canal water, in metres?", "a": 70, "unit": "metres", "note": "Ships taller than 68 metres can't use the canal.", "source": "https://en.wikipedia.org/wiki/Suez_Canal_Bridge"}, {"q": "How tall is the High Dam in Aswan, bottom to top, in metres?", "a": 111, "unit": "metres", "note": "And about 980 metres thick at the bottom.", "source": "https://eb.com/summary/Aswan-High-Dam"}, {"q": "How deep did Ahmed Gabr scuba dive in Dahab in 2014, in metres?", "a": 332, "unit": "metres", "note": "332.35 exactly. About 12 minutes down, almost 15 hours up.", "source": "https://www.guinnessworldrecords.com/news/2014/9/ahmed-gabr-breaks-record-for-deepest-scuba-dive-at-more-than-1000-feet-60537.html"}, {"q": "About how many years was the Great Pyramid the tallest thing humans had built?", "a": 3800, "unit": "years", "note": "Nothing beat it until around the year 1311.", "source": "https://www.history.com/articles/tallest-buildings-in-the-world"}, {"q": "How long is the Sphinx, paws to tail, in metres?", "a": 73, "unit": "metres", "note": "But only 20 metres high.", "source": "https://www.history.com/articles/the-sphinx"}, {"q": "How tall is Tutankhamun's gold mask, in cm?", "a": 54, "unit": "cm", "note": "And it weighs more than 10 kilos.", "source": "https://tutankhamun.griffith.ox.ac.uk/object-cards/taa-i1256a1"}, {"q": "What year did the Ramses statue leave Ramses Square?", "a": 2006, "unit": "year", "note": "The trip took about ten hours. Now it's in the GEM.", "source": "https://www.nationalgeographic.com/history/article/colossus-ramses-statue-move-cairo-egypt-museum"}, {"q": "How old was Essam El Hadary when he played at the 2018 World Cup?", "a": 45, "unit": "years old", "note": "Oldest World Cup player ever. He saved a penalty too.", "source": "https://inside.fifa.com/en/news/el-hadary-world-cup-history-2968573"}, {"q": "Salah v Rangers, 2022: how many seconds from his first goal to his third?", "a": 372, "unit": "seconds", "note": "6 minutes 12 seconds, and he came off the bench.", "source": "https://www.espn.co.uk/football/report/_/gameId/652647"}, {"q": "How many games did captain Ahmed Hassan play for Egypt?", "a": 184, "unit": "games", "note": "From 1995 to 2012.", "source": "https://english.alarabiya.net/sports/2013/09/12/Egypt-Football-star-Abou-Trika-reaches-100-cap-mark"}, {"q": "How many league games in a row did Ahly go without losing, 2004 to 2007?", "a": 71, "unit": "games", "note": "Zamalek beat them just before it. Ismaily ended it, 3-0.", "source": "https://www.dailynewsegypt.com/?p=117432"}, {"q": "What year was the first Ahly v Zamalek friendly?", "a": 1917, "unit": "year", "note": "Ahly won 1-0. Zamalek won the next one 1-0.", "source": "https://www.elwatannews.com/news/details/8276432"}, {"q": "How many seats are in Misr Stadium, the giant one in the New Capital?", "a": 93940, "unit": "seats", "note": "The biggest stadium in Egypt.", "source": "https://stadiumdb.com/stadiums/egy/egypt_stadium"}, {"q": "How many books are in Ma Waraa El Tabiaa, the Refaat Ismail series?", "a": 81, "unit": "books", "note": "Netflix turned it into Paranormal.", "source": "https://www.arabnews.com/art-culture/inside-paranormal-netflixs-new-arabic-series-1759231"}, {"q": "What year was Amr Diab born?", "a": 1961, "unit": "year", "note": "11 October. Do the maths, then look at him.", "source": "https://m.imdb.com/name/nm0229018"}, {"q": "What year did El Limby come out in cinemas?", "a": 2002, "unit": "year", "note": "The number one film in Egypt that year.", "source": "https://boxofficemojo.com/year/2002/?area=EG"}, {"q": "How many years did Adel Imam's play El Wad Sayed El Shaghal run for?", "a": 8, "unit": "years", "note": "It opened in June 1985.", "source": "https://en.wikipedia.org/wiki/Al-Wad_Sayed_Al-Shaghal"}, {"q": "What year did the first McDonald's open in Egypt?", "a": 1994, "unit": "year", "note": "Mohandessin and Heliopolis opened together.", "source": "https://mcdonalds.eg/about"}, {"q": "How big is the AUC campus in New Cairo, in acres?", "a": 260, "unit": "acres", "note": "One acre is almost one feddan.", "source": "https://casestudies.uli.org/american-university-cairo-new-campus"}, {"q": "In Assal Eswed, how many years had Masry been away from Egypt?", "a": 20, "unit": "years", "note": "He left when he was ten.", "source": "https://www.aljazeera.net/culture/2010/7/7/عسل-إسود-فيلم-ينتقد-واقع-مصر"}, {"q": "Egypt made a giant record koshary plate in 2015. How many metres wide was it?", "a": 10, "unit": "metres", "note": "1.2 metres high, and more than 8 tonnes of koshary.", "source": "https://www.masrawy.com/news/news_egypt/details/2015/1/18/431712/بالصور-مصر-تدخل-جينيس-بأكبر-طبق-كشري-في-العالم"}, {"q": "What year did Giza Zoo open to the public?", "a": 1891, "unit": "year", "note": "It was built on old palace gardens.", "source": "https://egyptianstreets.com/2023/09/14/egypts-giza-zoo-a-chequered-history-and-promising-future/"}, {"q": "How many stairs from the ground to floor 160 of Burj Khalifa?", "a": 2909, "unit": "stairs", "note": "After floor 160 there are no stairs, only ladders.", "source": "https://www.burjkhalifa.ae/en/the-stories.aspx?story=38"}, {"q": "By the Guinness record, how many km is Saudi's road with no bend?", "a": 240, "unit": "km", "note": "Highway 10. Some papers say 256, but Guinness says 240.", "source": "https://www.guinnessworldrecords.com/world-records/62919-longest-straight-road"}, {"q": "In 2010 Lebanon broke the record for the biggest hummus plate. How many kg?", "a": 10452, "unit": "kg", "note": "Same number as the size of Lebanon in square km.", "source": "https://www.spokesman.com/stories/2010/may/10/lebanese-chefs-break-hummus-mark/"}, {"q": "How tall is the main Kuwait Tower, in metres?", "a": 187, "unit": "metres", "note": "Exactly the same height as the Cairo Tower.", "source": "https://www.skyscrapercenter.com/building/kuwait-towers-main/24062"}, {"q": "Dubai car plate \"P7\" was sold in 2023. For how many million dirhams?", "a": 55, "unit": "million dirhams", "note": "About 15 million dollars. Car not included.", "source": "https://www.thenationalnews.com/uae/2023/04/08/dubai-special-vehicle-plate-7-sold-for-dh55-million"}, {"q": "How many goals were scored in the whole 2026 World Cup?", "a": 308, "unit": "goals", "note": "104 matches, shootouts not counted. Qatar 2022 had 172.", "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/fifa-world-cup-goals"}, {"q": "What is the most goals one team ever got in one official football match?", "a": 149, "unit": "goals", "note": "Madagascar, 2002. All own goals, because they were angry at the referee.", "source": "https://www.guinnessworldrecords.com/world-records/110280-most-own-goals-scored-in-a-football-soccer-match-by-a-team"}, {"q": "Ronaldo's header v Sampdoria, 2019: how high was his head, in cm?", "a": 256, "unit": "cm", "note": "The crossbar is only 244 cm.", "source": "https://tg24.sky.it/sport/2019/12/19/cristiano-ronaldo-gol-video"}, {"q": "How many episodes are Naruto and Naruto Shippuden together?", "a": 720, "unit": "episodes", "note": "220 plus 500, with the fillers. Boruto is not counted.", "source": "https://wiki.sportskeeda.com/naruto/how-many-episodes-are-there-in-naruto"}, {"q": "How many episodes did the original Suits have, all 9 seasons?", "a": 134, "unit": "episodes", "note": "It ran from 2011 to 2019.", "source": "https://epguides.com/Suits/"}, {"q": "What year did the first Tom and Jerry cartoon come out?", "a": 1940, "unit": "year", "note": "In that one, Tom was called Jasper.", "source": "https://en.wikipedia.org/wiki/Puss_Gets_the_Boot"}, {"q": "How many minutes long was Avengers: Endgame in cinemas in 2019?", "a": 181, "unit": "minutes", "note": "Three hours and one minute. The 2026 Encore version is longer.", "source": "https://www.classificationoffice.govt.nz/find-a-rating/quick-takes/avengers-endgame/"}, {"q": "How many seconds long is the first video ever put on YouTube?", "a": 19, "unit": "seconds", "note": "2005. A YouTube founder at the zoo, talking about elephants.", "source": "https://www.oreilly.com/library/view/youtube-and-video/9780470459690/pr05.html"}, {"q": "How many people worked at WhatsApp when Facebook agreed to buy it in 2014?", "a": 55, "unit": "people", "note": "The price was 19 billion dollars.", "source": "https://qz.com/179460/are-whatsapps-55-employees-millionaires-now-not-so-fast"}, {"q": "How many dollars did the designer of the Nike logo charge in 1971?", "a": 35, "unit": "dollars", "note": "Carolyn Davidson, a design student at the time.", "source": "https://www.retailbrew.com/stories/2022/09/09/logo-big-or-go-home-how-nike-got-its-swoosh-for-just-usd35"}, {"q": "In 1976 an Apple co-founder sold his 10%. For how many dollars?", "a": 800, "unit": "dollars", "note": "Ronald Wayne. He left after less than two weeks.", "source": "https://www.cultofmac.com/apple-history/ron-wayne-quits-apple"}, {"q": "Nokia is much older than phones. What year did it start?", "a": 1865, "unit": "year", "note": "It started as a wood pulp mill in Finland.", "source": "https://finland.fi/business-innovation/nokias-tradition-of-adaptability/"}, {"q": "What year was the first call from a handheld mobile phone?", "a": 1973, "unit": "year", "note": "On a New York street. He called his rival to show off.", "source": "https://www.npr.org/2023/04/03/1167815751/50-years-ago-martin-cooper-made-the-first-cell-phone-call"}, {"q": "In 2022 a 1955 Mercedes became the most expensive car ever sold. How many million euros?", "a": 135, "unit": "million euros", "note": "Only two of them were ever made.", "source": "https://www.motorsportmagazine.com/articles/auctions/mercedes-300-slr-coupe-becomes-most-expensive-car-in-the-world-after-e135m-sale"}, {"q": "In 2014, how many people got inside one new-model Mini for a world record?", "a": 29, "unit": "people", "note": "Done in China. No microbus has an excuse now.", "source": "https://www.republicworld.com/world-news/watch-29-people-squeeze-inside-mini-cooper-car-to-create-guinness-world-record-articleshow"}, {"q": "How old did the oldest cat ever get, in full years?", "a": 38, "unit": "years", "note": "Creme Puff from Texas: 38 years and 3 days.", "source": "https://www.iflscience.com/the-worlds-oldest-ever-cat-lived-on-a-delicious-sounding-diet-including-wine-79479"}, {"q": "How many months is an African elephant pregnant, on average?", "a": 22, "unit": "months", "note": "Almost two years.", "source": "https://www.nationalgeographic.com/animals/article/mammals-have-extremely-diverse-pregnancies-heres-why"}, {"q": "In 2022 a bird flew from Alaska to Australia non-stop. How many km?", "a": 13560, "unit": "km", "note": "11 days in the air. The bird was under six months old.", "source": "https://www.npr.org/2022/10/28/1132171095/a-non-stop-flight-from-alaska-to-tasmania-may-be-for-the-birds-and-a-possible-re"}, {"q": "At Nathan's 2021 contest, how many hot dogs did Joey Chestnut eat in 10 minutes?", "a": 76, "unit": "hot dogs", "note": "With the bread. In 2024 he did 83 on Netflix.", "source": "https://www.espn.com/espn/story/_/id/31760938/joey-chestnut-eats-world-record-76-hot-dogs-win-nathan-famous-fourth-july-hot-dog-eating-contest"}, {"q": "How heavy was the record watermelon of 2013, in kg?", "a": 159, "unit": "kg", "note": "Grown by Chris Kent from Tennessee, USA.", "source": "http://www.bigpumpkins.com/Attachments/World-US%20Giant%20Veg%20Records%2020211231.pdf"}, {"q": "Longest breath hold under water (2025 record): how many full minutes?", "a": 29, "unit": "minutes", "note": "29 minutes 3 seconds. He breathed pure oxygen before it.", "source": "https://www.futura-sciences.com/en/29-minutes-and-3-seconds-without-breathing-a-croatian-freediver-held-his-breath-underwater-after-inhaling-pure-oxygen_901952/"}, {"q": "One American man had the longest hiccups ever. How many years?", "a": 68, "unit": "years", "note": "Charles Osborne, from 1922 to 1990. Then they just stopped.", "source": "https://www.sciencealert.com/the-incredible-true-story-of-the-man-who-had-hiccups-for-68-years"}, {"q": "How many people have ever walked on the Moon?", "a": 12, "unit": "people", "note": "All between 1969 and 1972. Nobody since.", "source": "https://www.rmg.co.uk/stories/space-astronomy/how-many-people-have-walked-on-moon"}, {"q": "In March 2025, how many new moons of Saturn were announced in one day?", "a": 128, "unit": "moons", "note": "That made 274 in total, and more were found since.", "source": "https://www.space.com/the-universe/saturn/saturn-officially-has-128-more-moons"}, {"q": "How far is Cairo from Beirut by plane, in km, airport to airport?", "a": 563, "unit": "km", "note": "Closer than Aswan, which is about 700 km.", "source": "https://www.airmilescalculator.com/distance/cai-to-bey/"}, {"q": "How long is the shortest scheduled airline flight in the world, in km?", "a": 2.7, "unit": "km", "note": "Between two Scottish islands. It takes about two minutes.", "source": "https://www.guinnessworldrecords.com/world-records/63191-shortest-domestic-scheduled-flight"}]}
+{
+ "emoji": [
+  {
+   "emoji": "🔵🐘",
+   "kind": "Egyptian film",
+   "answer": "El Feel El Azra2",
+   "also": [
+    "El Fil El Azraq",
+    "El Feel El Azraq",
+    "Feel Azra2",
+    "Al Feel Al Azraq",
+    "El Fil El Azra2",
+    "El Feel",
+    "الفيل الأزرق",
+    "الفيل الازرق",
+    "The Blue Elephant",
+    "Blue Elephant"
+   ]
+  },
+  {
+   "emoji": "🚗👋🪙",
+   "kind": "Job",
+   "answer": "Sayes",
+   "also": [
+    "El Sayes",
+    "Sayis",
+    "Sais",
+    "Saayes",
+    "Sayes 3arabeyat",
+    "سايس",
+    "السايس",
+    "Parking guy",
+    "Parking man",
+    "Valet",
+    "Monady",
+    "منادي",
+    "Parking attendant",
+    "Valet parking",
+    "Parking guard",
+    "Bta3 el rakna",
+    "بتاع الركنة"
+   ]
+  },
+  {
+   "emoji": "🥇🤿🏖️",
+   "kind": "Place",
+   "answer": "Dahab",
+   "also": [
+    "Dahb",
+    "Dahab Sinai",
+    "Dahab City",
+    "دهب",
+    "ذهب",
+    "Gold"
+   ]
+  },
+  {
+   "emoji": "💡👁️",
+   "kind": "Song",
+   "answer": "Nour El 3ein",
+   "also": [
+    "Nour El Ein",
+    "Noor El 3een",
+    "Nour El 3een",
+    "Nour El Ain",
+    "Habibi Ya Nour El 3ein",
+    "Habibi Ya Nour El Ein",
+    "Habibi",
+    "نور العين",
+    "حبيبي يا نور العين",
+    "Light of the Eye",
+    "Ya Nour El 3ein",
+    "Ya Nour El Ein",
+    "يا نور العين"
+   ]
+  },
+  {
+   "emoji": "🌽🚀🕳️⏳",
+   "kind": "Film",
+   "answer": "Interstellar",
+   "also": [
+    "Intersteller",
+    "Interstelar",
+    "Inter Stellar",
+    "Interstellar Movie",
+    "انترستيلر",
+    "إنترستيلر",
+    "بين النجوم"
+   ]
+  },
+  {
+   "emoji": "🍎👨‍🔬🎲",
+   "kind": "Series",
+   "answer": "Le3bet Newton",
+   "also": [
+    "Lo3bet Newton",
+    "Lebet Newton",
+    "Loabet Newton",
+    "Le3bt Newton",
+    "Lo3bt Newton",
+    "لعبة نيوتن",
+    "Newton's Game",
+    "Newton's Cradle",
+    "Newton Game"
+   ]
+  },
+  {
+   "emoji": "🍝🍚🧅🍅",
+   "kind": "Food",
+   "answer": "Koshary",
+   "also": [
+    "Koshari",
+    "Kushari",
+    "Koshry",
+    "Kosharee",
+    "Koshary Masry",
+    "كشري",
+    "كشرى"
+   ]
+  },
+  {
+   "emoji": "👮‍♂️🎒📚",
+   "kind": "Egyptian film",
+   "answer": "El Basha Telmeez",
+   "also": [
+    "El Basha Telmiz",
+    "Al Basha Telmeez",
+    "Basha Telmeez",
+    "El Pasha Telmeez",
+    "الباشا تلميذ",
+    "الباشا تلميد",
+    "The Pasha is a Student"
+   ]
+  },
+  {
+   "emoji": "📸💸⚡",
+   "kind": "Brand",
+   "answer": "InstaPay",
+   "also": [
+    "Insta Pay",
+    "Instapay Egypt",
+    "Insta Bay",
+    "Instabay",
+    "انستاباي",
+    "إنستاباي",
+    "إنستا باي",
+    "انستا باي"
+   ]
+  },
+  {
+   "emoji": "🦁🌉🦁",
+   "kind": "Place",
+   "answer": "Kobry 2asr El Nil",
+   "also": [
+    "Kobri Asr El Nil",
+    "Kobry Asr El Nil",
+    "Kobry Qasr El Nil",
+    "Qasr El Nil Bridge",
+    "Kasr El Nil",
+    "Kasr El Nile Bridge",
+    "Asr El Nil",
+    "2asr El Nil",
+    "كوبري قصر النيل",
+    "قصر النيل",
+    "Lions Bridge",
+    "Kobry El Osood",
+    "كوبري الأسود"
+   ]
+  },
+  {
+   "emoji": "🧇👧🚲🔦",
+   "kind": "Series",
+   "answer": "Stranger Things",
+   "also": [
+    "Stranger Thing",
+    "Strangerthings",
+    "Strange Things",
+    "ST",
+    "سترينجر ثينجز",
+    "سترينجر ثينقز",
+    "أشياء غريبة"
+   ]
+  },
+  {
+   "emoji": "🍯⚫🛂",
+   "kind": "Egyptian film",
+   "answer": "3asal Eswed",
+   "also": [
+    "Asal Eswed",
+    "Assal Eswed",
+    "3asal Iswid",
+    "3asal Eswid",
+    "Asal Aswad",
+    "عسل إسود",
+    "عسل اسود",
+    "عسل أسود",
+    "Black Honey",
+    "Bittersweet",
+    "Molasses"
+   ]
+  },
+  {
+   "emoji": "👧🏘️❤️",
+   "kind": "Song",
+   "answer": "Bent El Geran",
+   "also": [
+    "Bint El Geran",
+    "Bent El Giran",
+    "Bent El Jiran",
+    "Bent El Giraan",
+    "Bent Elgeran",
+    "بنت الجيران",
+    "The Neighbours' Daughter",
+    "The Neighbors' Daughter",
+    "Girl Next Door"
+   ]
+  },
+  {
+   "emoji": "👁️🐪",
+   "kind": "Food",
+   "answer": "3ein Gamal",
+   "also": [
+    "Ein Gamal",
+    "Ain Gamal",
+    "3een Gamal",
+    "3en Gamal",
+    "3ein El Gamal",
+    "عين جمل",
+    "عين الجمل",
+    "Walnut",
+    "Walnuts",
+    "Camel's Eye"
+   ]
+  },
+  {
+   "emoji": "👳‍♂️👬🤠",
+   "kind": "Series",
+   "answer": "El Kabeer Awy",
+   "also": [
+    "El Kebeer Awi",
+    "El Kabir Awi",
+    "El Kabeer Awi",
+    "El Kebeer Awy",
+    "El Kabeer",
+    "El Kebir",
+    "El Kabeer Awy Awy",
+    "الكبير أوي",
+    "الكبير اوي",
+    "The Very Big One",
+    "الكبير"
+   ]
+  },
+  {
+   "emoji": "🛍️⛷️🐧",
+   "kind": "Place",
+   "answer": "Mall of Egypt",
+   "also": [
+    "MOE",
+    "Mall Of Egypt October",
+    "Mall Masr",
+    "Egypt Mall",
+    "Ski Egypt",
+    "مول مصر",
+    "مول أوف إيجيبت",
+    "سكي إيجيبت"
+   ]
+  },
+  {
+   "emoji": "🍫👨‍🦯🛵",
+   "kind": "Egyptian film",
+   "answer": "El Kit Kat",
+   "also": [
+    "Kit Kat",
+    "El Kitkat",
+    "Kitkat",
+    "Al Kit Kat",
+    "The Kit Kat",
+    "الكيت كات",
+    "كيت كات"
+   ]
+  },
+  {
+   "emoji": "🏠📄🎭",
+   "kind": "Series",
+   "answer": "La Casa de Papel",
+   "also": [
+    "Money Heist",
+    "Casa de Papel",
+    "La Casa",
+    "La Casa de Papel Money Heist",
+    "لا كاسا دي بابيل",
+    "البروفيسور",
+    "The Paper House",
+    "House of Paper",
+    "لا كاسا",
+    "لاكاسا",
+    "لا كازا",
+    "ماني هايست",
+    "موني هايست",
+    "El Professor",
+    "بيت من ورق"
+   ]
+  },
+  {
+   "emoji": "🥤🌊🐊❓",
+   "kind": "Song",
+   "answer": "Mashrebtesh Men Nilha",
+   "also": [
+    "Ma Shrebtesh Men Nilha",
+    "Mashrabtesh Men Nelha",
+    "Masherebtesh Min Nilha",
+    "Mashrebtesh Min Nilha",
+    "Mashrebtesh Men Nelha",
+    "Shrebt Men Nilha",
+    "ماشربتش من نيلها",
+    "ما شربتش من نيلها",
+    "مشربتش من نيلها",
+    "Haven't You Drunk From Her Nile",
+    "Didn't You Drink From Its Nile",
+    "Didn't You Drink From Her Nile"
+   ]
+  },
+  {
+   "emoji": "🩳🎽🧢",
+   "kind": "Egyptian film",
+   "answer": "Short w Fanella w Cap",
+   "also": [
+    "Short we Fanella we Cap",
+    "Short Fanella Cap",
+    "Short w Fanela w Cab",
+    "Short wa Fanilla wa Cap",
+    "Short w Fanila w Cap",
+    "شورت وفانلة وكاب",
+    "شورت و فانلة و كاب",
+    "Shorts, T-shirt and Cap"
+   ]
+  },
+  {
+   "emoji": "👩🩴💨",
+   "kind": "Thing",
+   "answer": "Shebsheb",
+   "also": [
+    "Shibshib",
+    "El Shebsheb",
+    "Shebsheb Mama",
+    "Flying Shebsheb",
+    "Zanooba",
+    "شبشب",
+    "الشبشب",
+    "شبشب ماما",
+    "Slipper",
+    "Slippers",
+    "Flip Flop",
+    "زنوبة",
+    "شبشب طاير",
+    "Flying slipper",
+    "Flying flip flop",
+    "Mum's slipper",
+    "Mama's slipper",
+    "Mom slipper",
+    "Sandal",
+    "صندل"
+   ]
+  },
+  {
+   "emoji": "🎉🏙️⛲",
+   "kind": "Place",
+   "answer": "Cairo Festival City",
+   "also": [
+    "Festival City",
+    "CFC",
+    "Festival",
+    "Cairo Festival",
+    "Festival Mall",
+    "Cairo Festival City Mall",
+    "كايرو فيستيفال",
+    "كايرو فستيفال سيتي",
+    "فستيفال",
+    "فيستيفال سيتي",
+    "فستيفال سيتي",
+    "فستيفال مول",
+    "سي اف سي"
+   ]
+  },
+  {
+   "emoji": "🏎️💨😡👨‍👩‍👧",
+   "kind": "Film",
+   "answer": "Fast & Furious",
+   "also": [
+    "Fast and Furious",
+    "The Fast and the Furious",
+    "Fast Furious",
+    "Fast w Furious",
+    "Fast X",
+    "Furious 7",
+    "فاست اند فيوريوس",
+    "فاست أند فيوريس",
+    "السرعة والغضب",
+    "Fast Five",
+    "Fast 5",
+    "Fast 6",
+    "Fast 7",
+    "Fast 8",
+    "Fast 9",
+    "F9",
+    "Fast and Furious 5",
+    "Fast and Furious 6",
+    "Fast and Furious 7",
+    "Fast and Furious 8",
+    "Fast and Furious 9",
+    "Fast and Furious 10",
+    "2 Fast 2 Furious",
+    "Tokyo Drift",
+    "فاست اند فيوريوس 7",
+    "سريع وغاضب"
+   ]
+  },
+  {
+   "emoji": "🏨🎩🔍",
+   "kind": "Series",
+   "answer": "Grand Hotel",
+   "also": [
+    "Grand Otel",
+    "Grand Hotel Masr",
+    "The Grand Hotel",
+    "جراند أوتيل",
+    "جراند اوتيل",
+    "جراند هوتيل",
+    "Secret of the Nile"
+   ]
+  },
+  {
+   "emoji": "🚫↩️🚫🏳️👊",
+   "kind": "Egyptian film",
+   "answer": "La Taragoo3 wala Esteslam",
+   "also": [
+    "La Tarago3 wala Esteslam",
+    "La Taragoa Wala Esteslam",
+    "La Taraago3 wala Estslam",
+    "La Tarago3",
+    "El Qabda El Damya",
+    "لا تراجع ولا استسلام",
+    "لا تراجع و لا استسلام القبضة الدامية",
+    "No Retreat No Surrender",
+    "القبضة الدامية",
+    "La Tarago3 wala Esteslam El Qabda El Damya",
+    "No Surrender No Retreat"
+   ]
+  },
+  {
+   "emoji": "💓💓💓",
+   "kind": "Song",
+   "answer": "3 Da2at",
+   "also": [
+    "Talat Da2at",
+    "3 Dakat",
+    "Talat Dakat",
+    "3 Daqat",
+    "Tlat Da2at",
+    "Talat Daqat",
+    "3 دقات",
+    "تلات دقات",
+    "ثلاث دقات",
+    "٣ دقات",
+    "Three Beats",
+    "3 Beats",
+    "3 Heartbeats",
+    "Three Heartbeats"
+   ]
+  },
+  {
+   "emoji": "👩👦🥛🍮",
+   "kind": "Food",
+   "answer": "Om Ali",
+   "also": [
+    "Om 3ali",
+    "Omm Ali",
+    "Um Ali",
+    "Umm Ali",
+    "Om 3aly",
+    "Omali",
+    "أم علي",
+    "ام علي",
+    "أم على",
+    "Ali's Mother",
+    "Ali's Mum",
+    "Ali's Mom",
+    "Mother of Ali"
+   ]
+  },
+  {
+   "emoji": "🧢🪒🐎",
+   "kind": "Series",
+   "answer": "Peaky Blinders",
+   "also": [
+    "Peaky Blinder",
+    "Peeky Blinders",
+    "Picky Blinders",
+    "Peaky Blinderz",
+    "Peaky",
+    "بيكي بلايندرز"
+   ]
+  },
+  {
+   "emoji": "👁️🔥🏖️",
+   "kind": "Place",
+   "answer": "El Sokhna",
+   "also": [
+    "El 3ein El Sokhna",
+    "Ain Sokhna",
+    "3ein Sokhna",
+    "El Ein El Sokhna",
+    "Sokhna",
+    "El So5na",
+    "Al Ain Al Sokhna",
+    "العين السخنة",
+    "السخنة",
+    "Hot Spring"
+   ]
+  },
+  {
+   "emoji": "🐦🤔💔",
+   "kind": "Egyptian film",
+   "answer": "Bolbol 7ayran",
+   "also": [
+    "Bolbol Hayran",
+    "Bulbul Hayran",
+    "Bolbol 7eran",
+    "Bolbol Heran",
+    "Bolbol",
+    "بلبل حيران",
+    "Confused Nightingale",
+    "بلبل",
+    "Bewildered Bolbol"
+   ]
+  },
+  {
+   "emoji": "🪟🪟🎶",
+   "kind": "Song",
+   "answer": "Shababeek",
+   "also": [
+    "Shababik",
+    "Shbabeek",
+    "Shababeek Mounir",
+    "El Shababeek",
+    "شبابيك",
+    "الشبابيك",
+    "Windows",
+    "شبابيك منير",
+    "Shababeek Mohamed Mounir"
+   ]
+  },
+  {
+   "emoji": "👹🚪🏭",
+   "kind": "Film",
+   "answer": "Monsters, Inc.",
+   "also": [
+    "Monsters Inc",
+    "Monster Inc",
+    "Monsters Incorporated",
+    "Sherket El Mor3ebeen",
+    "Sherket El Moreabeen El Mahdouda",
+    "Sherket El Mor3ebeen El Ma7douda",
+    "شركة المرعبين المحدودة",
+    "شركة المرعبين",
+    "مونسترز انك",
+    "مونسترز",
+    "Sharekat El Mor3ebeen"
+   ]
+  },
+  {
+   "emoji": "🦹‍♂️👧🖍️🧸",
+   "kind": "Egyptian film",
+   "answer": "7arameya fe KG2",
+   "also": [
+    "Harameya fi KG2",
+    "Harameya fe KG2",
+    "7aramya fi KG2",
+    "7aramya fe KG2",
+    "Harameya KG2",
+    "حرامية في كي جي تو",
+    "حرامية في كي جي 2",
+    "حرامية في KG2",
+    "Thieves in KG2",
+    "Thieves in Kindergarten",
+    "7arameya fe KG 2",
+    "7arameya fi KG two",
+    "Harameya KG 2",
+    "Thieves in KG 2",
+    "حرامية في الكي جي"
+   ]
+  },
+  {
+   "emoji": "🍉🧀",
+   "kind": "Food",
+   "answer": "Batteekh w Gebna",
+   "also": [
+    "Bateekh w Gebna",
+    "Batikh we Gebna",
+    "Batee5 w Gebna",
+    "Batteekh be Gebna",
+    "Gebna w Batteekh",
+    "بطيخ وجبنة",
+    "بطيخ بالجبنة",
+    "جبنة وبطيخ",
+    "Watermelon and Cheese",
+    "Watermelon and Feta",
+    "Cheese and Watermelon",
+    "Watermelon with Cheese",
+    "Watermelon with Feta",
+    "Feta and Watermelon",
+    "Watermelon w Gebna",
+    "Batteekh w Gebna Beida",
+    "بطيخ وجبنة بيضا",
+    "جبنة بيضا وبطيخ",
+    "جبنة بالبطيخ"
+   ]
+  },
+  {
+   "emoji": "🙅‍♂️👴👘",
+   "kind": "Series",
+   "answer": "Lan A3eesh fe Gelbab Aby",
+   "also": [
+    "Lan Aeesh fi Gelbab Abi",
+    "Lan A3ish fi Gilbab Abi",
+    "Lan A3eesh fi Gelbab Abi",
+    "Gelbab Aby",
+    "Gelbab Abi",
+    "لن أعيش في جلباب أبي",
+    "لن اعيش في جلباب ابي",
+    "I Won't Live in My Father's Galabeya",
+    "جلباب أبي",
+    "جلباب أبويا",
+    "I Will Not Live in My Father's Galabeya",
+    "I Will Not Live in My Father's Robe"
+   ]
+  },
+  {
+   "emoji": "💎🏖️",
+   "kind": "Place",
+   "answer": "Almaza Bay",
+   "also": [
+    "Almaza",
+    "Almaza Sahel",
+    "Almazah Bay",
+    "Almaza Beach",
+    "ألماظة باي",
+    "الماظة باي",
+    "ألماظة",
+    "Diamond Bay",
+    "Diamond Beach",
+    "ألماظة بيتش",
+    "ألماظ",
+    "Almaza Bay Sahel"
+   ]
+  },
+  {
+   "emoji": "🏦🍀🦹‍♂️",
+   "kind": "Egyptian film",
+   "answer": "Bank El 7az",
+   "also": [
+    "Bank El Haz",
+    "Bank Al Haz",
+    "Bank El Hazz",
+    "Bank El 7azz",
+    "Bank 7az",
+    "بنك الحظ",
+    "Bank of Luck",
+    "Luck Bank"
+   ]
+  },
+  {
+   "emoji": "🔥➡️🔥🔥",
+   "kind": "Song",
+   "answer": "Nary Narein",
+   "also": [
+    "Nari Narein",
+    "Nari Narain",
+    "Nary Nareen",
+    "Naari Naarein",
+    "Habibi Dah",
+    "Habibi Da",
+    "ناري نارين",
+    "حبيبي ده",
+    "My Fire is Two Fires",
+    "Habibi Dah Nari Narein",
+    "Nari Narein Habibi Dah",
+    "حبيبي ده ناري نارين"
+   ]
+  },
+  {
+   "emoji": "🦑🍪☂️",
+   "kind": "Series",
+   "answer": "Squid Game",
+   "also": [
+    "Squid Games",
+    "The Squid Game",
+    "Squidgame",
+    "Le3bet El 7abbar",
+    "Lo3bet El 7abbar",
+    "لعبة الحبار",
+    "سكويد جيم"
+   ]
+  },
+  {
+   "emoji": "👷📐🏘️",
+   "kind": "Place",
+   "answer": "El Mohandeseen",
+   "also": [
+    "Mohandessin",
+    "Mohandseen",
+    "El Mohandesin",
+    "El Mohandseen",
+    "Mohandeseen",
+    "Al Mohandessin",
+    "المهندسين",
+    "مهندسين",
+    "Engineers"
+   ]
+  },
+  {
+   "emoji": "🤫👨👨👨🚪",
+   "kind": "Egyptian film",
+   "answer": "Nady El Regal El Serry",
+   "also": [
+    "Nady El Regala El Serry",
+    "Nadi El Rigal El Serri",
+    "Nadi El Regal El Serri",
+    "Nady El Regal El Seri",
+    "Nady El Regala",
+    "Nady El Regal",
+    "نادي الرجال السري",
+    "نادى الرجال السرى",
+    "The Secret Men's Club",
+    "Men's Secret Club",
+    "نادي الرجال",
+    "نادي الرجالة"
+   ]
+  },
+  {
+   "emoji": "🌕🌕👀",
+   "kind": "Song",
+   "answer": "2amarein",
+   "also": [
+    "Amarein",
+    "Amarain",
+    "Qamarain",
+    "2amareen",
+    "2amarain",
+    "Amareen",
+    "قمرين",
+    "Two Moons",
+    "2 Moons",
+    "3oyounak 2amarein",
+    "عيونك قمرين"
+   ]
+  },
+  {
+   "emoji": "🐇🌿🍲",
+   "kind": "Food",
+   "answer": "Molokheya",
+   "also": [
+    "Molokhia",
+    "Mulukhiyah",
+    "Mlokheya",
+    "Molo5eya",
+    "Molokheyya",
+    "Molokheya bel Araneb",
+    "Molokhia bel Araneb",
+    "ملوخية",
+    "ملوخية بالأرانب",
+    "Molokhia with Rabbit",
+    "Molokheya w Araneb",
+    "Molokheya w Arnab",
+    "Molokheya Araneb",
+    "ملوخية وأرانب",
+    "ملوخية أرانب",
+    "ملوخية بأرنب",
+    "أرانب وملوخية",
+    "Molokhia and Rabbit",
+    "Rabbit with Molokhia",
+    "Rabbit Molokhia"
+   ]
+  },
+  {
+   "emoji": "☕🛋️👬👭",
+   "kind": "Series",
+   "answer": "Friends",
+   "also": [
+    "Friends Series",
+    "F.R.I.E.N.D.S",
+    "Frends",
+    "فريندز",
+    "الأصدقاء"
+   ]
+  },
+  {
+   "emoji": "🏰🐘👻",
+   "kind": "Place",
+   "answer": "2asr El Baron",
+   "also": [
+    "Asr El Baron",
+    "Qasr El Baron",
+    "Kasr El Baron",
+    "El Baron",
+    "قصر البارون",
+    "البارون",
+    "Baron Palace",
+    "Baron Empain Palace",
+    "قصر البارون إمبان",
+    "Qasr El Baron Empain",
+    "Baron Empain"
+   ]
+  },
+  {
+   "emoji": "👳‍♂️🎓🗽",
+   "kind": "Egyptian film",
+   "answer": "Se3eedy fel Gam3a El Amrikeya",
+   "also": [
+    "Saidi fel Gamaa El Amrikeya",
+    "Sa3eedy fel Gam3a El Amrikia",
+    "Se3eedy fel Gam3a",
+    "Sa3idi fi El Gam3a El Amrikeya",
+    "Sa3eedy fel Gam3a",
+    "صعيدي في الجامعة الأمريكية",
+    "صعيدي فى الجامعة الامريكية",
+    "صعيدي في الجامعة",
+    "Upper Egyptian at the American University",
+    "Se3eedy fel AUC",
+    "صعيدي بالجامعة الأمريكية",
+    "Upper Egyptian in AUC",
+    "Saidi at the American University"
+   ]
+  },
+  {
+   "emoji": "👨‍⚕️👻🌳",
+   "kind": "Series",
+   "answer": "Ma Wara2 El Tabe3a",
+   "also": [
+    "Paranormal",
+    "Ma Waraa El Tabiaa",
+    "Ma Wara El Tabi3a",
+    "Ma Wara2 El Tabi3a",
+    "Ma Waraa Al Tabia",
+    "ما وراء الطبيعة",
+    "ما وراء الطبيعه",
+    "بارانورمال",
+    "Beyond Nature"
+   ]
+  },
+  {
+   "emoji": "☕🔮👩",
+   "kind": "Song",
+   "answer": "2are2at El Fengan",
+   "also": [
+    "Qareat El Fengan",
+    "Kareat El Fingan",
+    "Qariat Al Finjan",
+    "2ar2et El Fengan",
+    "Are2at El Fengan",
+    "El Fengan",
+    "قارئة الفنجان",
+    "The Cup Reader",
+    "The Fortune Teller",
+    "Coffee Cup Reader",
+    "Coffee Reader"
+   ]
+  },
+  {
+   "emoji": "🏠👦🪤",
+   "kind": "Film",
+   "answer": "Home Alone",
+   "also": [
+    "Homealone",
+    "Home Alone 1",
+    "Home Alone 2",
+    "هوم ألون",
+    "هوم الون",
+    "وحدي في المنزل",
+    "وحيد في المنزل",
+    "وحيد في البيت",
+    "لوحدي في البيت"
+   ]
+  },
+  {
+   "emoji": "🧂🌴🏜️",
+   "kind": "Place",
+   "answer": "Siwa",
+   "also": [
+    "Seewa",
+    "Siwah",
+    "Wa7et Siwa",
+    "Wahet Siwa",
+    "Siwa Oasis",
+    "سيوة",
+    "سيوه",
+    "واحة سيوة"
+   ]
+  },
+  {
+   "emoji": "🥣🐉🧱",
+   "kind": "Egyptian film",
+   "answer": "Fool El Seen El 3azeem",
+   "also": [
+    "Foul El Seen El Azeem",
+    "Fool El Sein El Azim",
+    "Foul El Sin El 3azeem",
+    "Fool El Seen",
+    "Foul El Seen",
+    "فول الصين العظيم",
+    "The Great Beans of China",
+    "Great Fava Beans of China",
+    "فول الصين"
+   ]
+  },
+  {
+   "emoji": "👮‍♂️⛓️👐",
+   "kind": "Series",
+   "answer": "Kalabsh",
+   "also": [
+    "Kalabsh 1",
+    "Kalabch",
+    "Kalabshat",
+    "El Kalabsh",
+    "كلبش",
+    "كلبشات",
+    "Handcuffs",
+    "Kalabsh 2",
+    "Kalabsh 3",
+    "كلبش 2",
+    "كلبش 3"
+   ]
+  },
+  {
+   "emoji": "🎋🥤💚",
+   "kind": "Food",
+   "answer": "3aseer 2asab",
+   "also": [
+    "Aseer Asab",
+    "3asir Asab",
+    "3aseer Asab",
+    "3aseer Qasab",
+    "2asab",
+    "Asab",
+    "Qasab",
+    "عصير قصب",
+    "قصب",
+    "Sugarcane Juice",
+    "Sugar Cane",
+    "قصب السكر",
+    "عصير قصب السكر",
+    "عصير قصب سكر",
+    "Cane Juice",
+    "Asab Juice"
+   ]
+  },
+  {
+   "emoji": "👨👨👨1️⃣🪪",
+   "kind": "Egyptian film",
+   "answer": "Keda Reda",
+   "also": [
+    "Kedda Reda",
+    "Kda Reda",
+    "Keda Rida",
+    "Kida Rida",
+    "Kida Reda",
+    "Reda",
+    "كده رضا",
+    "كدة رضا",
+    "رضا"
+   ]
+  },
+  {
+   "emoji": "💭🎢",
+   "kind": "Place",
+   "answer": "Dream Park",
+   "also": [
+    "Dreampark",
+    "Dream Bark",
+    "Dreem Park",
+    "The Dream Park",
+    "دريم بارك"
+   ]
+  },
+  {
+   "emoji": "🧱🕳️🏃‍♂️🚔",
+   "kind": "Series",
+   "answer": "Prison Break",
+   "also": [
+    "Prisonbreak",
+    "Prison Brake",
+    "The Prison Break",
+    "بريزون بريك",
+    "الهروب من السجن"
+   ]
+  },
+  {
+   "emoji": "🕊️🚲🌷",
+   "kind": "Egyptian film",
+   "answer": "Hamam fe Amsterdam",
+   "also": [
+    "Hammam fi Amsterdam",
+    "Hamam fi Amsterdam",
+    "Hammam fe Amsterdam",
+    "Hammam Amsterdam",
+    "همام في أمستردام",
+    "همام فى امستردام",
+    "Hamam in Amsterdam"
+   ]
+  },
+  {
+   "emoji": "🚫👬💔",
+   "kind": "Song",
+   "answer": "Mafeesh Sa7eb Yetsa7eb",
+   "also": [
+    "Mafish Saheb Yetsaheb",
+    "Mafeesh Saheb Yetsaheb",
+    "Mfesh Sa7eb Yetsa7eb",
+    "Mafish Sa7eb Yetsa7eb",
+    "Mafeesh Sa7eb",
+    "مفيش صاحب يتصاحب",
+    "مافيش صاحب يتصاحب",
+    "No Friend Worth Having"
+   ]
+  },
+  {
+   "emoji": "🙋‍♀️💍👰",
+   "kind": "Series",
+   "answer": "3ayza Atgawez",
+   "also": [
+    "Ayza Atgawez",
+    "3ayza Atgwez",
+    "Aayza Atgawwez",
+    "3aiza Atgawez",
+    "3ayza Etgawez",
+    "عايزة أتجوز",
+    "عايزة اتجوز",
+    "I Want to Get Married",
+    "Ana 3ayza Atgawez",
+    "أنا عايزة أتجوز",
+    "I Wanna Get Married",
+    "I Want to Marry"
+   ]
+  },
+  {
+   "emoji": "👤🦉🏖️",
+   "kind": "Place",
+   "answer": "Ras El 7ekma",
+   "also": [
+    "Ras El Hekma",
+    "Ras Al Hikma",
+    "Ras El Hikma",
+    "Ras El 7ikma",
+    "رأس الحكمة",
+    "راس الحكمة",
+    "Head of Wisdom"
+   ]
+  },
+  {
+   "emoji": "☀️🤠🏜️",
+   "kind": "Egyptian film",
+   "answer": "Shams El Zanaty",
+   "also": [
+    "Shams El Zanati",
+    "Shams Al Zanaty",
+    "Shams Zanaty",
+    "Shams El Zenaty",
+    "شمس الزناتي",
+    "شمس الزناتى"
+   ]
+  },
+  {
+   "emoji": "😈👠👜",
+   "kind": "Film",
+   "answer": "The Devil Wears Prada",
+   "also": [
+    "Devil Wears Prada",
+    "The Devil Wear Prada",
+    "Devil Wear Prada",
+    "El Sheitan Yartady Prada",
+    "الشيطان يرتدي برادا",
+    "The Devil Wears Prada 2",
+    "Devil Wears Prada 2",
+    "El Shetan Yelbes Prada",
+    "الشيطان يلبس برادا",
+    "ديفل ويرز برادا"
+   ]
+  },
+  {
+   "emoji": "👅🐦🍲",
+   "kind": "Food",
+   "answer": "Lesan 3asfour",
+   "also": [
+    "Lesan Asfour",
+    "Lisan 3asfoor",
+    "Lesan El 3asfour",
+    "Lisan Asfour",
+    "Lesan 3asfoor",
+    "Shorbet Lesan 3asfour",
+    "لسان عصفور",
+    "شوربة لسان عصفور",
+    "Orzo",
+    "Orzo Soup",
+    "Bird's Tongue",
+    "Bird's Tongue Soup",
+    "Bird Tongue Soup",
+    "Lesan 3asfour Soup",
+    "Sparrow's Tongue"
+   ]
+  },
+  {
+   "emoji": "🏭🇪🇬🐼",
+   "kind": "Egyptian film",
+   "answer": "Sone3 fe Masr",
+   "also": [
+    "Sonea fi Masr",
+    "Son3 fe Masr",
+    "Sone3 fi Masr",
+    "Sana3 fi Misr",
+    "Sone3a fe Masr",
+    "صنع في مصر",
+    "صُنع في مصر",
+    "Made in Egypt"
+   ]
+  },
+  {
+   "emoji": "👦🐐⛵",
+   "kind": "Series",
+   "answer": "Bakkar",
+   "also": [
+    "Bakar",
+    "Bakaar",
+    "Bakkaar",
+    "Bakkar w Rashida",
+    "بكار",
+    "بكار ورشيدة"
+   ]
+  },
+  {
+   "emoji": "🏙️⭐🛍️",
+   "kind": "Place",
+   "answer": "City Stars",
+   "also": [
+    "Citystars",
+    "City Star",
+    "Stars",
+    "City Stars Mall",
+    "Stars Centre",
+    "Stars Center",
+    "سيتي ستارز",
+    "ستارز",
+    "سيتي ستارز مول",
+    "City Stars Heliopolis"
+   ]
+  },
+  {
+   "emoji": "🕺🕺🕺⏳",
+   "kind": "Egyptian film",
+   "answer": "Samir w Shahir w Bahir",
+   "also": [
+    "Samir we Shahir we Bahir",
+    "Sameer w Shaheer w Baheer",
+    "Samir Shahir Bahir",
+    "Samir wa Shahir wa Bahir",
+    "سمير وشهير وبهير",
+    "سمير و شهير و بهير",
+    "Samir and Shahir and Bahir"
+   ]
+  },
+  {
+   "emoji": "🐥🕵️‍♂️",
+   "kind": "Egyptian film",
+   "answer": "Katkoot",
+   "also": [
+    "Katkout",
+    "Katkot",
+    "Katkoute",
+    "El Katkoot",
+    "كتكوت",
+    "Chick",
+    "The Chick"
+   ]
+  },
+  {
+   "emoji": "🤴🌊⚓",
+   "kind": "Egyptian film",
+   "answer": "Amir El Be7ar",
+   "also": [
+    "Amir El Behar",
+    "Ameer El Behar",
+    "Ameer El Be7ar",
+    "Emir El Be7ar",
+    "Amir Al Bihar",
+    "أمير البحار",
+    "امير البحار",
+    "Prince of the Seas",
+    "Prince of the Sea"
+   ]
+  },
+  {
+   "emoji": "👋👬🍉",
+   "kind": "Egyptian film",
+   "answer": "Salam Ya Sa7by",
+   "also": [
+    "Salam Ya Sahby",
+    "Salam Ya Sahbi",
+    "Salam Ya Sa7bi",
+    "Salam Ya Sa7bee",
+    "سلام يا صاحبي",
+    "سلام يا صاحبى",
+    "Goodbye My Friend",
+    "Bye My Friend"
+   ]
+  }
+ ],
+ "prompts": [
+  "The best thing on top of koshary",
+  "Where you really are when you say \"5 minutes away\"",
+  "The Friends character everyone thinks they are",
+  "The Sahel compound with the best beach",
+  "The WhatsApp group you mute first",
+  "What dads always walk in and turn off",
+  "The first thing people take off on a wedding dance floor",
+  "The right tip for a sayes, in pounds",
+  "The gift you buy when you have no idea what to get",
+  "The Spacetoon cartoon everyone remembers",
+  "The Cairo area where parking is impossible",
+  "The first thing to go from a plate of torshi",
+  "The first guess for anyone's password",
+  "What you always end up renting at the padel court",
+  "What people do on a Zoom call with the camera off",
+  "The best thing to eat on the beach",
+  "A typical name for an Egyptian street cat",
+  "Where everyone goes on honeymoon",
+  "What the front passenger always plays with",
+  "The fruit that is not worth the mess",
+  "The Egyptian film everyone can quote",
+  "What you buy at a koshk just to get change",
+  "How many alarms a normal person sets in the morning",
+  "What mum only takes out for guests",
+  "The Tagamoa place where you always bump into someone you know",
+  "What everyone asks to borrow at a party",
+  "The part of a group project nobody wants to do",
+  "What everyone takes home from a hotel room",
+  "The best Chipsy flavour",
+  "What always cuts you off when you are driving in Cairo",
+  "What you call someone when you forget their name",
+  "The cafe drink people order just for the photo",
+  "The Cairo area that is always \"too far\"",
+  "The Disney film with the best songs",
+  "What you miss most when the power goes out",
+  "Who fans blame when their team loses",
+  "What you buy at the rest stop on the Sahel road",
+  "The instrument people give up after a month",
+  "What people pick off their pizza",
+  "How many times you say \"yalla bye\" before you really leave",
+  "What one friend always forgets when the bill comes",
+  "The best type of mango, end of discussion",
+  "What people do when they are alone in a lift",
+  "The worst road in Cairo at 5 pm",
+  "The gift every new couple gets three of",
+  "The rapper always playing in someone's car",
+  "The worst thing to step on barefoot",
+  "The game that gets loudest at an ahwa",
+  "The most annoying words in a work email",
+  "The photo everyone posts from Sahel",
+  "The dish nobody makes like teta",
+  "Where to take a tourist after the Pyramids",
+  "What people lie about most on a CV",
+  "The most annoying one-word reply on WhatsApp",
+  "The best thing at a hotel breakfast",
+  "What you always find under a car seat",
+  "The Avenger you would leave at home",
+  "What Egyptian homes never throw away",
+  "The foreign club with the most fans in Egypt",
+  "What you order so you can sit in a cafe for five hours",
+  "What Tagamoa has too many of",
+  "What you pretend to look at to avoid someone in the mall",
+  "The school canteen snack everyone wanted",
+  "What makes anyone look rich",
+  "The first problem when it rains in Cairo",
+  "What everyone runs to at a wedding open buffet",
+  "The first place you check in hide and seek",
+  "What ruins a perfect beach day in Sahel",
+  "How many minutes is too long for a voice note",
+  "The old gadget everyone misses",
+  "What the repair man really means when he says \"bokra\"",
+  "The best filling for sweet feteer",
+  "The film series that should have stopped earlier",
+  "What someone always tries to sell you at a traffic light",
+  "What you suddenly do instead of studying",
+  "The name you shout in a mall and ten people look",
+  "What people who hate sushi order at a sushi place",
+  "What airport security always takes from people",
+  "The singer everyone wants at their wedding",
+  "What compound security always asks you for",
+  "The group plan that never happens",
+  "The first place you think of for food at 4 am",
+  "What people do badly but think they do well",
+  "How many minutes late still counts as on time in Egypt",
+  "What someone always brings on a felucca",
+  "What should be banned in cinemas",
+  "What mum blames when you get a cold",
+  "The language everyone starts on Duolingo",
+  "What every Uber driver hopes you will pay with",
+  "The beach game that always ends in a fight"
+ ],
+ "numbers": [
+  {
+   "q": "How wide is the Tahya Misr Bridge, in metres, according to Guinness?",
+   "a": 67.3,
+   "unit": "metres",
+   "note": "It took the world's widest cable-stayed bridge record in 2019.",
+   "source": "https://www.guinnessworldrecords.com/news/commercial/2019/6/egypts-new-bridge-becomes-the-widest-cable-stayed-bridge-580736"
+  },
+  {
+   "q": "How tall is the giant flagpole in the New Capital, in metres?",
+   "a": 202,
+   "unit": "metres",
+   "note": "201.95 to be exact. Taller than the Cairo Tower.",
+   "source": "https://www.guinnessworldrecords.es/world-records/tallest-unsupported-flagpole"
+  },
+  {
+   "q": "How tall is the Iconic Tower in the New Capital, in metres?",
+   "a": 394,
+   "unit": "metres",
+   "note": "393.8 officially. More than two Cairo Towers.",
+   "source": "https://worldsteel.org/?p=43340"
+  },
+  {
+   "q": "How long is the East Nile monorail, Nasr City to the New Capital, in km?",
+   "a": 56.5,
+   "unit": "km",
+   "note": "22 stations, and it runs through New Cairo.",
+   "source": "https://english.ahram.org.eg/News/571668.aspx"
+  },
+  {
+   "q": "In 2026, how many stations are on Metro Line 1, Helwan to New El Marg?",
+   "a": 35,
+   "unit": "stations",
+   "note": "Only 5 of them are underground.",
+   "source": "https://cairo.gov.eg/en/governorate-services/transportation-services/metro/"
+  },
+  {
+   "q": "How long is the Suez Canal, in km, according to the Suez Canal Authority?",
+   "a": 193.3,
+   "unit": "km",
+   "note": "It was 164 km when it opened in 1869.",
+   "source": "https://www.suezcanal.gov.eg/English/About/SuezCanal/pages/canalcharacteristics.aspx"
+  },
+  {
+   "q": "How long is the Ever Given, the ship that blocked Suez, in metres?",
+   "a": 400,
+   "unit": "metres",
+   "note": "399.94 to be exact. It was stuck for six days.",
+   "source": "https://www.vesselfinder.com/vessels/details/9811000"
+  },
+  {
+   "q": "How high is El Salam Bridge above the Suez Canal water, in metres?",
+   "a": 70,
+   "unit": "metres",
+   "note": "Ships taller than 68 metres can't use the canal.",
+   "source": "https://en.wikipedia.org/wiki/Suez_Canal_Bridge"
+  },
+  {
+   "q": "How tall is the High Dam in Aswan, bottom to top, in metres?",
+   "a": 111,
+   "unit": "metres",
+   "note": "And about 980 metres thick at the bottom.",
+   "source": "https://eb.com/summary/Aswan-High-Dam"
+  },
+  {
+   "q": "How deep did Ahmed Gabr scuba dive in Dahab in 2014, in metres?",
+   "a": 332,
+   "unit": "metres",
+   "note": "332.35 exactly. About 12 minutes down, almost 15 hours up.",
+   "source": "https://www.guinnessworldrecords.com/news/2014/9/ahmed-gabr-breaks-record-for-deepest-scuba-dive-at-more-than-1000-feet-60537.html"
+  },
+  {
+   "q": "About how many years was the Great Pyramid the tallest thing humans had built?",
+   "a": 3800,
+   "unit": "years",
+   "note": "Nothing beat it until around the year 1311.",
+   "source": "https://www.history.com/articles/tallest-buildings-in-the-world"
+  },
+  {
+   "q": "How long is the Sphinx, paws to tail, in metres?",
+   "a": 73,
+   "unit": "metres",
+   "note": "But only 20 metres high.",
+   "source": "https://www.history.com/articles/the-sphinx"
+  },
+  {
+   "q": "How tall is Tutankhamun's gold mask, in cm?",
+   "a": 54,
+   "unit": "cm",
+   "note": "And it weighs more than 10 kilos.",
+   "source": "https://tutankhamun.griffith.ox.ac.uk/object-cards/taa-i1256a1"
+  },
+  {
+   "q": "What year did the Ramses statue leave Ramses Square?",
+   "a": 2006,
+   "unit": "year",
+   "note": "The trip took about ten hours. Now it's in the GEM.",
+   "source": "https://www.nationalgeographic.com/history/article/colossus-ramses-statue-move-cairo-egypt-museum"
+  },
+  {
+   "q": "How old was Essam El Hadary when he played at the 2018 World Cup?",
+   "a": 45,
+   "unit": "years old",
+   "note": "Oldest World Cup player ever. He saved a penalty too.",
+   "source": "https://inside.fifa.com/en/news/el-hadary-world-cup-history-2968573"
+  },
+  {
+   "q": "Salah v Rangers, 2022: how many seconds from his first goal to his third?",
+   "a": 372,
+   "unit": "seconds",
+   "note": "6 minutes 12 seconds, and he came off the bench.",
+   "source": "https://www.espn.co.uk/football/report/_/gameId/652647"
+  },
+  {
+   "q": "How many games did captain Ahmed Hassan play for Egypt?",
+   "a": 184,
+   "unit": "games",
+   "note": "From 1995 to 2012.",
+   "source": "https://english.alarabiya.net/sports/2013/09/12/Egypt-Football-star-Abou-Trika-reaches-100-cap-mark"
+  },
+  {
+   "q": "How many league games in a row did Ahly go without losing, 2004 to 2007?",
+   "a": 71,
+   "unit": "games",
+   "note": "Zamalek beat them just before it. Ismaily ended it, 3-0.",
+   "source": "https://www.dailynewsegypt.com/?p=117432"
+  },
+  {
+   "q": "What year was the first Ahly v Zamalek friendly?",
+   "a": 1917,
+   "unit": "year",
+   "note": "Ahly won 1-0. Zamalek won the next one 1-0.",
+   "source": "https://www.elwatannews.com/news/details/8276432"
+  },
+  {
+   "q": "How many seats are in Misr Stadium, the giant one in the New Capital?",
+   "a": 93940,
+   "unit": "seats",
+   "note": "The biggest stadium in Egypt.",
+   "source": "https://stadiumdb.com/stadiums/egy/egypt_stadium"
+  },
+  {
+   "q": "How many books are in Ma Waraa El Tabiaa, the Refaat Ismail series?",
+   "a": 81,
+   "unit": "books",
+   "note": "Netflix turned it into Paranormal.",
+   "source": "https://www.arabnews.com/art-culture/inside-paranormal-netflixs-new-arabic-series-1759231"
+  },
+  {
+   "q": "What year was Amr Diab born?",
+   "a": 1961,
+   "unit": "year",
+   "note": "11 October. Do the maths, then look at him.",
+   "source": "https://m.imdb.com/name/nm0229018"
+  },
+  {
+   "q": "What year did El Limby come out in cinemas?",
+   "a": 2002,
+   "unit": "year",
+   "note": "The number one film in Egypt that year.",
+   "source": "https://boxofficemojo.com/year/2002/?area=EG"
+  },
+  {
+   "q": "How many years did Adel Imam's play El Wad Sayed El Shaghal run for?",
+   "a": 8,
+   "unit": "years",
+   "note": "It opened in June 1985.",
+   "source": "https://en.wikipedia.org/wiki/Al-Wad_Sayed_Al-Shaghal"
+  },
+  {
+   "q": "What year did the first McDonald's open in Egypt?",
+   "a": 1994,
+   "unit": "year",
+   "note": "Mohandessin and Heliopolis opened together.",
+   "source": "https://mcdonalds.eg/about"
+  },
+  {
+   "q": "How big is the AUC campus in New Cairo, in acres?",
+   "a": 260,
+   "unit": "acres",
+   "note": "One acre is almost one feddan.",
+   "source": "https://casestudies.uli.org/american-university-cairo-new-campus"
+  },
+  {
+   "q": "In Assal Eswed, how many years had Masry been away from Egypt?",
+   "a": 20,
+   "unit": "years",
+   "note": "He left when he was ten.",
+   "source": "https://www.aljazeera.net/culture/2010/7/7/عسل-إسود-فيلم-ينتقد-واقع-مصر"
+  },
+  {
+   "q": "Egypt made a giant record koshary plate in 2015. How many metres wide was it?",
+   "a": 10,
+   "unit": "metres",
+   "note": "1.2 metres high, with 7 to 8 tonnes of koshary, depending on who you ask.",
+   "source": "https://www.masrawy.com/news/news_egypt/details/2015/1/18/431712/بالصور-مصر-تدخل-جينيس-بأكبر-طبق-كشري-في-العالم"
+  },
+  {
+   "q": "What year did Giza Zoo open to the public?",
+   "a": 1891,
+   "unit": "year",
+   "note": "It was built on old palace gardens.",
+   "source": "https://egyptianstreets.com/2023/09/14/egypts-giza-zoo-a-chequered-history-and-promising-future/"
+  },
+  {
+   "q": "How many stairs from the ground to floor 160 of Burj Khalifa?",
+   "a": 2909,
+   "unit": "stairs",
+   "note": "After floor 160 there are no stairs, only ladders.",
+   "source": "https://www.burjkhalifa.ae/en/the-stories.aspx?story=38"
+  },
+  {
+   "q": "By the Guinness record, how many km is Saudi's road with no bend?",
+   "a": 240,
+   "unit": "km",
+   "note": "Highway 10. Some papers say 256, but Guinness says 240.",
+   "source": "https://www.guinnessworldrecords.com/world-records/62919-longest-straight-road"
+  },
+  {
+   "q": "In 2010 Lebanon broke the record for the biggest hummus plate. How many kg?",
+   "a": 10452,
+   "unit": "kg",
+   "note": "Same number as the size of Lebanon in square km.",
+   "source": "https://www.spokesman.com/stories/2010/may/10/lebanese-chefs-break-hummus-mark/"
+  },
+  {
+   "q": "How tall is the main Kuwait Tower, in metres?",
+   "a": 187,
+   "unit": "metres",
+   "note": "Exactly the same height as the Cairo Tower.",
+   "source": "https://www.skyscrapercenter.com/building/kuwait-towers-main/24062"
+  },
+  {
+   "q": "Dubai car plate \"P7\" was sold in 2023. For how many million dirhams?",
+   "a": 55,
+   "unit": "million dirhams",
+   "note": "About 15 million dollars. Car not included.",
+   "source": "https://www.thenationalnews.com/uae/2023/04/08/dubai-special-vehicle-plate-7-sold-for-dh55-million"
+  },
+  {
+   "q": "How many goals were scored in the whole 2026 World Cup?",
+   "a": 308,
+   "unit": "goals",
+   "note": "104 matches, shootouts not counted. Qatar 2022 had 172.",
+   "source": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/fifa-world-cup-goals"
+  },
+  {
+   "q": "What is the most goals one team ever got in one official football match?",
+   "a": 149,
+   "unit": "goals",
+   "note": "Madagascar, 2002. All own goals, because they were angry at the referee.",
+   "source": "https://www.guinnessworldrecords.com/world-records/110280-most-own-goals-scored-in-a-football-soccer-match-by-a-team"
+  },
+  {
+   "q": "Ronaldo's header v Sampdoria, 2019: how high was his head, in cm?",
+   "a": 256,
+   "unit": "cm",
+   "note": "The crossbar is only 244 cm.",
+   "source": "https://tg24.sky.it/sport/2019/12/19/cristiano-ronaldo-gol-video"
+  },
+  {
+   "q": "How many episodes are Naruto and Naruto Shippuden together?",
+   "a": 720,
+   "unit": "episodes",
+   "note": "220 plus 500, with the fillers. Boruto is not counted.",
+   "source": "https://wiki.sportskeeda.com/naruto/how-many-episodes-are-there-in-naruto"
+  },
+  {
+   "q": "How many episodes did the original Suits have, all 9 seasons?",
+   "a": 134,
+   "unit": "episodes",
+   "note": "It ran from 2011 to 2019.",
+   "source": "https://epguides.com/Suits/"
+  },
+  {
+   "q": "What year did the first Tom and Jerry cartoon come out?",
+   "a": 1940,
+   "unit": "year",
+   "note": "In that one, Tom was called Jasper.",
+   "source": "https://en.wikipedia.org/wiki/Puss_Gets_the_Boot"
+  },
+  {
+   "q": "How many minutes long was Avengers: Endgame in cinemas in 2019?",
+   "a": 181,
+   "unit": "minutes",
+   "note": "Three hours and one minute. The 2026 Encore version is longer.",
+   "source": "https://www.classificationoffice.govt.nz/find-a-rating/quick-takes/avengers-endgame/"
+  },
+  {
+   "q": "How many seconds long is the first video ever put on YouTube?",
+   "a": 19,
+   "unit": "seconds",
+   "note": "2005. A YouTube founder at the zoo, talking about elephants.",
+   "source": "https://www.oreilly.com/library/view/youtube-and-video/9780470459690/pr05.html"
+  },
+  {
+   "q": "How many people worked at WhatsApp when Facebook agreed to buy it in 2014?",
+   "a": 55,
+   "unit": "people",
+   "note": "The price was 19 billion dollars.",
+   "source": "https://qz.com/179460/are-whatsapps-55-employees-millionaires-now-not-so-fast"
+  },
+  {
+   "q": "How many dollars did the designer of the Nike logo charge in 1971?",
+   "a": 35,
+   "unit": "dollars",
+   "note": "Carolyn Davidson, a design student at the time.",
+   "source": "https://www.retailbrew.com/stories/2022/09/09/logo-big-or-go-home-how-nike-got-its-swoosh-for-just-usd35"
+  },
+  {
+   "q": "In 1976 an Apple co-founder sold his 10%. For how many dollars?",
+   "a": 800,
+   "unit": "dollars",
+   "note": "Ronald Wayne. He left after less than two weeks.",
+   "source": "https://www.cultofmac.com/apple-history/ron-wayne-quits-apple"
+  },
+  {
+   "q": "Nokia is much older than phones. What year did it start?",
+   "a": 1865,
+   "unit": "year",
+   "note": "It started as a wood pulp mill in Finland.",
+   "source": "https://finland.fi/business-innovation/nokias-tradition-of-adaptability/"
+  },
+  {
+   "q": "What year was the first call from a handheld mobile phone?",
+   "a": 1973,
+   "unit": "year",
+   "note": "On a New York street. He called his rival to show off.",
+   "source": "https://www.npr.org/2023/04/03/1167815751/50-years-ago-martin-cooper-made-the-first-cell-phone-call"
+  },
+  {
+   "q": "In 2022 a 1955 Mercedes became the most expensive car ever sold. How many million euros?",
+   "a": 135,
+   "unit": "million euros",
+   "note": "Only two of them were ever made.",
+   "source": "https://www.motorsportmagazine.com/articles/auctions/mercedes-300-slr-coupe-becomes-most-expensive-car-in-the-world-after-e135m-sale"
+  },
+  {
+   "q": "In 2014, how many people got inside one new-model Mini for a world record?",
+   "a": 29,
+   "unit": "people",
+   "note": "Done in China. No microbus has an excuse now.",
+   "source": "https://www.republicworld.com/world-news/watch-29-people-squeeze-inside-mini-cooper-car-to-create-guinness-world-record-articleshow"
+  },
+  {
+   "q": "How old did the oldest cat ever get, in full years?",
+   "a": 38,
+   "unit": "years",
+   "note": "Creme Puff from Texas: 38 years and 3 days.",
+   "source": "https://www.iflscience.com/the-worlds-oldest-ever-cat-lived-on-a-delicious-sounding-diet-including-wine-79479"
+  },
+  {
+   "q": "How many months is an African elephant pregnant, on average?",
+   "a": 22,
+   "unit": "months",
+   "note": "Almost two years.",
+   "source": "https://www.nationalgeographic.com/animals/article/mammals-have-extremely-diverse-pregnancies-heres-why"
+  },
+  {
+   "q": "In 2022 a bird flew from Alaska to Australia non-stop. How many km?",
+   "a": 13560,
+   "unit": "km",
+   "note": "11 days in the air. The bird was under six months old.",
+   "source": "https://www.npr.org/2022/10/28/1132171095/a-non-stop-flight-from-alaska-to-tasmania-may-be-for-the-birds-and-a-possible-re"
+  },
+  {
+   "q": "At Nathan's 2021 contest, how many hot dogs did Joey Chestnut eat in 10 minutes?",
+   "a": 76,
+   "unit": "hot dogs",
+   "note": "With the bread. In 2024 he did 83 on Netflix.",
+   "source": "https://www.espn.com/espn/story/_/id/31760938/joey-chestnut-eats-world-record-76-hot-dogs-win-nathan-famous-fourth-july-hot-dog-eating-contest"
+  },
+  {
+   "q": "How heavy was the record watermelon of 2013, in kg?",
+   "a": 159,
+   "unit": "kg",
+   "note": "Grown by Chris Kent from Tennessee, USA.",
+   "source": "http://www.bigpumpkins.com/Attachments/World-US%20Giant%20Veg%20Records%2020211231.pdf"
+  },
+  {
+   "q": "Longest breath hold under water (2025 record): how many full minutes?",
+   "a": 29,
+   "unit": "minutes",
+   "note": "29 minutes 3 seconds. He breathed pure oxygen before it.",
+   "source": "https://www.futura-sciences.com/en/29-minutes-and-3-seconds-without-breathing-a-croatian-freediver-held-his-breath-underwater-after-inhaling-pure-oxygen_901952/"
+  },
+  {
+   "q": "One American man had the longest hiccups ever. How many years?",
+   "a": 68,
+   "unit": "years",
+   "note": "Charles Osborne, from 1922 to 1990. Then they just stopped.",
+   "source": "https://www.sciencealert.com/the-incredible-true-story-of-the-man-who-had-hiccups-for-68-years"
+  },
+  {
+   "q": "How many people have ever walked on the Moon?",
+   "a": 12,
+   "unit": "people",
+   "note": "All between 1969 and 1972. Nobody since.",
+   "source": "https://www.rmg.co.uk/stories/space-astronomy/how-many-people-have-walked-on-moon"
+  },
+  {
+   "q": "In March 2025, how many new moons of Saturn were announced in one day?",
+   "a": 128,
+   "unit": "moons",
+   "note": "That made 274 in total, and more were found since.",
+   "source": "https://www.space.com/the-universe/saturn/saturn-officially-has-128-more-moons"
+  },
+  {
+   "q": "How far is Cairo from Beirut by plane, in km, airport to airport?",
+   "a": 563,
+   "unit": "km",
+   "note": "Closer than Aswan, which is about 700 km.",
+   "source": "https://www.airmilescalculator.com/distance/cai-to-bey/"
+  },
+  {
+   "q": "How long is the shortest scheduled airline flight in the world, in km?",
+   "a": 2.7,
+   "unit": "km",
+   "note": "Between two Scottish islands. It takes about two minutes.",
+   "source": "https://www.guinnessworldrecords.com/world-records/63191-shortest-domestic-scheduled-flight"
+  }
+ ]
+}

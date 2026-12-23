@@ -2,7 +2,7 @@
 
 A live party game for 2 to 20 people, each on their own phone, in teams of two or everyone solo. Play it at https://el7a2.vercel.app
 
-Six rounds, about ten minutes: grab answers before the others do, guess the emojis, type the same thing as your partner, be the last team with an answer, get closest to a number, then a double-points final. After each round the winner takes 50 points from another team. When an answer isn't on the list, everyone else votes on whether it counts.
+Six rounds, about ten minutes: grab answers before the others do, guess the emojis, type the same thing as your partner, be the last team with an answer, get closest to a number, then a double-points final. After each round the winner takes 100 points from another team. When an answer isn't on the list, everyone else votes on whether it counts.
 
 There is also a solo game with a daily set of questions and a challenge link, and `one.html`, the first version, which needs only one phone.
 
