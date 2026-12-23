@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Not me!</title>
+<meta name="claude:search" content="A party game for 4 to 20 friends in teams of two, played on one phone. It asks a question like who here is always late, counts down, and everyone points at someone. Partners who point at the same person get a point, and the first pair to 7 wins. Bright flat colours with cartoon pointing hands. Similar to most likely to.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5ccbff">
+<style>
+@font-face{font-family:Lalezar;src:url(lalezar-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Lalezar;src:url(lalezar-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+FB50-FEFF}
+:root{color-scheme:light;--ink:#1c1330;--who:#5ccbff;--duel:#ff9ac6;--yes:#ffd93b;--go:#ff4b3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--who);color:var(--ink);font:400 20px/1.3 Lalezar,"Arial Rounded MT Bold",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden}
+body.duel{background:var(--duel)}body.yes{background:var(--yes)}body.go{background:var(--go)}
+main{position:relative;background:inherit;height:100%;max-width:560px;margin:auto;padding:16px 20px 20px;display:flex;flex-direction:column;gap:14px;overflow:hidden auto}
+h1,h2,p,ul{margin:0;padding:0}
+h1{font-size:clamp(96px,33vw,176px);line-height:.86;font-weight:400;text-align:center}
+h2{font-size:clamp(38px,11.6vw,62px);line-height:1.06;font-weight:400;text-wrap:balance}
+button,input{font:inherit;color:inherit;border:0;border-radius:16px}
+button{cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.big{flex:none;width:100%;min-height:68px;padding:8px 16px 4px;background:var(--ink);color:#fff;font-size:30px;line-height:1.1}
+.big:active{transform:translateY(2px)}
+.big:disabled{opacity:.35}
+.link{min-height:44px;padding:4px 8px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.row{display:flex;justify-content:space-between;align-items:center;flex:none}
+.mid{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.do{font-size:25px;line-height:1.2}
+.home .mid{align-items:center;text-align:center;position:relative;min-height:380px}
+.home p{font-size:25px;line-height:1.2;max-width:15em;text-wrap:balance}
+.hands{position:absolute;inset:0;overflow:visible;pointer-events:none;margin:0 -20px}
+.hands svg{position:absolute;width:min(56vw,250px)}
+form{display:flex;gap:10px;flex:none}
+input{flex:1;height:60px;padding:4px 16px 0;background:#fff;font-size:24px}
+form button{flex:none;width:92px;background:#fff}
+ul{list-style:none;display:grid;gap:10px}
+.pairs{align-content:start;flex:1 0 auto}
+.pairs li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:25px}
+.pairs button{background:#fff;padding:6px 14px 2px;min-height:46px}
+.pairs button::after{content:" ×";opacity:.45}
+.pairs i{font-style:normal}
+.hit{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--w,240px)),1fr));align-content:start}
+.hit button{width:100%;min-height:60px;padding:8px 12px 4px 16px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:start;font-size:24px;line-height:1.1;overflow-wrap:anywhere}
+.hit b{font-weight:400;font-size:30px;flex:none}
+.hit [aria-pressed=true]{background:var(--ink);color:#fff}
+.hit [aria-pressed=true] b{color:var(--yes)}
+.names h2,.match h2{font-size:clamp(32px,9vw,46px)}
+.match h2{padding-bottom:6px}
+.dense button{font-size:18px;padding-inline:12px 10px}
+.foot{position:sticky;bottom:-20px;margin:auto -20px -20px;padding:10px 20px 20px;background:inherit}
+.count{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;color:#fff;font-size:min(62vw,340px);line-height:.8}
+.count.word{font-size:min(29vw,160px)}
+.count span{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
+.count svg{width:min(78vw,420px)}
+.count svg.t{width:min(38vw,190px);margin:0 6px}.count svg.t+svg{transform:translateY(12%) scaleY(-1)}
+@keyframes pop{from{transform:scale(.3)}}
+.win .mid{text-align:center;align-items:center}
+.win h2{font-size:clamp(46px,14vw,80px);line-height:.95}
+.table{width:100%;font-size:24px;gap:6px}
+.table li{display:flex;justify-content:space-between;background:#fff;border-radius:14px;padding:10px 16px 6px;text-align:start}
+@media(prefers-reduced-motion:reduce){.count span{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="questions.js"></script>
+<script>
+{
+const GOAL = 7, KEY = "not-me";
+const app = document.getElementById("app");
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// view: home, names, ask, count, match, win
+let S = { view: "home", names: [], teams: [], seen: [], kinds: [], q: null, hit: [], round: 0, back: null };
+let timer = 0;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+// Partners are typed two by two. With an odd number, the last pair is a three.
+const pairUp = (names) => {
+  const teams = [];
+  for (let i = 0; i < names.length; i += 2) teams.push(names.slice(i, i + 2));
+  if (teams.length > 1 && teams.at(-1).length === 1) { const last = teams.pop(); teams.at(-1).push(...last); }
+  return teams;
+};
+const team = (n) => n.length < 2 ? n[0] : `${n.slice(0, -1).join(", ")} & ${n.at(-1)}`;
+
+const PILES = { who: WHO, duel: DUEL, yes: YESNO };
+function nextQuestion() {
+  if (!S.kinds.length) {
+    S.kinds = shuffle(["who", "who", "duel", "yes"]);
+    if (!S.round) S.kinds.sort((a, b) => (b === "who") - (a === "who"));
+  }
+  const kind = S.kinds.shift();
+  let left = PILES[kind].filter((t) => !S.seen.includes(t));
+  if (!left.length) { S.seen = S.seen.filter((t) => !PILES[kind].includes(t)); left = PILES[kind]; }
+  const text = left[Math.random() * left.length | 0];
+  S.seen.push(text);
+  const [x, y] = shuffle(S.teams.map((t) => t.n));
+  const one = (n) => n[Math.random() * n.length | 0];
+  const a = one(x), b = one(y);
+  // In a three, one person sits out each time, so every pair has the same chance.
+  const three = S.teams.find((t) => t.n.length > 2);
+  S.round++;
+  S.q = { kind, text: text.replace("{a}", () => a).replace("{b}", () => b), a, b, out: three ? three.n[S.round % 3] : "" };
+  S.hit = []; S.view = "ask";
+}
+
+const hand = (sleeve, skin, style = "") => `<svg viewBox="0 0 260 124" style="${style}" aria-hidden="true"><g stroke="#1c1330" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path fill="${sleeve}" d="M-60 22H66v86H-60z"/><path fill="#fff" d="M62 16h22v98H62z"/>
+<path fill="${skin}" d="M84 32c18-10 34-14 52-12l102 4c18 1 18 27 0 28l-76 3c12 2 13 19 0 21 9 4 8 19-3 20 5 5 2 16-9 16h-34c-14 0-22-6-32-10z"/>
+<path fill="none" d="M162 55h-36M162 76h-32M158 96h-26"/><path fill="${skin}" d="M94 40c16 0 30 4 46 6 14 2 12 20-2 20-14 1-26 0-36 8"/></g></svg>`;
+const thumb = (skin) => `<svg class="t" viewBox="0 0 200 190" aria-hidden="true"><g stroke="#1c1330" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path fill="#fff" d="M8 88h34v90H8z"/>
+<path fill="${skin}" d="M42 96c20-4 34-28 38-62 2-24 32-22 34 2 1 16-3 30-8 42h58c18 0 18 24 2 26 14 3 12 24-3 25 9 5 6 22-7 23 5 8 0 20-14 20H84c-16 0-28-4-42-8z"/><path fill="none" d="M166 104h-28M163 129h-25M156 152h-20"/></g></svg>`;
+const SKIN = ["#f2c199", "#c98a5b", "#8a5636", "#e3a878"];
+
+const DO = {
+  who: "Pick someone in your head. No talking!",
+  duel: "Pick one of them in your head. No talking!",
+  yes: "Thumbs up for yes, down for no. No talking!",
+};
+const SAME = {
+  who: "Tap every pair that pointed at the same person",
+  duel: "Tap every pair that pointed at the same person",
+  yes: "Tap every pair with the same thumb",
+};
+const ARGUE = {
+  who: "Got the most fingers? Defend yourself.",
+  duel: "Got the most fingers? Defend yourself.",
+  yes: "Not everyone agrees? Argue it out.",
+};
+
+const views = {
+  home: () => `<div class="mid"><div class="hands">
+    ${hand("#ff4b3a", SKIN[0], "left:-40px;top:0;transform:rotate(24deg)")}
+    ${hand("#ffd93b", SKIN[2], "right:-40px;top:0;transform:scaleX(-1) rotate(24deg)")}
+    ${hand("#ff9ac6", SKIN[1], "left:-40px;bottom:0;transform:rotate(-24deg)")}
+    ${hand("#1fb978", SKIN[3], "right:-40px;bottom:0;transform:scaleX(-1) rotate(-24deg)")}</div>
+    <h1>Not<br>me!</h1></div>
+    <p style="align-self:center;text-align:center">Everyone points at a friend. Same friend as your partner? You get a point.</p>
+    <button class="big" data-do="names">Play</button>`,
+
+  names: () => {
+    const n = S.names.length;
+    return `<h2>Who’s playing?</h2>
+    <form><input id="name" maxlength="12" placeholder="Name" aria-label="Name" autocomplete="off" autocapitalize="words" enterkeyhint="next"><button>Add</button></form>
+    <ul class="pairs">${n ? "" : "<li>Type partners one after the other, or type everyone and shuffle.</li>"}${pairUp(S.names).map((t) => `<li>${t.map((x) => `<button data-do="drop" data-n="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(x)}</button>`).join("<i>&amp;</i>")}</li>`).join("")}</ul>
+    <div class="foot">${n > 3 ? `<button class="link" data-do="shuffle">Shuffle partners</button>` : ""}
+    <button class="big" data-do="start" ${n < 4 ? "disabled" : ""}>${n < 4 ? `Add ${4 - n} more` : "Start"}</button></div>`;
+  },
+
+  ask: () => `<div class="row"><button class="link" data-do="back" ${S.back ? "" : "hidden"}>Back</button><span>First pair to ${GOAL} wins</span><button class="link" data-do="end">End</button></div>
+    <div class="mid"><h2>${esc(S.q.text)}</h2><p class="do">${DO[S.q.kind]}</p>${S.q.out ? `<p class="do">${esc(S.q.out)} reads this one out and doesn’t play.</p>` : ""}</div>
+    <button class="big" data-do="count">3, 2, 1</button><button class="link" data-do="skip">Skip this question</button>`,
+
+  count: () => `<div class="count"><span>3</span></div>`,
+
+  match: () => `<p>${esc(S.q.text)}</p><h2>${ARGUE[S.q.kind]}</h2>
+    <p>${SAME[S.q.kind]}:</p>
+    <ul class="hit ${S.teams.length > 5 ? "dense" : ""}" style="--w:${S.teams.length > 5 ? 150 : 240}px">${S.teams.map((t, i) => `<li><button data-do="hit" data-i="${i}" aria-pressed="${S.hit.includes(i)}"><span>${esc(team(t.n))}</span><b>${t.p + S.hit.includes(i)}</b></button></li>`).join("")}</ul>
+    <div class="foot"><button class="big" data-do="next">${S.hit.length ? "Next question" : "Nobody matched"}</button></div>`,
+
+  win: () => {
+    const best = Math.max(...S.teams.map((t) => t.p)), top = S.teams.filter((t) => t.p === best);
+    return `<div class="mid"><h2>${top.length > 1 ? "It’s a draw!" : `${esc(team(top[0].n))} win!`}</h2>
+    <ul class="table">${[...S.teams].sort((a, b) => b.p - a.p).map((t) => `<li><span>${esc(team(t.n))}</span><span>${t.p}</span></li>`).join("")}</ul></div>
+    <button class="big" data-do="start">Play again</button><button class="link" data-do="names">Change partners</button>`;
+  },
+};
+
+function draw() {
+  clearTimeout(timer);
+  if (S.view === "count") S.view = "ask"; // a countdown never survives a reload
+  paint();
+}
+function paint() {
+  const k = ["ask", "match"].includes(S.view) ? S.q.kind : S.view === "win" ? "yes" : "who";
+  document.body.className = k;
+  app.className = S.view;
+  app.innerHTML = views[S.view]();
+  app.scrollTop = 0;
+  save();
+}
+
+let audio;
+function beep(freq, long, type = "square") {
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t + long);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + long);
+  } catch {}
+}
+function countdown() {
+  document.body.className = "go"; app.className = "count-view";
+  const show = (html, word) => { app.innerHTML = `<div class="count ${word ? "word" : ""}" role="status"><span>${html}</span></div>`; };
+  const step = (n) => {
+    if (n) { show(n); beep(330, .18); timer = setTimeout(step, 750, n - 1); return; }
+    show(S.q.kind === "yes" ? `Vote!<br>${thumb(SKIN[1])}${thumb(SKIN[0])}` : `Point!${hand("#ffd93b", SKIN[1])}`, true);
+    beep(660, .5); beep(990, .5); try { navigator.vibrate?.(250); } catch {}
+    timer = setTimeout(() => { S.view = "match"; draw(); }, 2200);
+  };
+  step(3);
+}
+
+const acts = {
+  names() { S.view = "names"; draw(); if (!S.names.length) document.getElementById("name").focus(); },
+  drop(el) { S.names = S.names.filter((n) => n !== el.dataset.n); draw(); },
+  shuffle() { shuffle(S.names); draw(); },
+  start() { S.teams = pairUp(S.names).map((n) => ({ n, p: 0 })); S.round = 0; S.kinds = []; S.back = null; nextQuestion(); draw(); },
+  count: countdown,
+  skip() { nextQuestion(); draw(); },
+  hit(el) { const i = +el.dataset.i; S.hit = S.hit.includes(i) ? S.hit.filter((x) => x !== i) : [...S.hit, i]; const y = app.scrollTop; draw(); app.scrollTop = y; app.querySelector(`[data-i="${i}"]`).focus(); },
+  next() {
+    S.back = { teams: S.teams.map((t) => ({ ...t })), q: S.q, hit: S.hit };
+    S.hit.forEach((i) => S.teams[i].p++);
+    const best = Math.max(...S.teams.map((t) => t.p));
+    // A tie at the top keeps going until one pair is ahead.
+    if (best >= GOAL && S.teams.filter((t) => t.p === best).length === 1) { S.view = "win"; beep(523, .5); beep(784, .9); } else nextQuestion();
+    draw();
+  },
+  back() { Object.assign(S, S.back, { back: null, view: "match" }); draw(); },
+  end() { S.view = S.teams.some((t) => t.p) ? "win" : "names"; draw(); },
+};
+app.addEventListener("click", (e) => { const el = e.target.closest("[data-do]"); if (el && !el.disabled) acts[el.dataset.do](el); });
+app.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("name").value.trim().replace(/\s+/g, " ");
+  if (name && S.names.length < 20 && !S.names.some((n) => n.toLowerCase() === name.toLowerCase())) S.names.push(name);
+  draw(); document.getElementById("name").focus();
+});
+
+const start = (kept) => {
+  try { kept = kept?.view ? kept : JSON.parse(localStorage.getItem(KEY)); } catch { kept = null; }
+  if (kept?.view) Object.assign(S, kept);
+  draw();
+};
+window.claude?.hot?.snapshot(() => S);
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
