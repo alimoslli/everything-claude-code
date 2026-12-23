@@ -88,7 +88,9 @@ describe("teams", () => {
     r.online([...r.keys, "new"]);
     expect(r.say("new", { t: "join", name: "player2" })).toMatch(/already playing/);
     r.online([HOST, "k2", "k3", "new"]);
-    r.ok("new", { t: "join", name: "Player2" });
+    // It might be another person with the same name, so it asks first.
+    expect(r.say("new", { t: "join", name: "Player2" })).toMatch(/already in the game/);
+    r.ok("new", { t: "join", name: "Player2", same: true });
     expect(r.s.players).toHaveLength(4);
     expect(r.view("new").me.ids).toEqual(r.s.players.filter((p) => p.name === "Player2").map((p) => p.id));
   });
@@ -210,13 +212,62 @@ describe("shouting", () => {
     const end = r.s.until;
     const [a, b] = rivals(r);
     r.ok(a, { t: "hit", i: 1 });
-    expect(r.say(b, { t: "undo" })).toMatch(/Too late/);
+    r.say(b, { t: "undo" });
+    expect(r.s.turn.said).toHaveLength(1);
     r.ok(a, { t: "undo" });
     expect(r.s.turn.said).toEqual([]);
     expect(r.s.until).toBe(end);
     r.ok(a, { t: "hit", i: 1 });
     r.now += g.T.undo + 1;
     expect(r.say(a, { t: "undo" })).toMatch(/Too late/);
+  });
+  test("a slip that ends the turn can be taken back too, with the time that was left", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    const [a, b] = rivals(r);
+    r.ok(a, { t: "hit", i: 0 });
+    r.clock(g.T.shout - g.T.boom - 7000);
+    r.ok(a, { t: "hit", i: 1 });
+    expect(r.s.phase).toBe("check");
+    expect(r.view(a).turn.ended.i).toBe(1);
+    expect(r.view(b).turn.ended).toBeUndefined();
+    r.now += 1000;
+    r.ok(b, { t: "undo", i: 1 });
+    expect(r.s.phase).toBe("check");
+    r.ok(a, { t: "undo", i: 1 });
+    expect(r.s.phase).toBe("shout");
+    expect(r.s.until - r.now).toBe(7000);
+    expect(r.s.turn.said.map((h) => h.i)).toEqual([0]);
+  });
+  test("tapping twice on a slow line does one thing, not the opposite", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    const [a] = rivals(r);
+    const { n } = r.view(a).turn;
+    r.ok(a, { t: "burn", i: 3, on: true, n });
+    r.ok(a, { t: "burn", i: 3, on: true, n });
+    expect(r.view(a).turn.answers.filter((x) => x.mine).map((x) => x.i)).toEqual([3]);
+    // Somebody swapped the card: a pick meant for the old one is dropped.
+    r.ok(a, { t: "swap" });
+    r.ok(a, { t: "burn", i: 4, on: true, n });
+    expect(r.view(a).turn.answers.filter((x) => x.mine)).toEqual([]);
+    toShout(r);
+    r.ok(a, { t: "hit", i: 5 });
+    r.ok(a, { t: "hit", i: 6 });
+    r.ok(a, { t: "undo", i: 6 });
+    r.ok(a, { t: "undo", i: 6 });
+    expect(r.s.turn.said.map((h) => h.i)).toEqual([5]);
+  });
+  test("taking a pick back gives the whole clock back", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    const end = r.s.until;
+    r.clock(8000);
+    for (const k of rivals(r)) for (const i of [0, 1, 2]) r.ok(k, { t: "burn", i });
+    expect(r.s.until).toBe(r.now + g.T.settle);
+    r.ok(rivals(r)[0], { t: "burn", i: 2, on: false });
+    expect(r.s.until).toBe(end);
   });
   test("a boom with under ten seconds left ends the turn", () => {
     const r = room(4);
@@ -339,9 +390,107 @@ describe("people come and go", () => {
     expect(v.turn.judge).toBe(true);
     expect(v.turn.pass).toBe(r.s.order.find((t) => t !== r.s.turn.team));
     expect(v.until).toBe(null);
+    // Nothing to see, and nothing to press, until that team has the phone.
+    expect(v.turn.answers ?? v.turn.topic).toBeUndefined();
+    r.ok(HOST, { t: "burn", i: 0 });
+    expect(r.s.turn.picks).toEqual({});
+    r.ok(HOST, { t: "took" });
     for (const i of [0, 1, 2]) r.ok(HOST, { t: "burn", i });
     r.ok(HOST, { t: "done" });
     expect(r.s.phase).toBe("ready");
+  });
+  test("losing the last rival phone never shows the playing team the answers", () => {
+    for (const when of ["ready", "count", "shout"]) {
+      const r = room(4);
+      r.ok(HOST, { t: "start" });
+      burnAll(r);
+      if (when !== "ready") r.ok(up(r)[0], { t: "go" });
+      if (when === "shout") r.clock(g.T.count);
+      expect(r.s.phase).toBe(when);
+      const [secret, team, all] = [r.s.turn.card, up(r), r.keys];
+      r.online(team);
+      for (const k of team) for (const a of secret.a) expect(JSON.stringify(r.view(k))).not.toContain(JSON.stringify(a));
+      const boss = team.find((k) => r.view(k).me.host);
+      // Handing the phone over is offered. Until then they just play on.
+      expect(r.view(boss).turn).toMatchObject({ pass: expect.any(String), judge: false });
+      if (when === "shout") expect(r.view(boss).turn.topic).toBe(secret.t);
+      r.ok(boss, { t: "took" });
+      expect(r.view(boss).turn.answers).toHaveLength(10);
+      // The rivals are back, so the phone goes back to its own team.
+      r.online(all);
+      expect(r.view(boss).turn.answers).toBeUndefined();
+    }
+  });
+  test("late friends can turn a pairs game into a crowd, and the next game still works", () => {
+    const r = room(12);
+    r.ok(HOST, { t: "start" });
+    r.keys.push(...Array.from({ length: 6 }, (_, i) => `late${i}`));
+    r.online(r.keys);
+    for (let i = 0; i < 6; i++) r.ok(`late${i}`, { t: "join", name: `Late${i}` });
+    r.ok(HOST, { t: "stop" });
+    if (r.s.phase === "end") r.ok(HOST, { t: "again" });
+    expect(r.s.set.split).toBe(4);
+    r.ok(HOST, { t: "shuffle" });
+    r.ok(HOST, { t: "start" });
+    expect(r.s.order).toHaveLength(4);
+    expect(r.s.laps).toBe(3);
+  });
+  test("four people and six late friends come back to real pairs", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    r.keys.push(...Array.from({ length: 6 }, (_, i) => `late${i}`));
+    r.online(r.keys);
+    for (let i = 0; i < 6; i++) r.ok(`late${i}`, { t: "join", name: `Late${i}` });
+    r.ok(HOST, { t: "stop" });
+    if (r.s.phase === "end") r.ok(HOST, { t: "again" });
+    expect(r.view(HOST).teams.map((t) => r.s.players.filter((p) => p.team === t.id).length)).toEqual([2, 2, 2, 2, 2]);
+  });
+  test("adding a friend whose battery died doesn't move your phone to their team", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    const [friend] = up(r);
+    const [dead] = rivals(r).filter((k) => k !== HOST);
+    const [team, name] = [teamOf(r, friend), r.s.players.find((p) => r.view(dead).me.ids.includes(p.id)).name];
+    r.online(r.keys.filter((k) => k !== dead));
+    r.ok(friend, { t: "join", name, same: true });
+    expect(teamOf(r, friend)).toBe(team);
+    expect(r.view(friend).turn.judge).toBe(false);
+    // Charged again: they get their seat back although the friend's phone is on.
+    r.online(r.keys);
+    r.ok(dead, { t: "join", name, same: true });
+    expect(r.view(dead).me.ids).toHaveLength(1);
+    expect(r.view(friend).me.ids).toHaveLength(1);
+    expect(r.s.players).toHaveLength(4);
+  });
+  test("the host's old phone wakes up without a seat and blocks nobody", () => {
+    const r = room(4);
+    r.online(["k1", "k2", "k3", "new"]);
+    r.ok("new", { t: "join", name: "Player1", same: true });
+    expect(r.view("new").me.host).toBe(true);
+    r.online([...r.keys, "new"]);
+    expect(r.view("new").me.host).toBe(true);
+    r.ok("new", { t: "start" });
+    expect(r.s.phase).toBe("burn");
+  });
+  test("a team that went for a smoke can be skipped", () => {
+    const r = room(6);
+    r.ok(HOST, { t: "start" });
+    const [was, k] = [r.s.turn.team, r.keys.find((x) => !r.view(x).me.host)];
+    expect(r.say(k, { t: "skip" })).toMatch(/host/);
+    r.ok(HOST, { t: "skip" });
+    expect(r.s.turn.team).not.toBe(was);
+    expect(r.s.phase).toBe("burn");
+  });
+  test("when the other team goes home, the scores still get their ending", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    r.ok(rivals(r)[0], { t: "hit", i: 5 });
+    r.clock(g.T.shout);
+    const won = r.s.turn.team;
+    for (const p of r.s.players.filter((x) => x.team === won)) r.ok(HOST, { t: "leave", id: p.id });
+    expect(r.s.phase).toBe("end");
+    expect(r.s.end.winners).toEqual([won]);
   });
   test("they come back, and the clock comes back with them", () => {
     const r = room(4);
@@ -400,6 +549,8 @@ describe("one phone", () => {
     expect(v.teams).toHaveLength(3);
     expect(v.turn).toMatchObject({ judge: true, team: v.teams[0].id, pass: v.teams[1].id });
     expect(v.until).toBe(null);
+    expect(v.turn.answers).toBeUndefined();
+    go({ t: "took" });
     expect(g.step(s, "me", { t: "done" }, 0).error).toMatch(/3 first/);
     for (const i of [0, 1, 2]) go({ t: "burn", i });
     go({ t: "done" });
@@ -424,9 +575,10 @@ describe("nothing breaks it", () => {
         const moves = [
           { t: "start" }, { t: "burn", i: rnd(12) }, { t: "burn", i: rnd(10) }, { t: "go" }, { t: "go" }, { t: "hit", i: rnd(11) }, { t: "hit", i: rnd(10) },
           { t: "undo" }, { t: "fix", i: rnd(10), on: rnd(2) === 1 }, { t: "next" }, { t: "next" }, { t: "swap" }, { t: "done" }, { t: "again" }, { t: "shuffle" },
+          { t: "took" }, { t: "took" }, { t: "undo", i: rnd(10) }, { t: "burn", i: rnd(10), on: true, n: rnd(9) }, { t: "join", name: NAMES[rnd(24)], same: rnd(2) === 1 },
         ];
         if (!rnd(60)) moves.push(...Array(20).fill({ t: "leave", id: `p${1 + rnd(20)}` }));
-        if (!rnd(90)) moves.push(...Array(20).fill({ t: "stop" }));
+        if (!rnd(90)) moves.push(...Array(20).fill({ t: "stop" }), ...Array(9).fill({ t: "skip" }));
         r.say(rnd(3) ? k : HOST, moves[rnd(moves.length)]);
         if (!rnd(4)) r.clock(rnd(30000));
         if (!rnd(12)) r.online(r.keys.filter(() => rnd(4)));
@@ -440,6 +592,9 @@ describe("nothing breaks it", () => {
           }
         }
         if (s.turn) {
+          expect(s.laps).toBeGreaterThan(1);
+          const c = r.view(HOST);
+          if (c.phase === "check") expect(c.turn.next === null).toBe(c.turn.last);
           expect(s.order).toContain(s.turn.team);
           expect(s.order[s.at]).toBe(s.turn.team);
           expect(new Set(s.turn.said.map((h) => h.i)).size).toBe(s.turn.said.length);

@@ -25,7 +25,7 @@ let view = null;
 let skew = 0;
 let lostAt = 0;
 /** Things only this phone cares about. */
-const ui = { page: 'home', sheet: null, code: '', name: mem.get('name', ''), adding: '', took: '', bang: null, flash: 0, just: null, busy: false, struck: false };
+const ui = { page: 'home', sheet: null, code: '', name: mem.get('name', ''), adding: '', asked: null, bang: null, flash: 0, just: null, busy: false, struck: false };
 
 const now = () => Date.now() + skew;
 const P = (id) => view.players.find((p) => p.id === id);
@@ -33,7 +33,6 @@ const teamName = (id) => LABELS[id].name;
 /** Card text, with proper apostrophes. */
 const say = (t) => esc(t.replaceAll("'", '’'));
 const listOf = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} w ${a.at(-1)}`);
-const turnKey = () => `${view.lap}:${view.turn?.team}`;
 const isMe = (id) => view.me.ids.includes(id);
 /** The clock is running for this phone's own team. */
 const isUp = () => view.turn && !view.turn.judge && view.me.team === view.turn.team;
@@ -168,7 +167,7 @@ const matches = (list, act, { tight = false, dim = false } = {}) => `<ul class="
   const boom = a.said && a.hot;
   const cls = boom ? `boom ${ui.just === a.i ? 'just' : ''}` : a.said ? 'lit' : a.hot || a.mine ? 'hot' : '';
   const right = a.right ?? '';
-  return `<li data-k="m${a.i}"><button class="match ${cls}" ${act ? `data-a="${act}" data-i="${a.i}" data-on="${a.said ? '' : '1'}"` : ''} aria-pressed="${!!(a.said || a.mine)}" ${act && !dim ? '' : 'disabled'}><span>${say(a.text)}</span>${right}${a.said && !boom || (a.hot || a.mine) && !a.said ? FLAME : ''}</button></li>`;
+  return `<li data-k="m${a.i}"><button class="match ${cls}" ${act ? `data-a="${act}" data-i="${a.i}" data-on="${(act === 'burn' ? a.mine : a.said) ? '' : '1'}"` : ''} aria-pressed="${!!(a.said || a.mine)}" ${act && !dim ? '' : 'disabled'}><span>${say(a.text)}</span>${right}${a.said && !boom || (a.hot || a.mine) && !a.said ? FLAME : ''}</button></li>`;
 }).join('')}</ul>`;
 
 /** One phone standing in for a team that has none: hand it over first. */
@@ -177,15 +176,18 @@ function handOver(id) {
     <div class="end">${btn('El mobile ma3ana', 'took')}</div>`);
 }
 
+/** Every rival phone dropped off in the middle of a turn: offer them this one. */
+const lend = () => (view.turn.pass && !view.turn.held ? `<div class="center">${link('El ba2yeen fasalo? Eddolhom el mobile', 'took')}</div>` : '');
+
 function burnScreen() {
   const t = view.turn;
+  if (t.pass && !t.held) return handOver(t.pass);
   if (!t.judge) {
     return screen('yellow', `${bar()}
       <div class="grow center">${isUp() ? `<div class="champ">${lab(t.team)}</div><h1>Esta3eddo!</h1><p class="big">El ba2yeen bye7ra2o ${TRAPS} egabat. Eskoto, w matbossoosh 3ala mobilathom.</p>` : `<h1>Bye7ra2o ${TRAPS}</h1>`}</div>
       ${view.until ? fuse(T.burn) : ''}
       <p class="center">7ara2o ${t.ready}/${t.of}</p>`);
   }
-  if (t.pass && ui.took !== turnKey()) return handOver(t.pass);
   const picked = t.answers.filter((a) => a.mine).length;
   const list = t.answers.map((a) => ({ ...a, right: a.heat && !t.pass ? `<span class="heat" style="flex:none" aria-label="${a.heat} picked this">${SPARK.repeat(Math.min(4, a.heat))}</span>` : '' }));
   return screen('blue', `${bar()}
@@ -208,12 +210,12 @@ function readyScreen() {
         <div class="end">${striker('Walla3o el kabreet!')}</div>`);
     }
     return screen('blue', `${bar()}${topic(t.topic, true)}${matches(t.answers, '', { dim: true })}
-      <div class="end"><p class="big center">El a7mar et7ara2. ${teamName(t.team)} 2alo egaba? Doso 3aleha.</p>${view.me.host ? `<div class="center">${link('Nebda2 e7na', 'strike')}</div>` : ''}</div>`);
+      <div class="end"><p class="big center">El a7mar et7ara2. ${teamName(t.team)} 2alo egaba? Doso 3aleha.</p>${view.me.host ? `<div class="spread">${link('Mesh mawgoodeen? Skip', 'skip')}${link('Nebda2 e7na', 'strike')}</div>` : ''}</div>`);
   }
   if (!isUp()) return screen('yellow', `${bar()}<div class="grow center"><div class="champ">${lab(t.team)}</div><h1>Dor ${teamName(t.team)}</h1></div>`);
   return screen('yellow', `${bar()}
     <div class="grow"><h1>7ara2o ${TRAPS}. Yalla!</h1><p class="big">Walla3o, yetla3 el card. 2olo elly yegy f balko b soot 3aly. Ma7roo2a? -10 sawany.</p>${t.longer ? '<p class="big"><b>70 sanya, 3ashan ento a2al.</b></p>' : ''}</div>
-    <div class="end">${striker('Walla3o!')}</div>`);
+    <div class="end stack">${lend()}${striker('Walla3o!')}</div>`);
 }
 
 function countScreen() {
@@ -228,11 +230,12 @@ function shoutScreen() {
     const undo = last?.mine && now() - last.at < T.undo;
     return screen('blue', `${bar()}${topic(t.topic, true)}${fuse(t.ms, true)}
       ${matches(t.answers.map((a) => ({ ...a, right: a.said ? `<b>${a.hot ? 'BOOM' : '+1'}</b>` : '' })), 'hit')}
-      <div class="${undo ? 'stick-end' : 'end'} center">${undo ? btn(`La2, mesh “${say(last.text)}”`, 'undo', { cls: 'alt slim' }) : '<p class="soft">Mesh met2akdeen? E7sebooha.</p>'}</div>`);
+      <div class="${undo ? 'stick-end' : 'end'} center">${undo ? btn(`La2, mesh “${say(last.text)}”`, 'undo', { cls: 'alt slim', data: `data-i="${last.i}"` }) : '<p class="soft">Mesh met2akdeen? E7sebooha.</p>'}</div>`);
   }
   const good = t.said.filter((h) => !h.hot).length;
   return screen('yellow', `${bar()}${topic(t.topic, 'big')}${fuse(t.ms, true)}
     <ul class="got" aria-live="polite">${t.said.map((h) => `<li class="${h.hot ? 'b' : ''}" data-k="g${h.i}">${say(h.text)}</li>`).join('')}</ul>
+    ${lend()}
     <div class="tray"><div class="stand" aria-hidden="true">${Array.from({ length: t.size }, (_, i) => { const h = t.said[i]; return `<i class="${h ? (h.hot ? 'b' : 'lit') : ''}">${h && !h.hot ? FLAME : ''}</i>`; }).join('')}</div>
     <div class="box">${good ? `${good} sa7. ` : ''}${t.said.length < t.size ? `Lessa ${t.size - t.said.length}` : 'Kollohom!'}</div></div>`);
 }
@@ -260,12 +263,14 @@ function checkScreen() {
     right: a.said ? `<b>${a.hot ? 'BOOM' : view.double ? '+2' : '+1'}</b>` : '',
   }));
   const wait = !view.me.host && now() - view.from < T.anyoneNext;
+  // The tap that rang the bell was a slip: this phone can take it back.
+  const oops = t.ended && now() - t.ended.at < T.undo;
   return screen('blue', `${bar()}
     <div class="gain"><strong class="pop" data-k="g${t.gain}">+${t.gain}</strong>${who(t.team, `${t.good} sa7${view.double ? ' x2' : ''}${t.booms ? `, ${t.booms} BOOM` : ''}`)}</div>
     ${strip(t.gain)}
     <p class="soft">Fatetna egaba, aw wa7da ghalat? Doso 3aleha.</p>
     ${matches(list, 'fix', { tight: true })}
-    <div class="stick-end">${wait ? '<p class="center">El host haykamel</p>' : btn(t.last ? 'Meen keseb?' : `Elly ba3do: ${teamName(t.next)}`, 'next')}</div>`);
+    <div class="stick-end">${oops ? btn(`La2, mesh “${say(t.ended.text)}”`, 'undo', { cls: 'alt', data: `data-i="${t.ended.i}"` }) : wait ? '<p class="center">El host haykamel</p>' : btn(t.last ? 'Meen keseb?' : `Elly ba3do: ${teamName(t.next)}`, 'next')}</div>`);
 }
 
 function endScreen() {
@@ -305,6 +310,10 @@ function sheet() {
     body = `<h2>Meen ma3ahoosh mobile?</h2><p>Hayel3ab fe fer2a 3ady, bas men gheir mobile.</p>
       <div class="addrow"><input id="adding" data-i="adding" value="${esc(ui.adding)}" maxlength="12" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Name" aria-label="Name">${btn('Add', 'addgo', { off: !ui.adding.trim() })}</div>`;
   }
+  if (kind === 'same') {
+    body = `<h2>${esc(ui.asked.name)} already fel game</h2><p>Nafs el sha5s, bas mobile tany?</p>
+      <div class="stack">${btn('Aywa, nafs el sha5s', 'same')}${btn('La2, esm tany', 'close', { cls: 'alt' })}</div>`;
+  }
   if (kind === 'person') {
     const p = P(id);
     if (!p) return '';
@@ -318,7 +327,9 @@ function sheet() {
       ${view.turn ? table() : ''}
       ${btn('How to play', 'rules', { cls: 'slim' })}
       ${view.turn && !one ? btn('7ad ma3ahoosh mobile?', 'add', { cls: 'slim alt' }) : ''}
+      ${view.me.host && ['burn', 'ready'].includes(view.phase) ? btn(`Skip ${teamName(view.turn.team)}`, 'skip', { cls: 'slim alt' }) : ''}
       ${view.me.host && view.turn ? btn('End the game now', 'stop', { cls: 'slim alt' }) : ''}
+      ${view.me.host && view.turn ? `<div class="center">${view.players.filter((p) => !p.on).map((p) => link(`${esc(p.name)} mashy? Remove`, 'leave', `data-id="${p.id}"`)).join(' ')}</div>` : ''}
       <div class="center">${link(one ? 'Close this game' : 'Leave this game', 'quit')}</div>`;
   }
   return `<div class="veil" data-a="close" data-k="veil"></div><div class="sheet" role="dialog" aria-modal="true" data-k="sheet-${kind}">${body}<div class="center">${link('Close', 'close')}</div></div>`;
@@ -404,7 +415,7 @@ function loop() {
     const stick = view.until ? app.querySelector('[data-fuse]') : null;
     if (stick) stick.style.width = burnt(+stick.dataset.fuse);
     const waited = Math.floor((now() - view.from) / 1000);
-    if (view.phase === 'check' && waited !== loop.sec) { loop.sec = waited; if (waited === Math.ceil(T.anyoneNext / 1000)) draw(); }
+    if (view.phase === 'check' && waited !== loop.sec) { loop.sec = waited; if ([T.undo, T.anyoneNext].includes(waited * 1000)) draw(); }
   }
   if (lostAt && Date.now() - lostAt > 1500 && !app.querySelector('.lost')) draw();
 }
@@ -433,7 +444,7 @@ const on = {
     if (code) history.replaceState(null, '', `/?r=${code}`);
     if (!before && ui.after) { const f = ui.after; ui.after = null; f(); }
     ui.busy = false;
-    if (before?.phase === 'shout' && before.from === (v.phase === 'shout' ? v.from : before.from) && ['shout', 'check'].includes(v.phase)) {
+    if (before?.phase === 'shout' && before.turn.held === v.turn?.held && before.from === (v.phase === 'shout' ? v.from : before.from) && ['shout', 'check'].includes(v.phase)) {
       const had = new Set(saidIn(before).map((h) => h.i));
       saidIn(v).filter((h) => !had.has(h.i)).forEach((h) => opened(h, saidIn(v).filter((x) => !x.hot).length - 1));
       if (v.phase === 'shout' && v.until !== before.until) snd.hurry(v.until - now());
@@ -441,7 +452,11 @@ const on = {
     loop();
     draw();
   },
-  error(m) { ui.busy = false; toast(m); draw(); },
+  error(m, ask) {
+    ui.busy = false;
+    if (ask) ui.sheet = { kind: 'same' }; else toast(m);
+    draw();
+  },
   lost() { lostAt ||= Date.now(); },
   gone(m) { drop(); toast(m); },
 };
@@ -452,13 +467,16 @@ function drop() {
   code = null;
   one = false;
   lostAt = 0;
-  Object.assign(ui, { sheet: null, page: 'home', busy: false, took: '', bang: null, flash: 0, struck: false });
+  Object.assign(ui, { sheet: null, page: 'home', busy: false, bang: null, flash: 0, struck: false });
   snd.stopBeat();
   history.replaceState(null, '', '/');
   draw();
 }
 const send = (m) => line?.send(m);
-const joinMe = () => send({ t: 'join', name: ui.name, seen: mem.get('seen', '') });
+const join = (m) => { ui.asked = m; send(m); };
+const joinMe = () => join({ t: 'join', name: ui.name.trim(), seen: mem.get('seen', '') });
+/** Everything about a card says which card, in case it changed on the way. */
+const play = (m) => send({ ...m, n: view.turn?.n });
 
 /* ---------------------------------------------------------------- taps */
 
@@ -489,7 +507,7 @@ const ACT = {
   add() { ui.adding = ''; ui.sheet = { kind: 'add' }; ui.focus = 'adding'; },
   addgo() {
     if (!ui.adding.trim()) return;
-    send({ t: 'join', name: ui.adding });
+    join({ t: 'join', name: ui.adding.trim() });
     ui.adding = '';
     ui.sheet = null;
   },
@@ -506,14 +524,16 @@ const ACT = {
   more() { send({ t: 'set', n: view.set.n + 1 }); },
   shuffle() { send({ t: 'shuffle' }); },
   start() { send({ t: 'start' }); },
-  took() { ui.took = turnKey(); },
-  burn(d) { snd.sfx.tap(); snd.buzz(20); send({ t: 'burn', i: +d.i }); },
+  took() { send({ t: 'took' }); },
+  same() { ui.sheet = null; join({ ...ui.asked, same: true }); },
+  skip() { ui.sheet = null; send({ t: 'skip' }); },
+  burn(d) { snd.sfx.tap(); snd.buzz(20); play({ t: 'burn', i: +d.i, on: !!d.on }); },
   done() { send({ t: 'done' }); },
   swap() { send({ t: 'swap' }); },
   strike() { strike(); },
-  hit(d) { if (d.on) send({ t: 'hit', i: +d.i }); },
-  undo() { send({ t: 'undo' }); },
-  fix(d) { snd.sfx.tap(); send({ t: 'fix', i: +d.i, on: !!d.on }); },
+  hit(d) { if (d.on) play({ t: 'hit', i: +d.i }); },
+  undo(d) { play({ t: 'undo', i: +d.i }); },
+  fix(d) { snd.sfx.tap(); play({ t: 'fix', i: +d.i, on: !!d.on }); },
   next() { send({ t: 'next' }); window.scrollTo(0, 0); },
   again() { send({ t: 'again' }); },
   stop() { ui.sheet = null; send({ t: 'stop' }); },

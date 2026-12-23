@@ -109,12 +109,22 @@ const mine = (s, key) => {
   return d ? s.players.filter((p) => p.dev === d.id) : [];
 };
 const online = (s, p) => s.devices.find((d) => d.id === p.dev)?.on === true;
-/** A phone plays for the team of whoever joined on it first. */
-const owner = (s, dev) => s.players.find((p) => p.dev === dev.id);
+/** A phone plays for whoever joined on it first. Adding a friend never changes that. */
+const owner = (s, dev) => s.players.find((p) => p.id === dev.main && p.dev === dev.id) ?? s.players.find((p) => p.dev === dev.id);
+const ownerOf = (s, devId) => {
+  const d = s.devices.find((x) => x.id === devId);
+  return d && owner(s, d);
+};
 const membersOf = (s, team) => s.players.filter((p) => p.team === team);
 
 export const isHost = (s, key) => s.host === key;
-const runsIt = (s, key) => s.host === key || s.acting === key;
+const runsIt = (s, key) => key === (s.acting ?? s.host);
+/** Someone has to be able to press the buttons: the host, or else the first phone here. */
+function elect(s) {
+  const host = deviceOf(s, s.host);
+  const here = host?.on && (s.one || owner(s, host));
+  s.acting = here ? null : s.devices.find((d) => d.on && owner(s, d))?.key ?? null;
+}
 
 const pairs = (s) => s.set.split === "pairs";
 /** Every team there is right now, in a fixed order. */
@@ -132,14 +142,21 @@ function dealTeams(s, order = s.players) {
     order.forEach((p, i) => (p.team = s.labels[Math.min(Math.floor(i / 2), k - 1)]));
   } else order.forEach((p, i) => (p.team = s.labels[i % s.set.split]));
 }
+const TOO_MANY = `More than ${PAIRS_UP_TO} people, so it's four teams now.`;
+/** People come and go during a game. Make sure the teams still suit the crowd. */
+function refit(s) {
+  if (!pairs(s)) return false;
+  if (s.players.length > PAIRS_UP_TO) {
+    s.set.split = 4;
+    s.note = TOO_MANY;
+  } else if (!s.labels.some((t) => membersOf(s, t).length > 3)) return false;
+  dealTeams(s);
+  return true;
+}
 /** Someone new: into a half empty pair, a new pair, or the smallest team. */
 function seat(s, p) {
   if (s.phase !== "lobby") return void (p.team = smallest(s, s.order));
-  if (pairs(s) && s.players.length > PAIRS_UP_TO) {
-    s.set.split = 4;
-    s.note = `More than ${PAIRS_UP_TO} people, so it's four teams now.`;
-    return dealTeams(s);
-  }
+  if (pairs(s) && s.players.length > PAIRS_UP_TO) return void refit(s);
   if (!pairs(s)) return void (p.team = smallest(s, s.labels.slice(0, s.set.split)));
   const now = teamsOf(s).filter((t) => membersOf(s, t).some((x) => x !== p));
   p.team = now.find((t) => membersOf(s, t).length === 1)
@@ -176,10 +193,9 @@ function judges(s) {
 }
 /** No rival phone here, so one phone gets handed to the next team instead. */
 const passing = (s) => judges(s).length === 0;
-const judging = (s, key) => {
-  const d = deviceOf(s, key);
-  return passing(s) ? runsIt(s, key) : judges(s).includes(d);
-};
+const judging = (s, key) => (passing(s) ? runsIt(s, key) : judges(s).includes(deviceOf(s, key)));
+/** ...and it shows nothing until that team says they have it. */
+const holding = (s, key) => judging(s, key) && (!passing(s) || s.turn.held === deviceOf(s, key).id);
 const holder = (s) => s.order[(s.order.indexOf(s.turn.team) + 1) % s.order.length];
 const playsFor = (s, dev) => (passing(s) ? holder(s) : owner(s, dev)?.team);
 
@@ -192,15 +208,21 @@ function clockFor(s, team) {
 
 function newTurn(s, now) {
   const team = s.order[s.at];
-  s.turn = { team, card: null, order: [], picks: {}, burned: [], said: [], swapped: false, ms: clockFor(s, team) };
+  s.turn = { team, card: null, order: [], picks: {}, burned: [], said: [], swapped: false, held: null, ended: null, ms: clockFor(s, team) };
   dealCard(s, now);
+}
+
+/** Rival phones race a clock. A phone being handed round takes its time. */
+function openBurn(s, now) {
+  go(s, "burn", now, passing(s) ? null : T.burn);
+  s.turn.burnEnd = s.until;
 }
 
 /** Every team in a lap gets a card from the same pack. */
 function dealCard(s, now) {
   const card = draw(s, s.packs[(s.lap - 1) % s.packs.length]);
-  Object.assign(s.turn, { card, order: shuffled(s, card.a.map((_, i) => i)), picks: {}, burned: [], said: [] });
-  go(s, "burn", now, passing(s) ? null : T.burn);
+  Object.assign(s.turn, { card, order: shuffled(s, card.a.map((_, i) => i)), picks: {}, burned: [], said: [], n: ++s.deals });
+  openBurn(s, now);
 }
 
 /** The three with the most fingers on them. A tie goes to the one picked first. */
@@ -222,15 +244,31 @@ function lock(s, now) {
 function checkPicks(s, now) {
   if (s.phase !== "burn" || passing(s)) return;
   const all = judges(s);
-  if (!all.every((d) => s.turn.picks[d.id]?.list.length === TRAPS)) return;
+  // Someone took a pick back: they get the rest of the clock to choose again.
+  if (!all.every((d) => s.turn.picks[d.id]?.list.length === TRAPS)) return void (s.until = s.turn.burnEnd);
   s.until = Math.min(s.until ?? Infinity, Math.max(now + T.settle, s.from + T.burnMin));
 }
+
+/** Phones and people came or went. Keep the turn that is running fair. */
+function rebalance(s, now, was) {
+  elect(s);
+  if (!s.turn || !was || was.n !== s.turn.n) return;
+  if (!passing(s)) s.turn.held = null;
+  if (s.phase !== "burn") return;
+  // The rivals' phones came back, or the last one dropped off.
+  if (was.passing !== passing(s)) {
+    s.turn.burnEnd = passing(s) ? null : now + T.burn;
+    s.until = s.turn.burnEnd;
+  }
+  checkPicks(s, now);
+}
+const before = (s) => (s.turn ? { n: s.turn.n, passing: passing(s) } : null);
 
 /** Whose finger was on answer i, by name. Nobody, if it was burned at random. */
 const firedBy = (s, i) =>
   Object.entries(s.turn.picks)
     .filter(([, v]) => v.list.some((x) => x.i === i))
-    .map(([dev, v]) => ({ team: v.team, name: v.pass ? null : s.players.find((p) => p.dev === dev)?.name ?? null }));
+    .map(([dev, v]) => ({ team: v.team, name: v.pass ? null : ownerOf(s, dev)?.name ?? null }));
 
 /** What this turn is worth, worked out fresh so a corrected tap just works. */
 function tally(s) {
@@ -253,7 +291,7 @@ function bank(s) {
   if (r.good > (s.best?.n ?? 0)) s.best = { team: t.team, n: r.good, topic: t.card.t };
   s.booms[t.team] = (s.booms[t.team] || 0) + r.booms;
   for (const [dev, v] of Object.entries(t.picks)) {
-    const p = v.pass ? null : s.players.find((q) => q.dev === dev);
+    const p = v.pass ? null : ownerOf(s, dev);
     if (p) p.fires += v.list.filter((x) => t.burned.includes(x.i) && t.said.some((h) => h.i === x.i)).length;
   }
   s.seen = mark(s.seen, t.card.id);
@@ -295,7 +333,7 @@ function toLobby(s, now, note = "") {
   resetGame(s);
   s.note = note;
   go(s, "lobby", now);
-  pairUp(s);
+  if (!s.one && !refit(s)) pairUp(s);
 }
 
 /** Everything that happens because time passed. */
@@ -310,6 +348,9 @@ function advance(s, now) {
 
 /* -------------------------------------------------------------- messages */
 
+/** Sent for a card that has already been swapped or played. */
+const stale = (s, m) => Number.isInteger(m.n) && m.n !== s.turn.n;
+
 const MOVES = {
   join(s, key, m) {
     if (s.one) return "This game is on one phone";
@@ -319,17 +360,24 @@ const MOVES = {
     if (m.seen) s.seen = mergeSeen(s.seen, m.seen);
     const same = s.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
     if (same) {
-      if (same.dev === dev.id) return;
-      // A new phone, or a new browser: take your seat back.
-      if (online(s, same)) return `${same.name} is already playing. Add a letter to your name.`;
+      const old = s.devices.find((d) => d.id === same.dev);
+      if (old === dev) return;
+      // A dead battery, a new phone, or a friend's phone they were added on.
+      const guest = old && owner(s, old) !== same && !mine(s, key).length;
+      if (online(s, same) && !guest) return `${same.name} is already playing. Add a letter to your name.`;
+      // It could also be somebody else with the same name, so ask.
+      if (m.same !== true) return { error: `${same.name} is already in the game`, ask: same.name };
       same.dev = dev.id;
+      dev.main ??= same.id;
+      if (old?.main === same.id) old.main = null;
+      if (old?.key === s.host && !owner(s, old)) s.host = key;
       return;
     }
     if (s.players.length >= MAX_PLAYERS) return `That's ${MAX_PLAYERS} people, the game is full`;
     const p = { id: `p${++s.ids}`, name, team: null, dev: dev.id, fires: 0 };
     s.players.push(p);
+    dev.main ??= p.id;
     seat(s, p);
-    if (s.turn) checkPicks(s, s.from);
   },
   rename(s, key, m) {
     const p = byId(s, m.id);
@@ -360,6 +408,7 @@ const MOVES = {
     const p = byId(s, m.id);
     if (!p || !(mine(s, key).includes(p) || runsIt(s, key))) return "That's not your player";
     s.players = s.players.filter((x) => x !== p);
+    for (const d of s.devices) if (d.main === p.id) d.main = null;
     if (s.phase === "lobby") return void pairUp(s);
     if (s.phase === "end" || membersOf(s, p.team).length) return;
     dropTeam(s, p.team, now);
@@ -368,7 +417,7 @@ const MOVES = {
     if (!runsIt(s, key)) return "Only the host can do that";
     if (s.phase !== "lobby") return "Teams are set until this game ends";
     s.labels = shuffled(s, s.labels);
-    if (!s.one) dealTeams(s, shuffled(s, s.players));
+    if (!s.one && !refit(s)) dealTeams(s, shuffled(s, s.players));
   },
   set(s, key, m) {
     if (!runsIt(s, key)) return "Only the host can do that";
@@ -396,20 +445,26 @@ const MOVES = {
     }
     const list = teamsOf(s);
     s.note = "";
-    s.laps = LAPS[list.length];
+    s.laps = LAPS[list.length] ?? 2;
     s.order = shuffled(s, list);
     s.packs = shuffled(s, PACKS.map((_, i) => i));
     resetGame(s);
     newTurn(s, now);
   },
+  /** "The phone is with us": only now does it show them the card. */
+  took(s, key) {
+    if (s.turn && s.phase !== "check" && passing(s) && judging(s, key)) s.turn.held = deviceOf(s, key).id;
+  },
   burn(s, key, m, now) {
-    if (s.phase !== "burn" || !judging(s, key)) return;
+    if (s.phase !== "burn" || !holding(s, key) || stale(s, m)) return;
     const t = s.turn;
     if (!t.order.includes(m.i)) return;
     const dev = deviceOf(s, key);
     const mineNow = (t.picks[dev.id] ??= { team: null, pass: false, list: [] });
     Object.assign(mineNow, { team: playsFor(s, dev), pass: passing(s) });
     const at = mineNow.list.findIndex((x) => x.i === m.i);
+    // Say what you want, so an impatient second tap doesn't undo the first.
+    if (typeof m.on === "boolean" && m.on === at >= 0) return;
     if (at >= 0) mineNow.list.splice(at, 1);
     else if (mineNow.list.length >= TRAPS) return "Three only. Tap one to take it back.";
     else mineNow.list.push({ i: m.i, at: now });
@@ -417,13 +472,13 @@ const MOVES = {
   },
   /** One phone going round: the team holding it says when it's done. */
   done(s, key, _m, now) {
-    if (s.phase !== "burn" || !passing(s) || !judging(s, key)) return;
+    if (s.phase !== "burn" || !passing(s) || !holding(s, key)) return;
     if (s.turn.picks[deviceOf(s, key).id]?.list.length !== TRAPS) return `Burn ${TRAPS} first`;
     lock(s, now);
   },
   /** A card nobody gets. Once per turn, so it can't be fished with. */
   swap(s, key, _m, now) {
-    if (s.phase !== "burn" || !judging(s, key)) return;
+    if (s.phase !== "burn" || !holding(s, key)) return;
     if (s.turn.swapped) return "You can change a card once";
     dealCard(s, now);
     s.turn.swapped = true;
@@ -435,25 +490,38 @@ const MOVES = {
     go(s, "count", now, T.count);
   },
   hit(s, key, m, now) {
-    if (s.phase !== "shout" || !judging(s, key)) return;
+    if (s.phase !== "shout" || !holding(s, key) || stale(s, m)) return;
     const t = s.turn;
     if (!t.order.includes(m.i) || t.said.some((h) => h.i === m.i)) return;
-    t.said.push({ i: m.i, at: now, dev: deviceOf(s, key).id });
+    const dev = deviceOf(s, key).id;
+    const left = s.until - now;
+    t.said.push({ i: m.i, at: now, dev });
     setBell(s, now);
+    // This tap ends the turn, so if it was a slip it has to be able to start again.
+    if (s.until - now < 1000) t.ended = { i: m.i, dev, at: now, left };
   },
   /** A slip of the thumb. Only the phone that tapped can take it back, and only quickly. */
-  undo(s, key, _m, now) {
-    if (s.phase !== "shout") return;
+  undo(s, key, m, now) {
     const t = s.turn;
+    if (!t || !["shout", "check"].includes(s.phase) || stale(s, m)) return;
     const dev = deviceOf(s, key).id;
-    const at = t.said.findLastIndex((h) => h.dev === dev);
-    if (at < 0 || now - t.said[at].at > T.undo) return "Too late, fix it after the bell";
-    t.said.splice(at, 1);
+    const at = t.said.findLastIndex((h) => h.dev === dev && (m.i === undefined || h.i === m.i));
+    if (at < 0) return;
+    if (now - t.said[at].at > T.undo) return "Too late, fix it after the bell";
+    const { i } = t.said[at];
+    if (s.phase === "check") {
+      if (t.ended?.i !== i || t.ended.dev !== dev) return;
+      t.said.splice(at, 1);
+      s.phase = "shout";
+      s.from = now + t.ended.left - t.ms + T.boom * tally(s).booms;
+      t.ended = null;
+    } else t.said.splice(at, 1);
     setBell(s, now);
   },
   /** After the bell: something was missed, or tapped by mistake. */
   fix(s, key, m, now) {
     if (s.phase !== "check") return;
+    if (stale(s, m)) return;
     if (!s.one && !mine(s, key).length && !runsIt(s, key)) return "Join the game first";
     const t = s.turn;
     if (!t.order.includes(m.i)) return;
@@ -466,6 +534,11 @@ const MOVES = {
     if (!runsIt(s, key) && now - s.from < T.anyoneNext) return "The host moves the game on";
     bank(s);
     nextTurn(s, now);
+  },
+  /** They went for a smoke. Nobody should watch a minute of silence. */
+  skip(s, key, _m, now) {
+    if (!runsIt(s, key)) return "Only the host can do that";
+    if (["burn", "ready"].includes(s.phase)) nextTurn(s, now);
   },
   stop(s, key, _m, now) {
     if (!runsIt(s, key)) return "Only the host can end the game";
@@ -486,9 +559,14 @@ function dropTeam(s, team, now) {
   const was = s.order.indexOf(team);
   if (was < 0) return;
   const up = s.turn?.team === team;
+  if (s.order.length <= 2) {
+    if (s.phase === "check") bank(s);
+    // There was a game here, so it gets its ending.
+    if (Object.values(s.score).some((n) => n > 0)) return finish(s, now);
+    return toLobby(s, now, "Everybody else left, so the game stopped.");
+  }
   s.order = s.order.filter((t) => t !== team);
   delete s.score[team];
-  if (s.order.length < 2) return toLobby(s, now, "Everybody else left, so the game stopped.");
   if (was < s.at) s.at -= 1;
   if (!up) return;
   s.at -= 1;
@@ -504,6 +582,7 @@ export function create(seed, now, hostKey, one = false) {
     host: hostKey,
     acting: null,
     ids: 0,
+    deals: 0,
     devices: [],
     players: [],
     labels: TEAMS,
@@ -524,17 +603,10 @@ export function create(seed, now, hostKey, one = false) {
 }
 
 function presence(s, keys, now) {
-  const wasPassing = s.turn ? passing(s) : false;
-  for (const key of keys) if (!deviceOf(s, key)) s.devices.push({ key, id: `d${++s.ids}`, on: false });
+  const was = before(s);
+  for (const key of keys) if (!deviceOf(s, key)) s.devices.push({ key, id: `d${++s.ids}`, on: false, main: null });
   for (const d of s.devices) d.on = keys.includes(d.key);
-  const hostOn = deviceOf(s, s.host)?.on === true;
-  s.acting = hostOn ? null : s.devices.find((d) => d.on && owner(s, d))?.key ?? null;
-  if (s.phase === "burn") {
-    // The rivals' phones came back, or the last one dropped off.
-    if (wasPassing && !passing(s)) s.until = now + T.burn;
-    if (!wasPassing && passing(s)) s.until = null;
-    checkPicks(s, now);
-  }
+  rebalance(s, now, was);
 }
 
 export function step(state, key, msg, now) {
@@ -548,13 +620,16 @@ export function step(state, key, msg, now) {
   if (!act) return { state, error: "Unknown move" };
   if (!deviceOf(s, key)) return { state, error: "Say hello first" };
   advance(s, now);
-  const error = act(s, key, msg, now);
-  if (error) return { state, error };
+  const was = before(s);
+  const no = act(s, key, msg, now);
+  if (no) return typeof no === "string" ? { state, error: no } : { state, ...no };
+  rebalance(s, now, was);
   advance(s, now);
   return { state: s };
 }
 
 export const nextWake = (s) => s.until;
+export const here = (s) => s.devices.filter((d) => d.on).map((d) => d.key);
 
 /** What one phone is allowed to know. */
 export function view(s, key) {
@@ -573,21 +648,25 @@ export function view(s, key) {
     laps: s.laps,
     double: !!t && doubled(s),
     teams: list.map((id) => ({ id, score: s.score[id] || 0 })),
-    players: s.players.map((p) => ({ id: p.id, name: p.name, team: p.team, on: online(s, p), host: s.devices.some((d) => d.id === p.dev && runsIt(s, d.key)) && owner(s, { id: p.dev }) === p })),
+    players: s.players.map((p) => ({ id: p.id, name: p.name, team: p.team, on: online(s, p), host: s.devices.some((d) => d.id === p.dev && runsIt(s, d.key) && owner(s, d) === p) })),
     me: { host: runsIt(s, key), ids, team: (dev && owner(s, dev)?.team) ?? null },
   };
   if (["lobby", "check", "end"].includes(s.phase)) out.seen = s.seen;
   if (s.phase === "end") out.end = s.end;
   if (!t) return out;
 
-  const judge = judging(s, key);
-  const pass = passing(s);
+  // Only the burning waits for the phone to go round. After that a lost signal
+  // changes nothing on screen: handing over is offered, never forced.
+  const judge = s.phase === "burn" ? judging(s, key) : holding(s, key);
+  const pass = passing(s) && judging(s, key);
   out.turn = {
+    n: t.n,
     team: t.team,
     next: s.at + 1 < s.order.length ? s.order[s.at + 1] : s.lap < s.laps ? s.order[0] : null,
     judge,
     // This phone is standing in for a team that has none.
-    pass: pass && judge ? holder(s) : null,
+    pass: pass ? holder(s) : null,
+    held: holding(s, key),
     pack: PACKS[t.card.pack].name,
     size: t.order.length,
     ms: t.ms,
@@ -600,7 +679,7 @@ export function view(s, key) {
     out.turn.of = js.length;
     out.turn.swapped = t.swapped;
   }
-  if (judge || all) {
+  if (out.turn.held || all) {
     const heat = {};
     if (s.phase === "burn") for (const v of Object.values(t.picks)) for (const x of v.list) heat[x.i] = (heat[x.i] || 0) + 1;
     const picked = t.picks[dev?.id]?.list.map((x) => x.i) ?? [];
@@ -625,6 +704,7 @@ export function view(s, key) {
   }
   if (all) {
     Object.assign(out.turn, tally(s));
+    if (t.ended && t.ended.dev === dev?.id && t.said.some((h) => h.i === t.ended.i)) out.turn.ended = { i: t.ended.i, text: t.card.a[t.ended.i], at: t.ended.at };
     out.turn.last = s.lap === s.laps && s.at === s.order.length - 1;
   }
   return out;

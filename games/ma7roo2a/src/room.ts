@@ -17,8 +17,15 @@ const IDLE_MS = 8 * 60 * 60 * 1000;
 /** After this long, the same code may be reused for a new game. */
 const STALE_MS = 2 * 60 * 60 * 1000;
 
+/** Phones ping every few seconds. This much silence means locked, dead or out of signal. */
+const SILENT_MS = 20 * 1000;
+/** How often to look for silent phones while anyone is connected. */
+const SWEEP_MS = 15 * 1000;
+
 interface Tag {
   key: string;
+  /** When this socket said hello. */
+  at: number;
   /** Flood guard: messages in the current second. */
   sec: number;
   n: number;
@@ -41,12 +48,15 @@ function parse(raw: string | ArrayBuffer): Record<string, unknown> | null {
 }
 
 export class Room extends DurableObject<Env> {
+  private nextSweep = 0;
+
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
   }
 
   override async fetch(): Promise<Response> {
+    this.sweep(Date.now());
     if (this.ctx.getWebSockets().length >= MAX_SOCKETS) return new Response("room is full", { status: 503 });
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
@@ -69,7 +79,7 @@ export class Room extends DurableObject<Env> {
     const state = await this.load();
     if (!state) return this.send(ws, { t: "error", error: "This game has ended", gone: true });
     const res = engine.step(state, tag.key, msg, now);
-    if (res.error) return this.send(ws, { t: "error", error: res.error });
+    if (res.error) return this.send(ws, { t: "error", error: res.error, ask: res.ask });
     await this.commit(res.state, now);
   }
 
@@ -90,12 +100,18 @@ export class Room extends DurableObject<Env> {
       await this.ctx.storage.deleteAll();
       return;
     }
+    this.sweep(now);
+    const before = state;
+    const keys = this.keys();
+    if (keys.sort().join() !== engine.here(state).sort().join()) {
+      state = engine.step(state, engine.CLOCK, { t: "presence", keys }, now).state;
+    }
     const wake = engine.nextWake(state);
     if (wake !== null && wake <= now + 20) {
-      const res = engine.step(state, engine.CLOCK, { t: "tick" }, Math.max(now, wake));
-      if (!res.error) state = res.state;
+      state = engine.step(state, engine.CLOCK, { t: "tick" }, Math.max(now, wake)).state;
     }
-    await this.commit(state, now, false);
+    if (state === before) await this.setAlarm(state, now);
+    else await this.commit(state, now, false);
   }
 
   private async hello(ws: WebSocket, msg: Hello, now: number): Promise<void> {
@@ -113,7 +129,12 @@ export class Room extends DurableObject<Env> {
     } else if (!state) {
       return this.send(ws, { t: "nogame" });
     }
-    ws.serializeAttachment({ key: msg.key, sec: 0, n: 0 } satisfies Tag);
+    // One phone, one line. The old one may never have been closed properly.
+    for (const old of this.ctx.getWebSockets()) {
+      const tag = old === ws ? null : (old.deserializeAttachment() as Tag | null);
+      if (tag?.key === msg.key) this.drop(old);
+    }
+    ws.serializeAttachment({ key: msg.key, at: now, sec: 0, n: 0 } satisfies Tag);
     if (!state) return;
     const res = engine.step(state, engine.CLOCK, { t: "presence", keys: this.keys() }, now);
     await this.commit(res.state, now);
@@ -125,6 +146,26 @@ export class Room extends DurableObject<Env> {
     if (!state) return;
     const res = engine.step(state, engine.CLOCK, { t: "presence", keys: this.keys(gone) }, now);
     await this.commit(res.state, now, false);
+  }
+
+  /** Close lines that have gone quiet, so a dead phone doesn't hold up the table. */
+  private sweep(now: number): void {
+    for (const ws of this.ctx.getWebSockets()) {
+      const tag = ws.deserializeAttachment() as Tag | null;
+      if (!tag) continue;
+      const heard = Math.max(tag.at, tag.sec * 1000, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0);
+      if (now - heard > SILENT_MS) this.drop(ws);
+    }
+  }
+
+  /** From here on this socket counts for nobody, even while it is still closing. */
+  private drop(ws: WebSocket): void {
+    ws.serializeAttachment(null);
+    try {
+      ws.close(1000, "replaced");
+    } catch {
+      /* already closing */
+    }
   }
 
   /** Keys of every device connected right now. */
@@ -145,12 +186,17 @@ export class Room extends DurableObject<Env> {
   private async commit(state: engine.State, now: number, touch = true): Promise<void> {
     if (touch) state = { ...state, touched: now };
     await this.ctx.storage.put("state", state);
-    const wake = engine.nextWake(state);
-    await this.ctx.storage.setAlarm(Math.min(wake ?? Infinity, state.touched + IDLE_MS));
+    await this.setAlarm(state, now);
     for (const ws of this.ctx.getWebSockets()) {
       const tag = ws.deserializeAttachment() as Tag | null;
       if (tag) this.send(ws, { t: "view", now, view: engine.view(state, tag.key) });
     }
+  }
+
+  private async setAlarm(state: engine.State, now: number): Promise<void> {
+    if (this.nextSweep <= now) this.nextSweep = now + SWEEP_MS;
+    const sweep = this.keys().length ? this.nextSweep : Infinity;
+    await this.ctx.storage.setAlarm(Math.min(engine.nextWake(state) ?? Infinity, sweep, state.touched + IDLE_MS));
   }
 
   private send(ws: WebSocket, data: unknown): void {

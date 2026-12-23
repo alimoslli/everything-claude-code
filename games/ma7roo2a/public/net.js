@@ -13,6 +13,9 @@ export function connect({ code, create, key, on }) {
   let ping = 0;
   let retry = 0;
   let heard = 0;
+  let began = 0;
+  /** Answers tapped that the room hasn't shown back yet. Sending one twice does no harm. */
+  let owed = [];
   code = code || newCode();
 
   function open() {
@@ -20,15 +23,19 @@ export function connect({ code, create, key, on }) {
     if (shut) return;
     const mine = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/${code}`);
     ws = mine;
+    let settled = false;
+    began = Date.now();
+    // A line that never opens would otherwise hang until the browser gives up.
+    retry = setTimeout(() => { if (mine === ws && mine.readyState === 0) lost(); }, 8000);
     mine.onopen = () => {
       heard = Date.now();
       mine.send(JSON.stringify({ t: 'hello', key, create: making }));
       clearInterval(ping);
       ping = setInterval(() => {
         // A phone that changed network can hold a dead socket for minutes.
-        if (Date.now() - heard > 25000) return lost();
+        if (Date.now() - heard > 8000) return lost();
         try { mine.send('__ping'); } catch { /* closing */ }
-      }, 8000);
+      }, 3000);
     };
     mine.onmessage = (e) => {
       if (mine !== ws) return;
@@ -37,7 +44,10 @@ export function connect({ code, create, key, on }) {
       const m = JSON.parse(e.data);
       if (m.t === 'taken') { code = newCode(); lost(true); return; }
       if (m.t === 'nogame') { stop(); on.gone('There is no game with that code'); return; }
-      if (m.t === 'error') { if (m.gone) { stop(); on.gone(m.error); } else on.error(m.error); return; }
+      if (m.t === 'error') { if (m.gone) { stop(); on.gone(m.error); } else on.error(m.error, m.ask); return; }
+      const t = m.view.phase === 'shout' ? m.view.turn : null;
+      owed = owed.filter((x) => t?.n === x.n && !t.said?.some((h) => h.i === x.i));
+      if (!settled) { settled = true; for (const x of owed) mine.send(JSON.stringify(x)); }
       tries = 0;
       making = false;
       on.view(m.view, m.now, code);
@@ -65,19 +75,26 @@ export function connect({ code, create, key, on }) {
   const wake = () => {
     if (document.visibilityState !== 'visible' || shut) return;
     if (!ws || ws.readyState > 1) { tries = 0; open(); return; }
-    if (ws.readyState === 1) {
-      const asked = Date.now();
-      ws.send('__ping');
-      setTimeout(() => { if (!shut && heard < asked && ws?.readyState === 1) lost(true); }, 2500);
-    }
+    if (ws.readyState === 0) { if (Date.now() - began > 2000) lost(true); return; }
+    if (ws.readyState === 1) probe();
   };
+  /** Ask, and if nothing at all comes back, start over on a fresh line. */
+  function probe() {
+    const [line, asked] = [ws, Date.now()];
+    try { line.send('__ping'); } catch { /* closing */ }
+    setTimeout(() => { if (!shut && line === ws && heard < asked) lost(true); }, 2500);
+  }
   document.addEventListener('visibilitychange', wake);
   window.addEventListener('online', wake);
   open();
   return {
     send(m) {
-      if (ws?.readyState === 1) ws.send(JSON.stringify(m));
-      else on.error('Reconnecting, try that again in a second');
+      if (m.t === 'hit') owed.push(m);
+      if (m.t === 'undo') owed = owed.filter((x) => x.i !== m.i);
+      if (ws?.readyState === 1) {
+        ws.send(JSON.stringify(m));
+        if (Date.now() - heard > 1500) probe();
+      } else if (m.t !== 'hit') on.error('Reconnecting, try that again in a second');
     },
     stop() {
       document.removeEventListener('visibilitychange', wake);
