@@ -19,8 +19,11 @@ describe("the cards", () => {
     }
   });
 
-  it("is written in Franco, never Arabic script or accents", () => {
-    for (const c of all) for (const t of [c.topic, ...c.answers]) expect(t).toMatch(/^[\x20-\x7e]+$/);
+  it("is plain English: no accents, and no numbers used as letters", () => {
+    for (const c of all) for (const t of [c.topic, ...c.answers]) {
+      expect(t).toMatch(/^[\x20-\x7e]+$/);
+      expect(t.replace(/\b\d+(am|pm|st|nd|rd|th|k|g|d)\b/gi, "")).not.toMatch(/[a-z]\d+[a-z]|\b[2357][a-z]{2}/i);
+    }
   });
 
   it("never asks the same thing twice", () => {

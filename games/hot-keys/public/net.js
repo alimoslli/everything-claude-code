@@ -111,7 +111,7 @@ export function local({ key, seen, fresh, on }) {
   let timer = 0;
   try {
     const old = JSON.parse(localStorage.getItem(SAVE) || 'null');
-    if (!fresh && old && old.v === 2 && Date.now() - old.touched < 8 * 3600e3) state = old;
+    if (!fresh && old && old.v === 3 && Date.now() - old.touched < 8 * 3600e3) state = old;
   } catch { /* nothing saved */ }
   if (!state) {
     state = engine.create(crypto.getRandomValues(new Uint32Array(1))[0], Date.now(), key, true);
@@ -141,6 +141,6 @@ export function local({ key, seen, fresh, on }) {
 export const savedLocal = () => {
   try {
     const s = JSON.parse(localStorage.getItem('m7:solo') || 'null');
-    return !!s && s.v === 2 && !['lobby', 'end'].includes(s.phase) && Date.now() - s.touched < 8 * 3600e3;
+    return !!s && s.v === 3 && !['lobby', 'end'].includes(s.phase) && Date.now() - s.touched < 8 * 3600e3;
   } catch { return false; }
 };

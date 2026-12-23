@@ -1,5 +1,5 @@
 /** The phone in your hand: draws whatever the rules say this phone may see. */
-import { PAIRS_UP_TO, MOST_TEAMS, T, TRAPS, mergeSeen } from '/engine.js';
+import { MOST_TEAMS, T, TRAPS, mergeSeen } from '/engine.js';
 import { LABELS, label } from '/labels.js';
 import * as snd from '/sound.js';
 import { esc, morph } from '/dom.js';
@@ -11,8 +11,8 @@ import qrcode from '/qrcode.mjs';
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
 const mem = {
-  get(k, d = null) { try { return JSON.parse(localStorage.getItem(`m7:${k}`)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(`m7:${k}`, JSON.stringify(v)); } catch { /* private mode */ } },
+  get(k, d = null) { try { return JSON.parse(localStorage.getItem(`hk:${k}`)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(`hk:${k}`, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => (b % 36).toString(36)).join('');
 const key = mem.get('key') || randomKey();
@@ -25,14 +25,21 @@ let view = null;
 let skew = 0;
 let lostAt = 0;
 /** Things only this phone cares about. */
-const ui = { page: 'home', sheet: null, code: '', name: mem.get('name', ''), adding: '', asked: null, bang: null, flash: 0, just: null, busy: false, struck: false };
+const ui = { page: 'home', sheet: null, code: '', name: mem.get('name', ''), adding: '', asked: null, bang: null, flash: 0, thrown: null, just: null, busy: false, struck: false };
 
 const now = () => Date.now() + skew;
 const P = (id) => view.players.find((p) => p.id === id);
-const teamName = (id) => LABELS[id].name;
+const inPairs = () => !one && view.set.split === 'pairs';
+const mate = () => (view && !one && !inPairs() ? 'a teammate' : 'your partner');
+/** A pair goes by its own names. Safe to put in a page as it is. */
+const teamName = (id) => {
+  const m = inPairs() ? members(id).map((p) => esc(p.name)) : [];
+  return m.length ? listOf(m) : LABELS[id].name;
+};
 /** Card text, with proper apostrophes. */
 const say = (t) => esc(t.replaceAll("'", '’'));
-const listOf = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} w ${a.at(-1)}`);
+const listOf = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} &amp; ${a.at(-1)}`);
+const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const isMe = (id) => view.me.ids.includes(id);
 /** The clock is running for this phone's own team. */
 const isUp = () => view.turn && !view.turn.judge && view.me.team === view.turn.team;
@@ -50,6 +57,7 @@ function toast(t) {
 const FLAME = '<svg class="fl flame" viewBox="0 0 60 70" aria-hidden="true"><g class="o"><path d="M31 1q4 13 14 23 11 12 9 25-3 20-24 20T6 49Q4 35 15 25q2 6 6 8Q20 14 31 1z" fill="#ff7a00"/><path d="M31 30q3 7 9 12 6 7 4 14-3 11-14 11T16 56q-1-8 6-14 1 4 4 5-1-10 5-17z" fill="#ffd60a"/></g></svg>';
 const SPARK = '<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M31 1q4 13 14 23 11 12 9 25-3 20-24 20T6 49Q4 35 15 25q2 6 6 8Q20 14 31 1z" fill="#ff7a00"/><path d="M31 30q3 7 9 12 6 7 4 14-3 11-14 11T16 56q-1-8 6-14 1 4 4 5-1-10 5-17z" fill="#ffd60a"/></svg>';
 const RAYS = `<svg class="rays" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<path d="M0 0L-12 -140H12z" fill="#ff7a00" transform="rotate(${(i * 360) / 14})"/>`).join('')}</svg>`;
+const KEY = '<svg class="key" viewBox="0 0 132 60" aria-hidden="true"><path fill-rule="evenodd" d="M30 4a26 26 0 0 1 25 19h71l6 7-6 8h-8v13h-9V38h-8v9h-9v-9H55A26 26 0 1 1 30 4zm-7 17a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" fill="currentColor"/></svg>';
 const ICON = {
   sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
   mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
@@ -65,7 +73,7 @@ const members = (id) => view.players.filter((p) => p.team === id);
 /** A slip of the thumb gets taken back up here, well away from the answers. */
 function bar(slip = null) {
   const playing = view.turn;
-  const left = slip ? `<button class="oops" data-a="undo" data-i="${slip.i}" data-k="oops">La2, mesh “${say(slip.text)}”</button>` : playing ? view.double ? 'A5er laffa<span class="x2">x2</span>' : `Laffa ${view.lap}/${view.laps}` : code ? `Code ${code}` : '';
+  const left = slip ? `<button class="oops" data-a="undo" data-i="${slip.i}" data-k="oops">Oops, not “${say(slip.text)}”</button>` : playing ? view.double ? 'Last round<span class="x2">x2</span>' : `Round ${view.lap} of ${view.laps}` : code ? `Code ${code}` : '';
   return `<header class="bar"><span>${left}</span><span class="tools">${ico(snd.isMuted() ? 'mute' : 'sound', 'mute', snd.isMuted() ? 'Turn sound on' : 'Turn sound off')}${ico('menu', 'menu', 'Menu')}</span></header>`;
 }
 const screen = (field, body, cls = '') => {
@@ -87,28 +95,29 @@ function home() {
   return screen('blue', `
     <div class="lid" data-keep="lid"><svg viewBox="0 0 390 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <g fill="#ffbf00">${Array.from({ length: 18 }, (_, i) => `<path d="M195 268L163 -240H227z" transform="rotate(${i * 20} 195 268)"/>`).join('')}</g>
-      <g class="flame"><g class="o"><path d="M200 128q10 34 38 60 32 32 26 70-9 54-68 54t-68-54q-5-36 26-62 5 16 16 22-2-56 30-90z" fill="#e0152f"/><path d="M200 200q8 20 24 34 17 18 12 38-8 32-40 32t-40-32q-3-22 17-38 3 11 11 14-3-28 16-48z" fill="#ff7a00"/></g></g>
-      <path d="M180 296h32v140h-32z" fill="#f3d9a4"/><path d="M202 296h10v140h-10z" fill="#dcb877"/><ellipse cx="196" cy="292" rx="27" ry="33" fill="#241512"/>
+      <g class="flame"><g class="o"><path d="M200 112q10 38 44 66 38 34 31 80-10 62-80 62t-80-62q-6-40 31-70 6 18 19 24-2-62 35-100z" fill="#e0152f"/><path d="M200 186q9 24 29 40 21 20 14 45-9 36-47 36t-47-36q-4-25 20-44 3 13 12 16-3-32 19-57z" fill="#ff7a00"/></g></g>
+      <g transform="rotate(9 196 292)"><path d="M182 328h28v130h-28z" fill="#0f4bd0"/><path d="M202 328h8v130h-8z" fill="#0a2c86"/><path d="M210 362h24v15h-24zM210 388h34v15h-34z" fill="#0a2c86"/>
+      <path fill-rule="evenodd" d="M196 240a50 50 0 1 1 0 100 50 50 0 0 1 0-100zm0 16a16 16 0 1 0 0 32 16 16 0 0 0 0-32z" fill="#0f4bd0"/><path d="M227 251a50 50 0 0 1-31 89 50 50 0 0 1-16-3 50 50 0 0 0 47-86z" fill="#0a2c86"/></g>
       ${[[40, 1], [82, 0], [310, 0], [352, 1]].map(([x, b]) => `<g transform="rotate(${b ? 5 : -3} ${x} 430)"><path d="M${x - 9} 350h18v90h-18z" fill="${b ? '#241512' : '#f3d9a4'}"/><path d="M${x + 3} 350h6v90h-6z" fill="${b ? '#0e0706' : '#dcb877'}"/><ellipse cx="${x}" cy="346" rx="16" ry="20" fill="${b ? '#241512' : '#e0152f'}"/></g>`).join('')}
-    </svg><h1>ma7roo2a!</h1></div>
-    <p class="lead">10 egabat f 60 sanya. Bas el ba2yeen shafohom 2ablko w 7ara2o 3. 2olto wa7da menhom? BOOM.</p>
+    </svg><h1>Hot Keys</h1></div>
+    <p class="lead">A fast shouting game for teams of two. Throw the keys, beat the clock, don’t hit a trap.</p>
     <div class="stack">
-      ${savedLocal() ? btn('Resume game', 'resume', { cls: 'alt' }) : ''}
+      ${savedLocal() ? btn('Carry on with your game', 'resume', { cls: 'alt' }) : ''}
       ${btn('Start a game', 'new')}
       ${btn('Join a game', 'joinpage', { cls: 'alt' })}
-      <div class="center">${link('Mobile wa7ed bas? Play on one phone', 'one')}</div>
+      <div class="spread">${link('How to play', 'rules')}${link('Only one phone?', 'one')}</div>
     </div>`, 'home');
 }
 function joinPage() {
   return screen('blue', `
-    <div class="grow"><h1>El code eh?</h1>
+    <div class="grow"><h1>What’s the code?</h1>
     <input id="code" data-i="code" value="${esc(ui.code)}" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD" aria-label="Four letter code">
     <p>It’s on the phone of whoever started the game. Or just scan their QR code.</p></div>
-    <div class="end stack">${btn('Yalla', 'gojoin', { off: ui.code.length !== 4 })}<div class="center">${link('Back', 'home')}</div></div>`);
+    <div class="end stack">${btn('Next', 'gojoin', { off: ui.code.length !== 4 })}<div class="center">${link('Back', 'home')}</div></div>`);
 }
 function namePage(joining) {
   return screen('blue', `
-    <div class="grow"><h1>El esm?</h1>
+    <div class="grow"><h1>Your name?</h1>
       <input id="name" data-i="name" value="${esc(ui.name)}" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your name" aria-label="Your name">
     </div>
     <div class="end stack">${btn(joining ? `Join ${esc(joining)}` : 'Start a game', 'enter', { off: !ui.name.trim() || ui.busy })}${view ? '' : `<div class="center">${link('Back', 'home')}</div>`}</div>`);
@@ -130,36 +139,41 @@ function qr() {
   return `<span class="qr" data-keep="${code}">${qrSvg}</span>`;
 }
 
+/** What a trap costs. Not everybody has room to get up. */
+const costs = () => `<div class="ask"><b>Hit a trap?</b><div class="seg" role="group" aria-label="Hit a trap?">${[[true, 'Swap seats'], [false, `Lose ${T.boom / 1000} seconds`]].map(([v, t]) => `<button data-a="seats" data-v="${v ? 1 : ''}" aria-pressed="${view.set.seats === v}">${t}</button>`).join('')}</div></div>`;
+
 function lobby() {
   const host = view.me.host;
   const n = view.players.length;
   if (one) {
     return screen('blue', `${bar()}
-      <h1>Kam fer2a?</h1>
+      <h1>How many teams?</h1>
       <div class="step">${btn('&minus;', 'fewer', { off: view.set.n <= 2 })}<strong>${view.set.n}</strong>${btn('+', 'more', { off: view.set.n >= MOST_TEAMS })}</div>
       <ul class="teams">${view.teams.map((t) => `<li data-k="${t.id}">${lab(t.id)}<b>${teamName(t.id)}</b></li>`).join('')}</ul>
-      <p>Kol fer2a te5tar 7ayawan. El mobile haylef 3aleko, w men gheir net.</p>
-      <div class="end stack">${btn('Yalla beena', 'start')}<div class="spread">${link('7ayawanat tanya', 'shuffle')}${link('How to play', 'rules')}</div></div>`);
+      <p>Get into twos and pick an animal each. The phone gets passed around, and it works without internet.</p>
+      ${costs()}
+      <div class="end stack">${btn('Start', 'start')}<div class="spread">${link('Other animals', 'shuffle')}${link('How to play', 'rules')}</div></div>`);
   }
-  const split = view.set.split;
-  const seg = [['pairs', 'Pairs'], [2, '2 teams'], [3, '3'], [4, '4']];
+  const duo = inPairs();
   // Long names need the whole width.
-  const few = split !== 'pairs' || view.players.some((p) => p.name.length > 9);
+  const few = !duo || view.players.some((p) => p.name.length > 9);
   const nm = (p) => {
     const can = isMe(p.id) || host;
     return `<${can ? 'button' : 'span'} class="nm ${isMe(p.id) ? 'me' : ''} ${p.on ? '' : 'off'}" data-k="${p.id}" ${can ? `data-a="person" data-id="${p.id}"` : ''}>${esc(p.name)}</${can ? 'button' : 'span'}>`;
   };
   return screen('blue', `${bar()}
-    <button class="invite" data-a="share">${qr()}<span><small>Scan aw eb3ato el link</small><strong>${code}</strong><small>${esc(location.host)}</small></span></button>
+    <button class="invite" data-a="share">${qr()}<span><small>Scan it, or tap to share</small><strong>${code}</strong><small>${esc(location.host)}</small></span></button>
     ${view.note ? `<p class="note">${esc(view.note)}</p>` : ''}
-    ${host ? `<div class="seg" role="group" aria-label="Teams">${seg.map(([v, t]) => `<button data-a="split" data-v="${v}" aria-pressed="${v === split}" ${v === 'pairs' && n > PAIRS_UP_TO ? 'disabled' : ''}>${t}</button>`).join('')}</div>` : ''}
-    <ul class="teams ${few ? 'few' : ''}">${view.teams.map((t) => {
+    ${host ? `<div class="seg" role="group" aria-label="Teams">${[['pairs', 'Teams of two'], [2, 'Two big teams']].map(([v, t]) => `<button data-a="split" data-v="${v}" aria-pressed="${v === view.set.split}">${t}</button>`).join('')}</div>` : ''}
+    <ul class="teams ${few ? 'few' : ''} ${duo ? 'duo' : ''}">${view.teams.map((t) => {
       const list = members(t.id);
-      return `<li data-k="${t.id}">${lab(t.id)}<div><b>${teamName(t.id)}</b><div class="names">${list.map((p, i) => (few || !i ? nm(p) : `<span class="and">w ${nm(p)}</span>`)).join('')}${list.length === 1 && !few ? '<span class="nm gap">w ...</span>' : list.length ? '' : '<span class="nm gap">Lessa fadya</span>'}</div></div></li>`;
+      return `<li data-k="${t.id}">${lab(t.id)}<div>${duo ? '' : `<b>${teamName(t.id)}</b>`}<div class="names">${list.map(nm).join('')}${duo && list.length === 1 ? '<span class="nm gap">needs a partner</span>' : list.length ? '' : '<span class="nm gap">Nobody yet</span>'}</div></div></li>`;
     }).join('')}</ul>
+    ${host ? costs() : ''}
+    <p class="tip">${KEY}<span>Put some keys on the table. You’ll be throwing them.</span></p>
     <div class="end stack">
-      ${host ? `${btn(n < 2 ? 'Mestanneen el nas' : 'Yalla beena', 'start', { off: n < 2 })}<div class="spread">${link('Shuffle', 'shuffle')}${link('7ad ma3ahoosh mobile?', 'add')}</div>`
-        : `<p class="big center">El start 3and ${esc(view.players.find((p) => p.host)?.name ?? 'el host')}</p><div class="spread">${link('How to play', 'rules')}${link('7ad ma3ahoosh mobile?', 'add')}</div>`}
+      ${host ? `${btn(n < 2 ? 'Waiting for friends' : 'Start', 'start', { off: n < 2 })}<div class="spread">${link('Shuffle teams', 'shuffle')}${link('Someone has no phone?', 'add')}</div>`
+        : `<p class="big center">Waiting for ${esc(view.players.find((p) => p.host)?.name ?? 'the host')} to start</p><div class="spread">${link('How to play', 'rules')}${link('Someone has no phone?', 'add')}</div>`}
     </div>`, 'lobby');
 }
 
@@ -174,31 +188,32 @@ const matches = (list, act, { tight = false, dim = false } = {}) => `<ul class="
 
 /** One phone standing in for a team that has none: hand it over first. */
 function handOver(id) {
-  return screen('blue', `${bar()}<div class="grow center"><p class="big">El mobile ma3</p><div class="champ">${lab(id)}</div><h1>${teamName(id)}</h1><p class="big">${teamName(view.turn.team)} maybossoosh!</p></div>
-    <div class="end">${btn('El mobile ma3ana', 'took')}</div>`);
+  return screen('blue', `${bar()}<div class="grow center"><p class="big">Give the phone to</p><div class="champ">${lab(id)}</div><h1>${teamName(id)}</h1><p class="big">${teamName(view.turn.team)}: don’t look!</p></div>
+    <div class="end">${btn('We have it', 'took')}</div>`);
 }
 
 /** Every rival phone dropped off in the middle of a turn: offer them this one. */
-const lend = () => (view.turn.pass && !view.turn.held ? `<div class="center">${link('El ba2yeen fasalo? Eddolhom el mobile', 'took')}</div>` : '');
+const lend = () => (view.turn.pass && !view.turn.held ? `<div class="center">${link('Their phones went off? Give them this one', 'took')}</div>` : '');
 
 function burnScreen() {
   const t = view.turn;
   if (t.pass && !t.held) return handOver(t.pass);
   if (!t.judge) {
     return screen('yellow', `${bar()}
-      <div class="grow center">${isUp() ? `<div class="champ">${lab(t.team)}</div><h1>Esta3eddo!</h1><p class="big">El ba2yeen bye7ra2o ${TRAPS} egabat. Eskoto, w matbossoosh 3ala mobilathom.</p>` : `<h1>Bye7ra2o ${TRAPS}</h1>`}</div>
+      <div class="grow center">${isUp() ? `<div class="champ">${lab(t.team)}</div><h1>You’re up!</h1><p class="big">The others are setting ${TRAPS} traps. Grab the keys, and don’t look at their phones.</p>` : `<h1>Setting ${TRAPS} traps</h1>`}</div>
       ${view.until ? fuse(T.burn) : ''}
-      <p class="center">7ara2o ${t.ready}/${t.of}</p>`);
+      ${t.of > 1 ? `<p class="center">${t.ready} of ${t.of} phones ready</p>` : ''}`);
   }
   const picked = t.answers.filter((a) => a.mine).length;
+  const more = TRAPS - picked;
   const list = t.answers.map((a) => ({ ...a, right: a.heat && !t.pass ? `<span class="heat" style="flex:none" aria-label="${a.heat} picked this">${SPARK.repeat(Math.min(4, a.heat))}</span>` : '' }));
   return screen('blue', `${bar()}
     ${topic(t.topic, true)}
-    <p class="soft">E7ra2o el ${TRAPS} elly ${teamName(t.team)} akeed hay2olohom. Fel serr!</p>
+    <p class="soft lines">${more === TRAPS ? `Trap ${TRAPS} answers you think ${teamName(t.team)} will say. If they hit one, you get a point.` : more ? `<b>Pick ${more} more</b>` : t.pass ? '<b>All set!</b>' : `<b>${t.of > 1 && t.ready < t.of ? `Set. Waiting for ${many(t.of - t.ready, 'phone')}` : 'All set!'}</b>`}</p>
     ${view.until ? fuse(T.burn) : ''}
     ${matches(list, 'burn', { tight: !!t.pass })}
-    <div class="end stack">${t.pass ? btn(picked < TRAPS ? `Ba2y ${TRAPS - picked}` : '7ara2nahom', 'done', { off: picked < TRAPS }) : `<p class="big center">${picked < TRAPS ? `Ba2y ${TRAPS - picked}` : t.of > 1 ? `7ara2o ${t.ready}/${t.of}` : 'Tamam!'}</p>`}
-    ${t.swapped || picked === TRAPS ? '' : `<div class="center">${link('El card mesh 7elw? Ghayarooh', 'swap')}</div>`}</div>`);
+    <div class="end stack">${t.pass ? btn(more ? `Pick ${more} more` : 'Traps are set', 'done', { off: more > 0 }) : ''}
+    ${t.swapped || picked === TRAPS ? '' : `<div class="center">${link('Bad card? Get another', 'swap')}</div>`}</div>`);
 }
 
 const striker = (text) => `<button class="striker ${ui.struck ? 'on' : ''}" data-strike="1" data-k="striker" aria-label="${text}"><i class="m">${FLAME}</i><span>${text}</span></button>`;
@@ -207,17 +222,20 @@ function readyScreen() {
   const t = view.turn;
   if (t.judge) {
     if (t.pass) {
-      return screen('blue', `${bar()}<p class="big">E2ro da b soot 3aly:</p>${topic(t.topic)}
-        <p class="big">Ay egaba ${teamName(t.team)} y2olooha, doso 3aleha.</p>
-        <div class="end">${striker('Walla3o el kabreet!')}</div>`);
+      return screen('blue', `${bar()}<p class="big">Read this out loud:</p>${topic(t.topic)}
+        <p class="big">When ${teamName(t.team)} say an answer on the list, tap it. The ding tells them to throw the keys.</p>
+        <div class="end">${striker('Light it to start')}</div>`);
     }
     return screen('blue', `${bar()}${topic(t.topic, true)}${matches(t.answers, '', { dim: true })}
-      <div class="end"><p class="big center">El a7mar et7ara2. ${teamName(t.team)} 2alo egaba? Doso 3aleha.</p>${view.me.host ? `<div class="spread">${link('Mesh mawgoodeen? Skip', 'skip')}${link('Nebda2 e7na', 'strike')}</div>` : ''}</div>`);
+      <div class="end"><p class="big center">Red is trapped. When you hear an answer, tap it.</p>${view.me.host ? `<div class="spread">${link('They’re not here? Skip', 'skip')}${link('Start for them', 'strike')}</div>` : ''}</div>`);
   }
-  if (!isUp()) return screen('yellow', `${bar()}<div class="grow center"><div class="champ">${lab(t.team)}</div><h1>Dor ${teamName(t.team)}</h1></div>`);
+  if (!isUp()) return screen('yellow', `${bar()}<div class="grow center"><div class="champ">${lab(t.team)}</div><h1>${teamName(t.team)}</h1></div>`);
   return screen('yellow', `${bar()}
-    <div class="grow"><h1>7ara2o ${TRAPS}. Yalla!</h1><p class="big">Walla3o, yetla3 el card. 2olo elly yegy f balko b soot 3aly. Ma7roo2a? -10 sawany.</p>${t.longer ? '<p class="big"><b>70 sanya, 3ashan ento a2al.</b></p>' : ''}</div>
-    <div class="end stack">${lend()}${striker('Walla3o!')}</div>`);
+    <div class="grow"><h1>Who has the keys?</h1><ul class="how">
+      <li>Only the one <b>holding the keys</b> can talk.</li>
+      <li>Hear the <b>ding</b>? Throw them to ${mate()}.</li>
+      <li>Hit a <b>trap</b>? ${view.set.seats ? 'Swap seats, then carry on.' : `You lose ${T.boom / 1000} seconds.`}</li></ul></div>
+    <div class="end stack">${lend()}${striker('Light it to start')}</div>`);
 }
 
 function countScreen() {
@@ -225,27 +243,34 @@ function countScreen() {
   return screen(view.turn.judge ? 'blue' : 'yellow', `<div class="grow center"><p class="countn pop" data-k="n${n}">${n}</p></div>`);
 }
 
+/** They have to swap seats now. Said on every phone, so nobody gets away with it. */
+const SWAP = 7000;
+const swapping = () => { const h = view.turn.said.findLast((x) => x.hot); return view.set.seats && h && now() - h.at < SWAP; };
+
 function shoutScreen() {
   const t = view.turn;
   if (t.judge) {
     const last = t.said.at(-1);
     const slip = last?.mine && now() - last.at < T.undo ? last : null;
     return screen('blue', `${bar(slip)}${topic(t.topic, true)}${fuse(t.ms, true)}
-      ${matches(t.answers.map((a) => ({ ...a, right: a.said ? `<b>${a.hot ? 'BOOM' : '+1'}</b>` : '' })), 'hit')}
-      <div class="end center"><p class="soft">Mesh met2akdeen? E7sebooha.</p></div>`);
+      ${matches(t.answers.map((a) => ({ ...a, right: a.said ? `<b>${a.hot ? 'TRAP' : view.double ? '+2' : '+1'}</b>` : '' })), 'hit')}
+      <div class="end center">${swapping() ? '<p class="note">Wait! They swap seats first.</p>' : '<p class="soft">Not sure? Count it.</p>'}</div>`);
   }
   const good = t.said.filter((h) => !h.hot).length;
+  const left = t.size - t.said.length;
   return screen('yellow', `${bar()}${topic(t.topic, 'big')}${fuse(t.ms, true)}
+    ${swapping() ? '<p class="note swap">Swap seats! The clock is running.</p>' : ''}
     <ul class="got" aria-live="polite">${t.said.map((h) => `<li class="${h.hot ? 'b' : ''}" data-k="g${h.i}">${say(h.text)}</li>`).join('')}</ul>
     ${lend()}
     <div class="tray"><div class="stand" aria-hidden="true">${Array.from({ length: t.size }, (_, i) => { const h = t.said[i]; return `<i class="${h ? (h.hot ? 'b' : 'lit') : ''}">${h && !h.hot ? FLAME : ''}</i>`; }).join('')}</div>
-    <div class="box">${good ? `${good} sa7. ` : ''}${t.said.length < t.size ? `Lessa ${t.size - t.said.length}` : 'Kollohom!'}</div></div>`);
+    <div class="box">${good ? `${good} right, ` : ''}${left ? `${left} to go` : 'that’s all of them!'}</div>
+    ${ui.thrown ? `<div class="throw" data-k="t${ui.thrown}">${KEY}<strong>Throw!</strong></div>` : ''}</div>`);
 }
 
+/** Whose trap it was. The people who set it deserve to be blamed by name. */
 const thanks = (by) => {
-  const names = by.map((b) => b.name).filter(Boolean);
-  if (names.length) return `Shokran ya ${names.slice(0, 2).map(esc).join(' w ya ')}`;
-  return by.length ? `Da shoghl ${teamName(by[0].team)}` : '';
+  const names = [...new Set(by.map((b) => (b.name ? esc(b.name) : teamName(b.team))))];
+  return names.length ? `Set by ${names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : listOf(names)}` : '';
 };
 
 function table() {
@@ -253,9 +278,10 @@ function table() {
   return `<ul class="table ${list.length < 4 ? 'few' : ''}">${list.map((t) => `<li data-k="${t.id}">${lab(t.id)}<span class="t">${teamName(t.id)}</span><strong class="num">${t.score}</strong></li>`).join('')}</ul>`;
 }
 /** Every score in one row, small enough to sit above the answers. */
-const strip = (gain) => `<ul class="strip">${view.teams.map((t) => {
-  const add = view.turn.team === t.id ? gain : 0;
-  return `<li class="${view.turn.team === t.id ? 'up' : ''}" data-k="${t.id}" aria-label="${teamName(t.id)} ${t.score + add}">${lab(t.id)}<strong class="num">${t.score + add}</strong></li>`;
+const strip = (gains) => `<ul class="strip ${view.teams.length > 6 ? 'rows' : ''}">${view.teams.map((t) => {
+  const add = gains[t.id] || 0;
+  const up = view.turn.team === t.id;
+  return `<li class="${up ? 'up' : ''}" data-k="${t.id}" aria-label="${teamName(t.id)} ${t.score + add}">${lab(t.id)}<strong class="num">${t.score + add}</strong>${add && !up ? `<em>+${add}</em>` : ''}</li>`;
 }).join('')}</ul>`;
 
 function checkScreen() {
@@ -263,28 +289,28 @@ function checkScreen() {
   // Same order as during the shout, so nothing moves under anybody's thumb.
   const list = t.answers.map((a) => ({
     ...a,
-    right: a.said ? `<b>${a.hot ? 'BOOM' : view.double ? '+2' : '+1'}</b>` : '',
+    right: a.said ? `<b>${a.hot ? 'TRAP' : view.double ? '+2' : '+1'}</b>` : '',
   }));
   const wait = !view.me.host && now() - view.from < T.anyoneNext;
   // The tap that rang the bell was a slip: this phone can take it back.
   const slip = t.ended && now() - t.ended.at < T.undo ? t.ended : null;
   return screen('blue', `${bar(slip)}
-    <div class="gain"><strong class="pop" data-k="g${t.gain}">+${t.gain}</strong>${who(t.team, `${t.good} sa7${view.double ? ' x2' : ''}${t.booms ? `, ${t.booms} BOOM` : ''}`)}</div>
-    ${strip(t.gain)}
-    <p class="soft">Fatetna egaba, aw wa7da ghalat? Doso 3aleha.</p>
+    <div class="gain"><strong class="pop" data-k="g${t.gain}">+${t.gain}</strong>${who(t.team, `${t.good} right${view.double ? ', double points' : ''}${t.booms ? `, hit ${many(t.booms, 'trap')}` : ''}`)}</div>
+    ${strip(t.gains)}
+    <p class="soft">Missed one, or tapped a wrong one? Tap to fix it.</p>
     ${matches(list, 'fix', { tight: true })}
-    <div class="stick-end">${wait ? '<p class="center">El host haykamel</p>' : btn(t.last ? 'Meen keseb?' : `Elly ba3do: ${teamName(t.next)}`, 'next')}</div>`);
+    <div class="stick-end">${wait ? `<p class="center">Waiting for ${esc(view.players.find((p) => p.host)?.name ?? 'the host')}</p>` : btn(t.last ? 'Who won?' : `Next: ${teamName(t.next)}`, 'next')}</div>`);
 }
 
 function endScreen() {
   const e = view.end;
   const w = e.winners;
-  const title = !w.length ? 'Wala 7ad keseb' : w.length > 1 ? 'Ta3adol!' : `${teamName(w[0])} kesbo!`;
-  const people = w.length === 1 ? members(w[0]).map((p) => esc(p.name)) : [];
+  const title = !w.length ? 'Nobody scored' : w.length > 1 ? 'It’s a draw!' : `${teamName(w[0])} win!`;
+  const people = w.length === 1 && !inPairs() ? members(w[0]).map((p) => esc(p.name)) : [];
   const rows = [
-    e.best && [e.best.team, `A2wa dor: ${e.best.n} sa7`, `${teamName(e.best.team)}, “${say(e.best.topic)}”`],
-    e.fire && P(e.fire.id) && [P(e.fire.id).team, `El walla3a: ${esc(P(e.fire.id).name)}`, `W2e3o fel fa5 ${e.fire.n > 1 ? `${e.fire.n} marrat` : 'marra'}`],
-    e.burnt && [e.burnt.id, `Aktar nas et7ara2o: ${teamName(e.burnt.id)}`, `${e.burnt.n} BOOM`],
+    e.best && [e.best.team, `Best turn: ${e.best.n} right`, `${teamName(e.best.team)}, “${say(e.best.topic)}”`],
+    e.fire && P(e.fire.id) && [P(e.fire.id).team, `Best trapper: ${esc(P(e.fire.id).name)}`, `Caught people ${e.fire.n} times`],
+    e.burnt && [e.burnt.id, `Hit the most traps: ${teamName(e.burnt.id)}`, many(e.burnt.n, 'trap')],
   ].filter(Boolean);
   return screen('yellow', `${bar()}
     <h1 class="center pop" data-k="w">${title}</h1>
@@ -292,47 +318,48 @@ function endScreen() {
     ${people.length ? `<p class="big center"><b>${listOf(people)}</b></p>` : ''}
     ${table()}
     ${rows.length ? `<ul class="awards">${rows.map(([t, a, b]) => `<li>${lab(t)}<div><b>${a}</b><span>${b}</span></div></li>`).join('')}</ul>` : ''}
-    <div class="stick-end">${view.me.host ? btn('Kaman game', 'again') : '<p class="center">Kaman game? 3and el host</p>'}</div>`);
+    <div class="stick-end">${view.me.host ? btn('Play again', 'again') : `<p class="center">Again? Ask ${esc(view.players.find((p) => p.host)?.name ?? 'the host')}</p>`}</div>`);
 }
 
 /* ---------------------------------------------------------------- sheets */
 
-const RULES = `<ol class="rules">
-  <li>Fer2a btel3ab. El ba2yeen shayfeen el card w el 10 egabat, w bye7ra2o 3 fel serr.</li>
-  <li>El fer2a twalla3, yetla3 el card, w 60 sanya egabat. El ba2yeen ydoso 3ala elly yesma3ooh.</li>
-  <li>Egaba sa7? +1. Egaba ma7roo2a? BOOM, 10 sawany yro7o.</li>
-  <li>A5er laffa? Sa7 b +2. A3la score yeksab.</li></ol>
-  <p>Fe 5ena2 3ala egaba? E7sebooha, sa7 aw BOOM.</p>`;
+const RULES = () => `<ol class="rules">
+  <li>Play in twos. Put some keys on the table.</li>
+  <li>Your turn? The others see your 10 answers first and secretly trap ${TRAPS}.</li>
+  <li>You get ${T.shout / 1000} seconds. Only the one holding the keys can talk. Right answer? Ding! Throw the keys to ${mate()}.</li>
+  <li>${view && !view.set.seats ? `Hit a trap? You lose ${T.boom / 1000} seconds` : `Hit a trap? Swap seats with ${mate()} while the clock runs`}, and whoever set it gets a point.</li>
+  <li>The last round counts double. Most points wins.</li></ol>
+  <p>Answer in English or Arabic. It’s the idea that counts, not the exact word.</p>`;
 
 function sheet() {
   if (!ui.sheet) return '';
   const { kind, id } = ui.sheet;
   let body = '';
-  if (kind === 'rules') body = `<h2>Ezay nel3ab</h2>${RULES}`;
+  if (kind === 'rules') body = `<h2>How to play</h2>${RULES()}`;
   if (kind === 'add') {
-    body = `<h2>Meen ma3ahoosh mobile?</h2><p>Hayel3ab fe fer2a 3ady, bas men gheir mobile.</p>
+    body = `<h2>Who has no phone?</h2><p>They play like everybody else. They just can’t set traps.</p>
       <div class="addrow"><input id="adding" data-i="adding" value="${esc(ui.adding)}" maxlength="12" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Name" aria-label="Name">${btn('Add', 'addgo', { off: !ui.adding.trim() })}</div>`;
   }
   if (kind === 'same') {
-    body = `<h2>${esc(ui.asked.name)} already fel game</h2><p>Nafs el sha5s, bas mobile tany?</p>
-      <div class="stack">${btn('Aywa, nafs el sha5s', 'same')}${btn('La2, esm tany', 'close', { cls: 'alt' })}</div>`;
+    body = `<h2>There’s already a ${esc(ui.asked.name)}</h2><p>Is that you, on another phone?</p>
+      <div class="stack">${btn('Yes, that’s me', 'same')}${btn('No, change my name', 'close', { cls: 'alt' })}</div>`;
   }
   if (kind === 'person') {
     const p = P(id);
     if (!p) return '';
-    const opts = view.teams.map((t) => `<button data-a="team" data-id="${id}" data-t="${t.id}" aria-pressed="${p.team === t.id}">${lab(t.id)}<span>${members(t.id).map((x) => esc(x.name)).join(' w ') || teamName(t.id)}</span></button>`);
-    if (view.set.split === 'pairs' && view.teams.length < MOST_TEAMS && members(p.team).length > 1) opts.push(`<button data-a="team" data-id="${id}" data-t="new"><span>Fer2a gdeeda</span></button>`);
-    body = `<h2>${esc(p.name)} ma3 meen?</h2><div class="pickteam">${opts.join('')}</div>
+    const opts = view.teams.map((t) => `<button data-a="team" data-id="${id}" data-t="${t.id}" aria-pressed="${p.team === t.id}">${lab(t.id)}<span>${members(t.id).length ? listOf(members(t.id).map((x) => esc(x.name))) : teamName(t.id)}</span></button>`);
+    if (view.set.split === 'pairs' && view.teams.length < MOST_TEAMS && members(p.team).length > 1) opts.push(`<button data-a="team" data-id="${id}" data-t="new"><span>A new team</span></button>`);
+    body = `<h2>${isMe(id) ? 'Who are you with?' : `Who is ${esc(p.name)} with?`}</h2><div class="pickteam">${opts.join('')}</div>
       <div class="center">${link(isMe(id) ? 'Leave the game' : `Remove ${esc(p.name)}`, 'leave', `data-id="${id}"`)}</div>`;
   }
   if (kind === 'menu') {
     body = `${code ? `<div class="invite">${qr()}<span><small>Late friends can still join</small><strong>${code}</strong></span></div>` : ''}
       ${view.turn ? table() : ''}
       ${btn('How to play', 'rules', { cls: 'slim' })}
-      ${view.turn && !one ? btn('7ad ma3ahoosh mobile?', 'add', { cls: 'slim alt' }) : ''}
-      ${view.me.host && ['burn', 'ready'].includes(view.phase) ? btn(`Skip ${teamName(view.turn.team)}`, 'skip', { cls: 'slim alt' }) : ''}
+      ${view.turn && !one ? btn('Someone has no phone?', 'add', { cls: 'slim alt' }) : ''}
+      ${view.me.host && ['burn', 'ready'].includes(view.phase) ? btn('Skip this turn', 'skip', { cls: 'slim alt' }) : ''}
       ${view.me.host && view.turn ? btn('End the game now', 'stop', { cls: 'slim alt' }) : ''}
-      ${view.me.host && view.turn ? `<div class="center">${view.players.filter((p) => !p.on).map((p) => link(`${esc(p.name)} mashy? Remove`, 'leave', `data-id="${p.id}"`)).join(' ')}</div>` : ''}
+      ${view.me.host && view.turn ? `<div class="center">${view.players.filter((p) => !p.on).map((p) => link(`${esc(p.name)} left? Remove`, 'leave', `data-id="${p.id}"`)).join(' ')}</div>` : ''}
       <div class="center">${link(one ? 'Close this game' : 'Leave this game', 'quit')}</div>`;
   }
   return `<div class="veil" data-a="close" data-k="veil"></div><div class="sheet" role="dialog" aria-modal="true" data-k="sheet-${kind}">${body}<div class="center">${link('Close', 'close')}</div></div>`;
@@ -345,13 +372,13 @@ const PHASES = { lobby, burn: burnScreen, ready: readyScreen, count: countScreen
 function draw() {
   let html;
   if (!line) html = ui.page === 'join' ? joinPage() : ui.page === 'name' ? namePage(ui.code) : home();
-  else if (!view) html = screen('blue', '<div class="grow center"><h2>Sanya...</h2></div>');
+  else if (!view) html = screen('blue', '<div class="grow center"><h2>One second</h2></div>');
   else if (!view.me.ids.length && !one) html = namePage(code);
   else html = PHASES[view.phase]();
-  if (ui.bang) html += `<div class="bang" data-k="b${ui.bang.at}">${RAYS}<div><strong>ma7roo2a!</strong><span>${say(ui.bang.text)}</span><em>10 sawany ra7o</em><em>${thanks(ui.bang.by)}</em></div></div>`;
+  if (ui.bang) html += `<div class="bang" data-k="b${ui.bang.at}">${RAYS}<div><b>It’s a trap!</b><span>${say(ui.bang.text)}</span><strong>${view?.set.seats ? 'Swap seats!' : `Minus ${T.boom / 1000} seconds`}</strong><em>${thanks(ui.bang.by)}</em></div></div>`;
   if (ui.flash) html += `<div class="flash" data-k="f${ui.flash}"></div>`;
   if (lostAt && Date.now() - lostAt > 1500) html += '<div class="lost" role="status" data-k="lost">Reconnecting</div>';
-  morph(app, html + (view ? sheet() : ''));
+  morph(app, html + (view || ui.sheet?.kind === 'rules' ? sheet() : ''));
 }
 
 /* ------------------------------------------------------ sound and timing */
@@ -374,7 +401,10 @@ function opened(h, n) {
     else { ui.bang = { ...h, at }; setTimeout(() => { if (ui.bang?.at === at) { ui.bang = null; draw(); } }, 1500); }
   } else {
     snd.sfx.hit(n);
-    snd.buzz(30);
+    snd.buzz(view.turn.judge ? 30 : 90);
+    const at = Date.now();
+    ui.thrown = at;
+    setTimeout(() => { if (ui.thrown === at) { ui.thrown = null; draw(); } }, 900);
   }
 }
 
@@ -481,7 +511,7 @@ function drop() {
   code = null;
   one = false;
   lostAt = 0;
-  Object.assign(ui, { after: null, sheet: null, page: 'home', busy: false, bang: null, flash: 0, struck: false });
+  Object.assign(ui, { after: null, sheet: null, page: 'home', busy: false, bang: null, flash: 0, thrown: null, struck: false });
   snd.stopBeat();
   history.replaceState(null, '', '/');
   draw();
@@ -512,7 +542,7 @@ const ACT = {
   resume() { one = true; line = local({ key, seen: '', fresh: false, on }); stayAwake(); },
   async share() {
     const url = `${location.origin}/?r=${code}`;
-    if (navigator.share) { try { await navigator.share({ title: 'Ma7roo2a!', text: `Yalla nel3ab Ma7roo2a, el code ${code}`, url }); } catch { /* closed */ } return; }
+    if (navigator.share) { try { await navigator.share({ title: 'Hot Keys', text: `Join our game of Hot Keys. The code is ${code}`, url }); } catch { /* closed */ } return; }
     try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast(url); }
   },
   close() { ui.sheet = null; },
@@ -533,6 +563,7 @@ const ACT = {
     ui.sheet = null;
     if (last) setTimeout(drop, 150);
   },
+  seats(d) { send({ t: 'set', seats: !!d.v }); },
   split(d) { send({ t: 'set', split: d.v === 'pairs' ? 'pairs' : +d.v }); },
   fewer() { send({ t: 'set', n: view.set.n - 1 }); },
   more() { send({ t: 'set', n: view.set.n + 1 }); },
@@ -632,4 +663,6 @@ if (/^[A-Z]{4}$/.test(asked)) {
   line = connect({ code: asked, create: false, key, on });
   stayAwake();
 }
+// Fetch every weight now: one-phone games go on after the signal is gone.
+for (const w of [500, 800, 900]) document.fonts?.load(`${w} 20px Alegreya`).catch(() => {});
 draw();

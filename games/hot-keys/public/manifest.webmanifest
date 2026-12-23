@@ -1,0 +1,1 @@
+{ "name": "Hot Keys", "short_name": "Hot Keys", "start_url": "/", "display": "standalone", "background_color": "#0f4bd0", "theme_color": "#0f4bd0", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

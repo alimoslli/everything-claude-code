@@ -3,8 +3,11 @@
  * runs it for a table full of phones; the browser runs the very same file when
  * one phone gets passed around.
  *
- * The one rule: shout the answers, but the other teams saw them first and
- * burned three. Hit a burned one and it blows up.
+ * Teams of two. Only the one holding the keys can talk: say an answer, hear the
+ * ding, throw the keys. The other teams saw the answers first and trapped three.
+ * Hit a trap and you swap seats while the clock runs.
+ *
+ * In here a trapped answer is a "burned" one, because that is how it looks.
  */
 import { PACKS, SPAN, VERSION } from "./cards.js";
 
@@ -13,9 +16,7 @@ export const CLOCK = "#clock";
 export const TEAMS = ["gamal", "deek", "timsa7", "otta", "samaka", "batta", "boma", "a2rab", "feel", "homar", "arnab", "kaboria"];
 export const MAX_PLAYERS = 24;
 export const TRAPS = 3;
-/** Pairs past this many people means a ten minute wait between turns. */
-export const PAIRS_UP_TO = 12;
-export const MOST_TEAMS = PAIRS_UP_TO / 2;
+export const MOST_TEAMS = 10;
 
 /** Milliseconds. Exported so the phones can show the same clocks. */
 export const T = {
@@ -23,15 +24,14 @@ export const T = {
   burnMin: 5000,
   settle: 1500,
   count: 3000,
-  shout: 60000,
-  /** A team with fewer mouths than the biggest one gets a little longer. */
-  extra: 10000,
-  boom: 10000,
+  shout: 45000,
+  /** What a trap costs when nobody can get up: in a car, or stuck in a booth. */
+  boom: 7000,
   undo: 4000,
   anyoneNext: 10000,
 };
-/** Turns each team gets, by number of teams. Ten to twenty minutes a game. */
-const LAPS = { 2: 4, 3: 3, 4: 3, 5: 3, 6: 2 };
+/** Turns each team gets, by number of teams. Two from six teams up. */
+const LAPS = { 2: 5, 3: 4, 4: 3, 5: 3 };
 
 /* ------------------------------------------------------------ small tools */
 
@@ -138,25 +138,20 @@ const smallest = (s, list) => list.reduce((a, b) => (membersOf(s, b).length < me
 
 function dealTeams(s, order = s.players) {
   if (pairs(s)) {
-    const k = Math.max(1, Math.floor(order.length / 2));
-    order.forEach((p, i) => (p.team = s.labels[Math.min(Math.floor(i / 2), k - 1)]));
+    const k = Math.min(MOST_TEAMS, Math.max(1, Math.floor(order.length / 2)));
+    // Two by two. Anybody left over makes a three, starting from the last pair.
+    order.forEach((p, i) => (p.team = s.labels[i < k * 2 ? Math.floor(i / 2) : k - 1 - ((i - k * 2) % k)]));
   } else order.forEach((p, i) => (p.team = s.labels[i % s.set.split]));
 }
-const TOO_MANY = `More than ${PAIRS_UP_TO} people, so it's four teams now.`;
-/** People come and go during a game. Make sure the teams still suit the crowd. */
+/** Late friends squeezed into the pairs during a game. Afterwards, make real pairs again. */
 function refit(s) {
-  if (!pairs(s)) return false;
-  if (s.players.length > PAIRS_UP_TO) {
-    s.set.split = 4;
-    s.note = TOO_MANY;
-  } else if (!s.labels.some((t) => membersOf(s, t).length > 3)) return false;
+  if (!pairs(s) || !s.labels.some((t) => membersOf(s, t).length > 3)) return false;
   dealTeams(s);
   return true;
 }
 /** Someone new: into a half empty pair, a new pair, or the smallest team. */
 function seat(s, p) {
   if (s.phase !== "lobby") return void (p.team = smallest(s, s.order));
-  if (pairs(s) && s.players.length > PAIRS_UP_TO) return void refit(s);
   if (!pairs(s)) return void (p.team = smallest(s, s.labels.slice(0, s.set.split)));
   const now = teamsOf(s).filter((t) => membersOf(s, t).some((x) => x !== p));
   p.team = now.find((t) => membersOf(s, t).length === 1)
@@ -200,15 +195,10 @@ const holder = (s) => s.order[(s.order.indexOf(s.turn.team) + 1) % s.order.lengt
 const playsFor = (s, dev) => (passing(s) ? holder(s) : owner(s, dev)?.team);
 
 const doubled = (s) => s.laps > 1 && s.lap === s.laps;
-/** Fewer people than the biggest team: a little more time. */
-function clockFor(s, team) {
-  const size = (t) => membersOf(s, t).length;
-  return T.shout + (!s.one && size(team) < Math.max(...s.order.map(size)) ? T.extra : 0);
-}
 
 function newTurn(s, now) {
   const team = s.order[s.at];
-  s.turn = { team, card: null, order: [], picks: {}, burned: [], said: [], swapped: false, held: null, ended: null, ms: clockFor(s, team) };
+  s.turn = { team, card: null, order: [], picks: {}, burned: [], said: [], swapped: false, held: null, ended: null, ms: T.shout };
   dealCard(s, now);
 }
 
@@ -270,24 +260,33 @@ const firedBy = (s, i) =>
     .filter(([, v]) => v.list.some((x) => x.i === i))
     .map(([dev, v]) => ({ team: v.team, name: v.pass ? null : ownerOf(s, dev)?.name ?? null }));
 
-/** What this turn is worth, worked out fresh so a corrected tap just works. */
+/** What this turn is worth to everybody, worked out fresh so a corrected tap just works. */
 function tally(s) {
   const t = s.turn;
-  const booms = t.said.filter((h) => t.burned.includes(h.i)).length;
-  const good = t.said.length - booms;
-  return { good, booms, gain: good * (doubled(s) ? 2 : 1) };
+  const x = doubled(s) ? 2 : 1;
+  const hot = t.said.filter((h) => t.burned.includes(h.i));
+  const good = t.said.length - hot.length;
+  const gains = { [t.team]: good * x };
+  // A trap that worked is a point for every team that set it.
+  for (const h of hot) for (const id of new Set(firedBy(s, h.i).map((b) => b.team))) {
+    if (id !== t.team && s.order.includes(id)) gains[id] = (gains[id] || 0) + x;
+  }
+  return { good, booms: hot.length, gain: gains[t.team], gains };
 }
+
+/** Swapping seats takes its own time, so the clock only jumps if they can't. */
+const cost = (s) => (s.set.seats ? 0 : T.boom);
 
 /** When the clock runs out, given everything said so far. */
 function setBell(s, now) {
-  s.until = s.from + s.turn.ms - T.boom * tally(s).booms;
+  s.until = s.from + s.turn.ms - cost(s) * tally(s).booms;
   if (s.turn.said.length === s.turn.order.length) s.until = Math.min(s.until, now + 900);
 }
 
 function bank(s) {
   const t = s.turn;
   const r = tally(s);
-  s.score[t.team] = (s.score[t.team] || 0) + r.gain;
+  for (const [id, n] of Object.entries(r.gains)) s.score[id] = (s.score[id] || 0) + n;
   if (r.good > (s.best?.n ?? 0)) s.best = { team: t.team, n: r.good, topic: t.card.t };
   s.booms[t.team] = (s.booms[t.team] || 0) + r.booms;
   for (const [dev, v] of Object.entries(t.picks)) {
@@ -423,8 +422,8 @@ const MOVES = {
     if (!runsIt(s, key)) return "Only the host can do that";
     if (s.phase !== "lobby") return "Change that before the game starts";
     if (s.one && Number.isInteger(m.n) && m.n >= 2 && m.n <= MOST_TEAMS) s.set.n = m.n;
-    if (m.split === "pairs" || [2, 3, 4].includes(m.split)) {
-      if (m.split === "pairs" && s.players.length > PAIRS_UP_TO) return `Pairs work up to ${PAIRS_UP_TO} people`;
+    if (typeof m.seats === "boolean") s.set.seats = m.seats;
+    if (m.split === "pairs" || m.split === 2) {
       s.note = "";
       s.set.split = m.split;
       dealTeams(s);
@@ -466,14 +465,14 @@ const MOVES = {
     // Say what you want, so an impatient second tap doesn't undo the first.
     if (typeof m.on === "boolean" && m.on === at >= 0) return;
     if (at >= 0) mineNow.list.splice(at, 1);
-    else if (mineNow.list.length >= TRAPS) return "Three only. Tap one to take it back.";
+    else if (mineNow.list.length >= TRAPS) return "Three traps only. Tap one to take it back.";
     else mineNow.list.push({ i: m.i, at: now });
     checkPicks(s, now);
   },
   /** One phone going round: the team holding it says when it's done. */
   done(s, key, _m, now) {
     if (s.phase !== "burn" || !passing(s) || !holding(s, key)) return;
-    if (s.turn.picks[deviceOf(s, key).id]?.list.length !== TRAPS) return `Burn ${TRAPS} first`;
+    if (s.turn.picks[deviceOf(s, key).id]?.list.length !== TRAPS) return `Set ${TRAPS} traps first`;
     lock(s, now);
   },
   /** A card nobody gets. Once per turn, so it can't be fished with. */
@@ -507,13 +506,13 @@ const MOVES = {
     const dev = deviceOf(s, key).id;
     const at = t.said.findLastIndex((h) => h.dev === dev && (m.i === undefined || h.i === m.i));
     if (at < 0) return;
-    if (now - t.said[at].at > T.undo) return "Too late, fix it after the bell";
+    if (now - t.said[at].at > T.undo) return "Too late. Fix it after the bell.";
     const { i } = t.said[at];
     if (s.phase === "check") {
       if (t.ended?.i !== i || t.ended.dev !== dev) return;
       t.said.splice(at, 1);
       s.phase = "shout";
-      s.from = now + t.ended.left - t.ms + T.boom * tally(s).booms;
+      s.from = now + t.ended.left - t.ms + cost(s) * tally(s).booms;
       t.ended = null;
     } else t.said.splice(at, 1);
     setBell(s, now);
@@ -575,7 +574,7 @@ function dropTeam(s, team, now) {
 
 export function create(seed, now, hostKey, one = false) {
   const s = {
-    v: 2,
+    v: 3,
     one,
     rnd: seed >>> 0,
     touched: now,
@@ -588,7 +587,7 @@ export function create(seed, now, hostKey, one = false) {
     labels: TEAMS,
     order: [],
     packs: [],
-    set: { split: "pairs", n: 2 },
+    set: { split: "pairs", n: 2, seats: true },
     seen: hexOf(new Uint8Array(BYTES)),
     used: hexOf(new Uint8Array(BYTES)),
     phase: "lobby",
@@ -670,7 +669,6 @@ export function view(s, key) {
     pack: PACKS[t.card.pack].name,
     size: t.order.length,
     ms: t.ms,
-    longer: t.ms > T.shout,
   };
   const all = s.phase === "check";
   if (s.phase === "burn") {

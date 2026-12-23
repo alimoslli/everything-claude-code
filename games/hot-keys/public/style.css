@@ -18,8 +18,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 html{-webkit-text-size-adjust:100%}
-/* Old-style figures: the 2, 3 and 7 in Franco are letters, so they sit like letters. */
-body{background:var(--bg);color:var(--on);font:500 19px/1.35 var(--say);font-variant-numeric:oldstyle-nums;overflow-x:clip;overscroll-behavior:none;touch-action:manipulation}
+body{background:var(--bg);color:var(--on);font:500 19px/1.35 var(--say);font-variant-numeric:lining-nums;overflow-x:clip;overscroll-behavior:none;touch-action:manipulation}
 body[data-field=yellow]{--bg:var(--yellow);--on:var(--char);--soft:#5b430b}
 body[data-field=red]{--bg:var(--red);--on:#fff;--soft:#ffe1df}
 body[data-field=char]{--bg:var(--char);--on:#fff;--soft:#e7cdbf}
@@ -40,6 +39,7 @@ p{margin:0;max-width:46ch}
 .big{font-size:22px;line-height:1.28}
 .small{font-size:17px}
 .soft{color:var(--soft)}
+.lines{min-height:2.7em}.lines b{color:var(--yellow);font-size:23px;font-weight:900}
 .center{text-align:center;align-items:center}.center p{margin-inline:auto}
 .spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
 
@@ -131,12 +131,23 @@ body[data-field=char] .fuse{background:#4a3029}
 .box{position:relative;background:var(--blue);color:#fff;border-top:6px solid var(--navy);padding:13px 20px calc(17px + env(safe-area-inset-bottom));font-weight:900;font-size:24px;line-height:1.1;text-align:center}
 body[data-field=blue] .box{background:var(--red);border-color:#a60a1f}
 
-/* ---- ma7roo2a! */
+/* ---- throw the keys */
+.tray{position:relative}
+.throw{position:absolute;inset:0;z-index:5;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;overflow:hidden;animation:throwin .9s both;pointer-events:none}
+.throw strong{font:900 clamp(44px,13.6vw,84px)/1 var(--logo);animation:pop .25s cubic-bezier(.2,1.6,.4,1)}
+.throw .key{width:88px;flex:none;color:var(--yellow);animation:fly .55s cubic-bezier(.3,.1,.5,1) both}
+@keyframes fly{from{transform:translateX(-230px) rotate(-420deg)}to{transform:rotate(-18deg)}}
+@keyframes throwin{0%,80%{opacity:1}100%{opacity:0}}
+.key{display:block}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:25px;line-height:1.2}.how b{font-weight:900}
+
+/* ---- trap! */
 .bang{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:var(--red);color:#fff;text-align:center;animation:bang 1.5s both;pointer-events:none;overflow:hidden}
 .bang svg.rays{position:absolute;inset:50% auto auto 50%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;animation:spin 1.5s linear}
 .bang div{position:relative;animation:slam .4s cubic-bezier(.2,1.7,.35,1)}
-.bang strong{display:block;font:900 clamp(44px,15vw,104px)/.95 var(--logo);color:#fff;text-shadow:4px 5px 0 var(--char)}
-.bang span{display:inline-block;background:var(--char);color:var(--yellow);font:900 27px/1.1 var(--say);font-variant-numeric:inherit;padding:8px 16px 11px;margin:18px 14px 8px;border-radius:4px}
+.bang b{display:block;font:900 34px/1 var(--say)}
+.bang strong{display:block;font:900 clamp(44px,16vw,104px)/.95 var(--logo);color:#fff;text-shadow:4px 5px 0 var(--char);margin-bottom:16px;padding:0 10px}
+.bang span{display:inline-block;background:var(--char);color:var(--yellow);font:900 27px/1.1 var(--say);font-variant-numeric:inherit;padding:8px 16px 11px;margin:12px 14px 20px;border-radius:4px}
 .bang em{display:block;font:900 24px/1.15 var(--say);font-variant-numeric:inherit;padding:0 26px;text-wrap:balance}
 @keyframes bang{0%{opacity:0}4%,82%{opacity:1}100%{opacity:0}}
 @keyframes slam{from{transform:scale(2.6) rotate(-9deg)}to{transform:rotate(-4deg)}}
@@ -186,11 +197,15 @@ button.nm{cursor:pointer;text-decoration:underline;text-decoration-color:#6f8fe0
 .nm.gap{color:#b9caf8}
 .and{color:#b9caf8}
 .nm{overflow-wrap:anywhere}
+.teams.duo .nm{font-size:21px;font-weight:800;padding:1px 0}.teams.duo .names{flex-direction:column}.teams.duo.few .names{flex-direction:row}.teams.duo .nm.gap{font-weight:500;font-size:18px}
 .teams.few>li{align-items:flex-start}.teams.few .nm{margin-right:10px;min-height:36px;padding:6px 0}
 .step{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .step .btn{width:78px;font-size:38px;line-height:.8}
 .step strong{font:900 78px/1 var(--logo);font-variant-numeric:lining-nums}
 .note{background:var(--yellow);color:var(--char);padding:10px 14px;border-radius:5px;font-weight:800;max-width:none}
+.note.swap{background:var(--red);color:#fff;font-size:22px;font-weight:900;text-align:center}
+.ask{display:grid;gap:6px}.ask b{font-weight:800}
+.tip{display:flex;align-items:center;gap:12px;max-width:none;color:var(--soft)}.tip .key{width:50px;flex:none;color:var(--yellow)}
 
 /* ---- score */
 .table{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -205,8 +220,10 @@ body[data-field=yellow] .table li,body[data-field=red] .table li{background:var(
 .strip li{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--navy);border-radius:5px;padding:7px 2px 6px}
 .strip .lab{width:32px}.strip strong{font:900 25px/1 var(--say)}
 .strip li.up{background:var(--yellow);color:var(--char)}
+.strip li{position:relative}.strip em{position:absolute;right:-3px;top:-8px;background:var(--red);color:#fff;font:900 16px/1 var(--say);padding:3px 6px 5px;border-radius:4px}
+.strip.rows{display:grid;grid-template-columns:repeat(5,1fr)}.strip.rows li{flex-direction:row;justify-content:center;padding:5px 2px}.strip.rows .lab{width:24px}.strip.rows strong{font-size:22px}.strip.rows em{right:auto;left:-3px;top:-6px}
 .gain{display:flex;align-items:center;gap:14px}
-.gain>strong{font:900 78px/.8 var(--logo);font-variant-numeric:lining-nums;color:var(--yellow)}
+.gain>strong{flex:none;font:900 78px/.8 var(--logo);font-variant-numeric:lining-nums;color:var(--yellow)}
 .champ{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .champ .lab{width:min(46vw,190px);box-shadow:0 0 0 7px #fff,0 0 0 12px var(--red)}
 .champ.many .lab{width:112px}

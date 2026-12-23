@@ -1,6 +1,6 @@
 {
   // Local dev and tests only. The host generates its own deploy config.
-  "name": "ma7roo2a",
+  "name": "hot-keys",
   "main": "dist/worker/index.js",
   "compatibility_date": "2025-05-01",
   "compatibility_flags": ["nodejs_compat"],
