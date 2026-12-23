@@ -2,6 +2,7 @@
  * share one pretend cache, slow and sometimes out of date like the real one. */
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import { serve } from './server.js';
 import * as engine from './engine.js';
 
@@ -16,6 +17,8 @@ export function pretendCache({ lag = 60, old = 0.35 } = {}) {
     async delete(k) { m.delete(k); },
   };
 }
+/** PAGES=<folder> serves the packed page from there; everything else still comes from here. */
+const page = (f) => (process.env.PAGES ? readFile(new URL(f, pathToFileURL(`${process.env.PAGES}/`))).catch(() => readFile(new URL(f, import.meta.url))) : readFile(new URL(f, import.meta.url)));
 export function site(cache, id) {
   let live;
   const server = http.createServer(async (req, res) => {
@@ -25,7 +28,7 @@ export function site(cache, id) {
     }
     const path = new URL(req.url, 'http://x').pathname, file = path === '/' ? 'index.html' : path.slice(1);
     if (!/^[\w-]+\.\w+$/.test(file)) { res.statusCode = 404; return res.end(); }
-    try { const b = await readFile(new URL(file, import.meta.url)); res.setHeader('content-type', TYPES[file.split('.').pop()] ?? 'text/plain'); res.end(b); } catch { res.statusCode = 404; res.end(); }
+    try { const b = await page(file); res.setHeader('content-type', TYPES[file.split('.').pop()] ?? 'text/plain'); res.end(b); } catch { res.statusCode = 404; res.end(); }
   });
   live = serve(server, { cache, id });
   return { server, live };

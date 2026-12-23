@@ -336,6 +336,7 @@ function shake() { bar.classList.remove('shake'); void bar.offsetWidth; bar.clas
 let toastId = 0;
 function tell(t, stay) { toast.textContent = t; toast.classList.add('on'); clearTimeout(toastId); if (!stay) toastId = setTimeout(() => toast.classList.remove('on'), 2600); }
 
+const forget = () => { ui.kept = null; save('in', null); };
 const on = {
   view(v, at, code, fresh) {
     offset = at - Date.now();
@@ -348,6 +349,7 @@ const on = {
     ui.lost = false; ui.busy = false;
     view = v;
     if (!v.me) { if (!ui.asked) { ui.asked = true; conn.send({ t: 'join', name: ui.name }); } } else ui.asked = false;
+    if (v.me && code && (ui.kept?.room !== code || Date.now() - ui.kept.at > 60e3)) save('in', ui.kept = { room: code, at: Date.now() });
     if (v.phase === 'lobby' || v.phase === 'end') ui.set = -1;
     news(old, v);
     render();
@@ -356,7 +358,7 @@ const on = {
   },
   error(e) { ui.busy = false; tell(e); if (view && !view.me) { quit('name'); } },
   lost() { if (!ui.lost && view) { ui.lost = true; tell('Reconnecting…', true); } },
-  gone(why, again) { quit('gone'); ui.why = why; ui.again = again; render(); },
+  gone(why, again) { forget(); quit('gone'); ui.why = why; ui.again = again; render(); },
 };
 async function awake() { if (wake || document.visibilityState !== 'visible') return; try { wake = await navigator.wakeLock?.request('screen'); wake?.addEventListener('release', () => { wake = null; }); } catch { /* not allowed */ } }
 function quit(to) { conn?.stop(); conn = null; view = null; ui.asked = false; ui.sheet = ''; ui.busy = false; ui.moved = -1; snd.stopBeat(); if (to !== 'name') { ui.code = to === 'gone' ? ui.code : ''; history.replaceState(null, '', '/'); query.delete('g'); } ui.at = to; render(); }
@@ -366,6 +368,7 @@ async function alone(o) {
   conn?.stop(); view = null; ui.moved = -1;
   ui.solo = o; ui.at = 'wait'; render();
   conn = await local({ key, name: ui.name || 'You', seed: o.daily, picks: o.dare?.picks, seen: o.daily || o.dare ? undefined : load('seen', undefined), on });
+  if (!conn) quit('home');
 }
 function finished(v) {
   const p = v.teams[0].p, s = ui.solo;
@@ -404,7 +407,7 @@ const acts = {
   shut() { ui.sheet = ''; render(); if (view?.phase === 'play') (num.hidden ? text : num).focus({ preventScroll: true }); },
   mute() { snd.setMuted(!snd.isMuted()); ui.sheet = ''; render(); },
   pause() { conn.send({ t: 'pause' }); ui.sheet = ''; render(); if (!view.paused) snd.stopBeat(); },
-  leave() { conn?.send({ t: 'leave' }); quit('home'); },
+  leave() { conn?.send({ t: 'leave' }); forget(); quit('home'); },
   sit(d) { conn.send({ t: 'sit', c: Number(d.c) }); },
   mode() { conn.send({ t: 'mode', mode: view.mode === 'pairs' ? 'each' : 'pairs' }); },
   mix() { conn.send({ t: 'mix' }); },
@@ -453,3 +456,5 @@ vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); addEve
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && view) awake(); });
 fit();
 render();
+// Somebody who refreshed, or whose phone closed the page, goes straight back into their game.
+{ const was = load('in', null); if (ui.at === 'name' && ui.name && was?.room === ui.code && Date.now() - was.at < 15 * 60e3) { ui.room = ui.code; acts.again(); } }

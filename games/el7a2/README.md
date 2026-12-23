@@ -19,6 +19,8 @@ Then open http://localhost:8790. `node dev.mjs 8790 3` runs three servers that s
 npm test
 ```
 
+The public site serves everything as one page, so a table full of phones on one Wi-Fi makes few requests. `npm run pack` makes that page in `dist`, and `PAGES=$PWD/dist npm run dev` plays it.
+
 ## Where things are
 
 - `engine.js`: every rule, with no clock or network of its own. The server and the solo game both use it.

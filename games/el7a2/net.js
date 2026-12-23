@@ -60,6 +60,16 @@ export function connect({ code, create, key, on }) {
     if (!now) on.lost();
     clearTimeout(retry);
     retry = setTimeout(open, now ? 0 : Math.min(4000, 300 * 2 ** tries++));
+    if (!now && tries === 4) blocked();
+  }
+  // The host sometimes wants to check a busy Wi-Fi before it lets lines through. Only a fresh page can pass that.
+  async function blocked() {
+    try {
+      const last = Number(sessionStorage.getItem('checked') ?? 0);
+      if (Date.now() - last < 60e3 || (await fetch('/', { cache: 'no-store' })).status !== 403 || shut) return;
+      sessionStorage.setItem('checked', Date.now());
+      location.reload();
+    } catch { /* no signal at all: keep trying */ }
   }
   function stop() {
     shut = true;
@@ -104,7 +114,8 @@ export function connect({ code, create, key, on }) {
 
 /** Alone: the same rules, on this phone. */
 export async function local({ key, name, seed, picks, seen, on }) {
-  const engine = await import('./engine.js');
+  let engine;
+  try { engine = await import('./engine.js'); } catch { on.error('No signal. Check your internet and try again.'); return null; }
   let timer = 0, off = false;
   let state = engine.create(seed ?? crypto.getRandomValues(new Uint32Array(1))[0], Date.now(), key, { solo: true });
   const apply = (next) => {

@@ -9,3 +9,8 @@ for f in server.js engine.js match.js data.js; do get "$f" live & done
 wait
 for f in public/data.js public/app.js public/cairo-arabic.woff2 live/server.js live/data.js; do test -s "$f"; done
 npm install --no-audit --no-fund
+get pack.mjs public && mv public/pack.mjs live/
+cp public/{index.html,app.js,net.js,dom.js,sound.js,qrcode.mjs,style.css,icon.png,*.woff2} live/
+node live/pack.mjs "$PWD/public"
+rm live/{index.html,app.js,net.js,dom.js,sound.js,qrcode.mjs,style.css,icon.png,*.woff2,pack.mjs}
+test "$(wc -c < public/index.html)" -gt 100000

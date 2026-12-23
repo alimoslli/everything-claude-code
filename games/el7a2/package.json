@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "node dev.mjs",
+    "pack": "node pack.mjs dist",
     "data": "node content/build.mjs",
     "test": "node tests/match.mjs && node tests/rules.mjs && node tests/live.mjs"
   },
   "dependencies": {
     "@vercel/functions": "4.0.8",
+    "esbuild": "0.28.2",
     "ws": "8.18.3"
   }
 }
