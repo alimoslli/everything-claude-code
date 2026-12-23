@@ -27,8 +27,25 @@ export const ALSO = {
   95: { GTA: ['GTA San Andreas', 'GTA Vice City', 'GTA 3', 'Grand Theft Auto San Andreas', 'Grand Theft Auto Vice City'], PES: ['PES 6', 'PES 5', 'PES 2006', 'PES 2007', 'PES 2008', 'Pro Evolution'], FIFA: ['FIFA 2005', 'FIFA 2006', 'FIFA 07', 'FIFA 08', 'FIFA 09', 'FIFA 10', 'FIFA Street'], 'Need for Speed': ['NFS Most Wanted', 'Need for Speed Most Wanted', 'NFS Underground', 'Need for Speed Underground', 'NFS Carbon'] },
 };
 export const ADD = {
-  12: [['Suez University', 'جامعة السويس']], 14: [['Ramses III', 'Ramses 3', 'رمسيس الثالث', 'Ramses the third'], ['Ramses I', 'Ramses 1', 'رمسيس الأول']], 27: [['Jumeirah Beach', 'شاطئ جميرا']], 31: [['Ismail Yassin Yekabel Raya w Sekina', 'إسماعيل ياسين يقابل ريا وسكينة']], 69: [['Police', 'بوليس', 'شرطة', 'ظباط', 'Zobat', 'Officers']],
-  85: [['Rhodium', 'روديوم'], ['Thallium', 'ثاليوم'], ['Cerium', 'سيريوم'], ['Thulium', 'ثوليوم']], 88: [['Ski jumping', 'قفز بالزلاجات'], ['Hurdles', 'حواجز', 'قفز الحواجز'], ['Hammer throw', 'رمي المطرقة', 'رمي المطرقه']], 96: [['Alcohol', 'الكحول', 'كحول']],
+  12: [["Suez University", "جامعة السويس"]],
+  14: [["Ramses III", "Ramses 3", "رمسيس الثالث", "Ramses the third"], ["Ramses I", "Ramses 1", "رمسيس الأول"]],
+  27: [["Jumeirah Beach", "شاطئ جميرا"]],
+  31: [["Ismail Yassin Yekabel Raya w Sekina", "إسماعيل ياسين يقابل ريا وسكينة"]],
+  34: [["Samiha Ayoub", "سميحة أيوب"], ["Madiha Yousri", "مديحة يسري"], ["Huda Sultan", "Hoda Sultan", "هدى سلطان"], ["Ruby", "روبي"], ["Nelly", "نيللي"], ["Hend Sabry", "هند صبري"]],
+  43: [["Julia Boutros", "جوليا بطرس", "Julia Butros"]],
+  44: [["Molotof", "مولوتوف"], ["Hamo El Tikha", "Hamo Tikha", "حمو الطيخا"]],
+  47: [["Mohamed Soltan", "محمد سلطان"], ["Sary Hany", "ساري هاني"]],
+  48: [["Ahmed Hassan", "أحمد حسن"], ["Gedo", "Mohamed Nagy Gedo", "جدو"], ["Emad El Nahhas", "عماد النحاس"], ["Salah Mohsen", "صلاح محسن"], ["Ahmed Abdelkader", "أحمد عبد القادر"]],
+  49: [["Abdallah Gomaa", "عبد الله جمعة"], ["Ayman Younes", "أيمن يونس"], ["Tarek El Sayed", "طارق السيد"]],
+  54: [["David Seaman", "Seaman", "سيمان"], ["Aaron Ramsdale", "Ramsdale", "رامسديل"], ["Gregor Kobel", "Kobel", "كوبيل"]],
+  61: [["United Bank", "المصرف المتحد"], ["EBank", "Export Development Bank", "EBE Bank", "البنك المصري لتنمية الصادرات", "بنك تنمية الصادرات"], ["Arab International Bank", "AIB", "المصرف العربي الدولي"], ["Bank ABC", "بنك ABC"]],
+  62: [["MoneyFellows", "Money Fellows", "ماني فيلوز"], ["Thndr", "Thunder", "ثاندر"], ["Blnk", "بلينك"], ["Raya", "Raya Shop", "راية"], ["2B", "تو بي"]],
+  64: [["Cars", "Car", "3arabeyat", "عربيات", "عربية"]],
+  67: [["Clothes", "Hodoom", "Hedoom", "هدوم"], ["Flash drive", "Flasha", "USB", "فلاشة"], ["Car cover", "Ghata el 3arabeya", "غطا العربية"], ["Bag", "Shanta", "شنطة"]],
+  69: [["Police", "بوليس", "شرطة", "ظباط", "Zobat", "Officers"]],
+  85: [["Rhodium", "روديوم"], ["Thallium", "ثاليوم"], ["Cerium", "سيريوم"], ["Thulium", "ثوليوم"]],
+  88: [["Ski jumping", "قفز بالزلاجات"], ["Hurdles", "حواجز", "قفز الحواجز"], ["Hammer throw", "رمي المطرقة", "رمي المطرقه"]],
+  96: [["Alcohol", "الكحول", "كحول"]],
 };
 export const WRONG = {
   75: COUNTRIES, 76: COUNTRIES, 77: COUNTRIES, 78: COUNTRIES, 80: LANGUAGES, 1: ['Istanbul', 'Tehran', 'Ankara', 'Jeddah', 'Dubai', 'Alexandria', 'Casablanca'], 18: ['Rabat', 'Aqaba', 'Cairo', 'Paris', 'Madrid', 'Lisbon', 'Milan'],
