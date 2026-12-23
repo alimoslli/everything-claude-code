@@ -14,6 +14,8 @@ muted = store('el7a2:mute') === '1';
 
 /** Must be called from a tap: browsers keep audio locked until then. */
 export function unlock() {
+  // Sound off means off: leave the phone's own music alone.
+  if (muted) return;
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -35,6 +37,7 @@ export function setMuted(m) {
   muted = m;
   store('el7a2:mute', m ? '1' : '0');
   if (out) out.gain.value = m ? 0 : 0.9;
+  if (m) ctx?.suspend().catch(() => {}); else unlock();
 }
 const ready = () => ctx && ctx.state === 'running' && !muted;
 

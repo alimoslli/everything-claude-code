@@ -3,7 +3,9 @@
  * Vercel may send a phone to another server: that one relays through the shared
  * cache, and takes the room over if the owner goes away.
  *
- * r:CODE    what the owner writes: { own, term, n, at, state, ack, errs }
+ * r:CODE    what the owner writes: { own, by, since, term, n, at, state, ack, errs }
+ *           own is empty once the owner has let go. Two servers may claim a room
+ *           in the same moment: the higher term wins, then whoever was first.
  * b:CODE:i  what relay i writes:   { id, at, keys, msgs: [{ n, key, m }] }
  * The cache can hand back an older value, so everything carries a rising number.
  */
@@ -16,7 +18,7 @@ const DEAD = 6000, BEAT = 2000, GRACE = 5000, SILENT = 20000;
 const SLOTS = 4, SOCKETS = 24, ROOMS = 300, RATE = 15;
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
-export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () => true }) {
+export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () => true, keep = (p) => p }) {
   const rooms = new Map();
   const wss = new WebSocketServer({ server: http, maxPayload: 2048, verifyClient: ({ req }) => origin(req) });
   const put = (k, v) => cache.set(k, v, { ttl: TTL }).catch((e) => console.error('cache write', e.message));
@@ -28,7 +30,7 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
   async function open(code, key, create) {
     const have = rooms.get(code);
     if (have) { await have.ready; if (rooms.get(code) === have) return create && have.state.maker !== key ? 'taken' : have; }
-    const r = { code, own: false, state: null, term: 0, n: 0, socks: new Map(), gone: new Map(), relays: new Map(), ack: {}, errs: [], dirty: false, tell: false, wrote: 0, beat: Date.now(), told: 0, polled: 0, looked: 0, busy: false, last: Date.now(), slot: -1, msgs: [], seq: 0, err: 0, boxed: 0, boxDirty: false, boxBusy: false, reading: false };
+    const r = { code, own: false, state: null, by: id, since: 0, term: 0, n: 0, socks: new Map(), gone: new Map(), relays: new Map(), ack: {}, errs: [], dirty: false, tell: false, wrote: 0, beat: Date.now(), told: 0, polled: 0, looked: 0, busy: false, last: Date.now(), slot: -1, msgs: [], seq: Date.now(), err: 0, early: [], boxed: 0, boxDirty: false, boxBusy: false, reading: false };
     let out = r;
     r.ready = (async () => {
       let rec = await get(`r:${code}`);
@@ -39,9 +41,9 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
       if (create && rec && now - rec.state.touched < STALE && rec.state.maker !== key) { out = 'taken'; return; }
       if (!rec) {
         if (!create) { out = 'nogame'; return; }
-        Object.assign(r, { own: true, term: 1, n: 1, state: engine.create(randomInt(2 ** 32), now, key) });
+        Object.assign(r, { own: true, by: id, since: now, term: 1, n: 1, state: engine.create(randomInt(2 ** 32), now, key) });
         await flush(r, now);
-      } else if (rec.own && now - rec.at < DEAD) follow(r, rec);
+      } else if (rec.own && rec.own !== id && now - rec.at < DEAD) follow(r, rec);
       else await claim(r, rec);
     })();
     rooms.set(code, r);
@@ -51,26 +53,41 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
     return out;
   }
   function follow(r, rec) {
-    Object.assign(r, { own: false, term: rec.term, n: rec.n, state: rec.state, beat: Date.now(), slot: -1, boxDirty: true, err: Math.max(0, ...rec.errs.map((e) => e.n)) });
+    // We ran it for a moment by mistake: hand what our phones said to the real owner. Each is numbered, so none counts twice.
+    if (r.own && r.early.length) r.msgs.push(...r.early.map((x) => ({ n: ++r.seq, ...x })));
+    r.early = [];
+    Object.assign(r, { own: false, by: rec.by, since: rec.since, term: rec.term, n: rec.n, state: rec.state, beat: Date.now(), slot: -1, boxDirty: true, err: Math.max(0, ...(rec.errs ?? []).map((e) => e.n)) });
     r.relays.clear();
   }
-  /** The owner is gone. If two servers try at once, the lower id keeps it. */
+  /** The owner is gone. If two servers try at once, the first one keeps it. */
   async function claim(r, rec) {
     r.claiming = true;
     try { await take(r, rec); } finally { r.claiming = false; }
   }
   async function take(r, rec) {
+    // The cache may have handed us an older copy. Ask again and keep the newest.
+    for (const x of await Promise.all([20, 60, 110, 170].map((ms) => wait(ms).then(() => get(`r:${r.code}`))))) if (x?.state && (x.term > rec.term || (x.term === rec.term && (x.by === rec.by ? x.n > rec.n : first(x, rec))))) rec = x;
+    if (rec.own && rec.own !== id && Date.now() - rec.at < DEAD) return follow(r, rec);
     const now = Date.now(), gap = now - rec.at;
-    Object.assign(r, { own: true, term: rec.term + 1, n: rec.n + 1, state: rec.state, ack: rec.ack ?? {}, errs: rec.errs ?? [], last: now });
+    Object.assign(r, { own: true, by: id, since: now, term: rec.term + 1, n: rec.n + 1, state: { ...rec.state, touched: now }, ack: rec.ack ?? {}, errs: rec.errs ?? [], last: now });
     if (gap > 1500) r.state = engine.step(r.state, engine.CLOCK, { t: 'shift', ms: gap }, now).state;
     for (const k of engine.here(r.state)) if (!r.socks.has(k)) r.gone.set(k, now);
     await flush(r, now);
-    await wait(250);
-    const again = await get(`r:${r.code}`);
-    if (again && beaten(r, again)) follow(r, again);
-    else { for (const x of r.msgs.splice(0)) apply(r, x.key, x.m); presence(r, Date.now()); }
+    // Look a few times: the cache can take a moment to show what another server wrote.
+    for (let i = 0; i < 4; i++) {
+      await wait(130);
+      const x = await get(`r:${r.code}`);
+      if (!x || x.by === id) continue;
+      if (beaten(r, x)) { if (x.own) return follow(r, x); return take(r, x); }
+      await flush(r, Date.now());
+    }
+    r.early = [];
+    for (const x of r.msgs.splice(0)) { r.early.push({ key: x.key, m: x.m }); const error = apply(r, x.key, x.m); if (error && r.socks.has(x.key)) send(r.socks.get(x.key), { t: 'error', error }); }
+    presence(r, Date.now());
   }
-  const beaten = (r, rec) => rec.own && rec.own !== id && (rec.term > r.term || (rec.term === r.term && rec.own < id));
+  const first = (a, b) => a.since < b.since || (a.since === b.since && a.by < b.by);
+  const beaten = (r, rec) => rec.by !== id && (rec.term > r.term || (rec.term === r.term && first(rec, r)));
+  const newer = (r, rec) => rec.term > r.term || (rec.term === r.term && (rec.by === r.by ? rec.n > r.n : first(rec, r)));
 
   /* ---------- the owner ---------- */
   function commit(r, state) {
@@ -79,7 +96,10 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
     if (turned) r.wrote = 0;
   }
   function apply(r, key, m) {
-    const now = Date.now(), res = engine.step(r.state, key, m, now);
+    const now = Date.now();
+    let res;
+    // One strange message must never stop the room.
+    try { res = engine.step(r.state, key, m, now); } catch (e) { console.error('step', e.message); return ''; }
     if (res.error) return res.error;
     commit(r, { ...res.state, touched: now });
     return '';
@@ -92,14 +112,14 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
   }
   async function flush(r, now, own = id) {
     r.dirty = false; r.wrote = now;
-    await put(`r:${r.code}`, { own, term: r.term, n: ++r.n, at: now, state: r.state, ack: r.ack, errs: r.errs });
+    await put(`r:${r.code}`, { own, by: id, since: r.since, term: r.term, n: ++r.n, at: now, state: r.state, ack: r.ack, errs: r.errs });
   }
   async function readBoxes(r, now, all) {
     const slots = all ? [0, 1, 2, 3] : [...r.relays.values()].map((x) => x.slot);
     for (const [i, box] of (await Promise.all(slots.map((s) => get(`b:${r.code}:${s}`)))).entries()) {
       if (!box || !r.own || box.id === id) continue;
       const old = r.relays.get(box.id);
-      if (now - box.at > DEAD) { if (old) { r.relays.delete(box.id); for (const k of old.keys) r.gone.set(k, now); } continue; }
+      if (now - box.at > DEAD) { if (old && old.slot === slots[i]) { r.relays.delete(box.id); for (const k of old.keys) r.gone.set(k, now); } continue; }
       if (old && box.at < old.at) continue;
       if (old) for (const k of old.keys) if (!box.keys.includes(k)) r.gone.set(k, now);
       r.relays.set(box.id, { slot: slots[i], at: box.at, keys: box.keys });
@@ -135,8 +155,8 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
   async function readRoom(r, now) {
     const rec = await get(`r:${r.code}`);
     if (r.own || rooms.get(r.code) !== r) return;
-    if (rec && (rec.term > r.term || (rec.term === r.term && rec.n > r.n))) {
-      Object.assign(r, { term: rec.term, n: rec.n, state: rec.state, beat: now, tell: true });
+    if (rec && newer(r, rec)) {
+      Object.assign(r, { by: rec.by, since: rec.since, term: rec.term, n: rec.n, state: rec.state, beat: now, tell: true });
       const done = rec.ack?.[id] ?? 0;
       r.msgs = r.msgs.filter((x) => x.n > done);
       for (const e of rec.errs ?? []) if (e.n > r.err) { r.err = e.n; if (r.socks.has(e.key)) send(r.socks.get(e.key), { t: 'error', error: e.error }); }
@@ -166,7 +186,7 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
         const all = now - r.polled > 900;
         if (!r.reading && (all || (r.relays.size && now - r.looked > 150))) {
           r.reading = true; r.looked = now; if (all) r.polled = now;
-          Promise.all([readBoxes(r, now, all), all ? get(`r:${r.code}`).then((rec) => { if (rec && r.own && beaten(r, rec)) follow(r, rec); }) : null]).catch((e) => console.error('boxes', e.message)).finally(() => { r.reading = false; });
+          Promise.all([readBoxes(r, now, all), all ? get(`r:${r.code}`).then((rec) => { if (rec && r.own && !r.claiming && beaten(r, rec)) return rec.own ? follow(r, rec) : claim(r, rec); }) : null]).catch((e) => console.error('boxes', e.message)).finally(() => { r.reading = false; });
         }
       } else {
         if (!r.reading && now - r.looked > 150) { r.reading = true; r.looked = now; readRoom(r, now).catch((e) => console.error('room', e.message)).finally(() => { r.reading = false; }); }
@@ -193,8 +213,9 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
   /** Nobody here any more: let go now, because this server may be put to sleep. */
   function close(r) {
     rooms.delete(r.code);
-    if (r.own && r.state) flush(r, Date.now(), null);
-    else if (r.slot >= 0) put(`b:${r.code}:${r.slot}`, { id, at: 0, keys: [], msgs: [] });
+    if (r.own && r.state) keep(flush(r, Date.now(), null));
+    // The last thing somebody sent may still be in here.
+    else if (r.slot >= 0) keep(put(`b:${r.code}:${r.slot}`, { id, at: Date.now(), keys: [], msgs: r.msgs.slice(-60) }));
   }
 
   /* ---------- one phone ---------- */
@@ -204,7 +225,8 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
     setTimeout(() => { if (!key) ws.close(1008, 'hello?'); }, 8000);
     ws.on('error', () => {});
     ws.on('close', () => { if (r) left(r, key, ws); });
-    ws.on('message', async (raw) => {
+    ws.on('message', (raw) => { hear(raw).catch((e) => { console.error('message', e.message); busy = false; }); });
+    async function hear(raw) {
       ws.heard = Date.now();
       const text = raw.toString();
       if (text === '__ping') return ws.send('__pong');
@@ -216,7 +238,8 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
       if (!m || typeof m !== 'object' || Array.isArray(m)) return;
       if (m.t !== 'hello') {
         if (!r) return;
-        if (r.own) {
+        if (r.own && !r.claiming) {
+          if (r.early.length < 200 && ws.heard - r.since < 4000) r.early.push({ key, m });
           const error = apply(r, key, m);
           if (error) return send(ws, { t: 'error', error });
           return send(ws, { t: 'view', now: Date.now(), view: engine.view(r.state, key) });
@@ -225,21 +248,23 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
         return;
       }
       if (busy || r) return;
-      if (!/^[A-Z]{4}$/.test(m.room) || !/^[a-z0-9]{16,40}$/.test(m.key)) return ws.close(1008, 'bad hello');
+      if (typeof m.room !== 'string' || typeof m.key !== 'string' || !/^[A-Z]{4}$/.test(m.room) || !/^[a-z0-9]{16,40}$/.test(m.key)) return ws.close(1008, 'bad hello');
       if (rooms.size >= ROOMS) return ws.close(1013, 'busy');
       busy = true;
       const got = await open(m.room, m.key, m.create === true);
       busy = false;
       if (typeof got === 'string') return send(ws, { t: got });
       if (ws.readyState !== 1) { if (!got.socks.size) close(got); return; }
+      // The last phone may have left while this one was waiting.
+      if (rooms.get(m.room) !== got) return ws.close(1013, 'try again');
       if (got.socks.size >= SOCKETS && !got.socks.has(m.key)) return send(ws, { t: 'full' });
       ({ key } = m); r = got;
       const old = r.socks.get(key);
       r.socks.set(key, ws); r.gone.delete(key); r.boxDirty = true;
       if (old && old !== ws) old.close(4001, 'replaced');
-      if (r.own) presence(r, Date.now());
+      if (r.own && !r.claiming) presence(r, Date.now());
       send(ws, { t: 'view', now: Date.now(), view: engine.view(r.state, key) });
-    });
+    }
   });
   const stop = () => Promise.all([...rooms.values()].map((r) => { for (const ws of r.socks.values()) ws.close(1012, 'moving'); r.socks.clear(); rooms.delete(r.code); return r.own && r.state ? flush(r, Date.now(), null) : null; }));
   return { rooms, stop, id };

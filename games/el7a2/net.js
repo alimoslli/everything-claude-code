@@ -4,13 +4,13 @@ const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n)
 
 /** A room on the server. Reconnects by itself for as long as you stay. */
 export function connect({ code, create, key, on }) {
-  let ws = null, shut = false, tries = 0, making = create, ping = 0, retry = 0, heard = 0, began = 0;
+  let ws = null, shut = false, tries = 0, making = create, ping = 0, retry = 0, heard = 0, began = 0, up = false, no = Date.now(), sent = [], pings = [];
   code = code || newCode();
   function open() {
     clearTimeout(retry);
     if (shut) return;
     const mine = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`);
-    ws = mine;
+    ws = mine; up = false; pings = [];
     began = Date.now();
     // A line that never opens would otherwise hang until the browser gives up.
     retry = setTimeout(() => { if (mine === ws && mine.readyState === 0) lost(); }, 8000);
@@ -21,20 +21,25 @@ export function connect({ code, create, key, on }) {
       ping = setInterval(() => {
         // A phone that changed network can hold a dead line for minutes.
         if (Date.now() - heard > 8000) return lost();
-        try { mine.send('__ping'); } catch { /* closing */ }
+        beat(mine);
       }, 3000);
+      beat(mine);
     };
     mine.onmessage = (e) => {
       if (mine !== ws) return;
       heard = Date.now();
-      if (e.data === '__pong') return;
+      // Everything sent before that ping has arrived.
+      if (e.data === '__pong') { const t = pings.shift(); if (up && t) sent = sent.filter((x) => x.at > t); return; }
       const m = JSON.parse(e.data);
       if (m.t === 'taken') { code = newCode(); return lost(true); }
       if (m.t === 'nogame') { stop(); return on.gone('There is no game with that code. Check it with your friends.'); }
       if (m.t === 'full') { stop(); return on.gone('That game is full.'); }
       if (m.t === 'error') return on.error(m.error);
       tries = 0; making = false;
-      on.view(m.view, m.now, code);
+      const fresh = !up; up = true;
+      on.view(m.view, m.now, code, fresh);
+      // What was typed on a line that turned out to be dead goes again. Each one is numbered, so none counts twice.
+      if (fresh && m.view.me) { sent = sent.filter((x) => Date.now() - x.at < 15e3); for (const x of sent) mine.send(JSON.stringify(x.m)); }
       // Lines are cut after about 13 minutes, so change over early, between rounds.
       if (Date.now() - began > 9 * 60e3 && ['score', 'lobby', 'end'].includes(m.view.phase)) lost(true);
     };
@@ -62,10 +67,12 @@ export function connect({ code, create, key, on }) {
     clearTimeout(retry);
     try { ws?.close(); } catch { /* already closed */ }
   }
+  const beat = (line) => { try { line.send('__ping'); pings.push(Date.now()); } catch { /* closing */ } };
   /** Ask, and if nothing at all comes back, start over on a fresh line. */
   function probe() {
     const [line, asked] = [ws, Date.now()];
-    try { line.send('__ping'); } catch { /* closing */ }
+    if (!line) return;
+    beat(line);
     setTimeout(() => { if (!shut && line === ws && heard < asked) lost(true); }, 2500);
   }
   // Coming back from a locked screen: check the line straight away.
@@ -80,8 +87,10 @@ export function connect({ code, create, key, on }) {
   open();
   return {
     send(m) {
-      if (ws?.readyState !== 1) { on.error('No signal. Try that again in a second.'); return false; }
+      if (!up || ws?.readyState !== 1) { on.error('No signal. Try that again in a second.'); return false; }
+      m = { ...m, no: ++no };
       ws.send(JSON.stringify(m));
+      if (m.t !== 'join') sent.push({ at: Date.now(), m });
       if (Date.now() - heard > 1500) probe();
       return true;
     },

@@ -10,11 +10,11 @@ const { sfx } = snd;
 /* ---------- names and colours ---------- */
 const COLOUR = ['#49b3f0', '#ff9a2e', '#7fd058', '#ff6b5b', '#ffd02b', '#b79bff', '#72d3cb', '#ff9ccb', '#e9dcc3', '#b9c1c8'];
 const ROUND = {
-  grab: { ar: 'إلحق', name: 'El7a2!', say: 'Everyone types at the same time. The first team to type an answer <b>keeps it</b>. Rare answers are worth more.' },
-  emoji: { ar: 'شوف وقول', name: 'Shoof w 2ool', say: 'Look at the emojis and type what they are. The <b>fastest team</b> gets 100.' },
-  brain: { ar: 'نفس الدماغ', name: 'Nafs el dema8', say: 'Same brain. No talking! Type the <b>same thing as your partner</b> and you get 75.', each: 'Same brain. No talking! Type what you think <b>everyone else</b> is typing. 25 for each person who matches you.' },
-  last: { ar: 'مين فاضل؟', name: 'Meen fadel?', say: 'Each team types <b>one answer</b> nobody used yet. Too slow and you’re out. The last team left gets 100.', solo: 'Type <b>one answer</b> you haven’t used yet. The time gets shorter and shorter. How long can you last?' },
-  near: { ar: 'بالظبط', name: 'Bel zabt', say: 'The answer is a number. The <b>closest team</b> gets 100, and exactly right gets 50 more.', solo: 'The answer is a number. The <b>closer</b> you are, the more you get.' },
+  grab: { ar: 'إلحق', name: 'El7a2!', say: 'One question, many answers. <b>Type as many as you can.</b> The first team to type an answer <b>keeps it</b>. Rare answers are worth more.', solo: 'One question, many answers. <b>Type as many as you can.</b> Rare answers are worth more.' },
+  emoji: { ar: 'شوف وقول', name: 'Shoof w 2ool', say: 'The emojis together make <b>one name</b>: a film, a song, a food, a place. The <b>fastest team</b> gets 100, then 75, 50 and 25.', solo: 'The emojis together make <b>one name</b>: a film, a song, a food, a place. The <b>faster</b> you are, the more you get.' },
+  brain: { ar: 'نفس الدماغ', name: 'Nafs el dema8', say: 'Same brain. No talking! Type the <b>same thing as your partner</b> and you get 100.', each: 'Same brain. No talking! Type what you think <b>everyone else</b> is typing. 25 for each person who matches you.' },
+  last: { ar: 'مين فاضل؟', name: 'Meen fadel?', say: 'Each team types <b>one new answer every turn</b>, for 20 points. Too slow and you’re out. The last team left gets 100 more.', solo: 'Type <b>one answer</b> you haven’t used yet. The time gets shorter and shorter. How long can you last?' },
+  near: { ar: 'بالظبط', name: 'Belzabt', say: 'The answer is a number. The <b>closest team</b> gets 100 and 2nd gets 50. Exactly right is 50 more.', two: 'The answer is a number. The <b>closest team</b> gets 100. Exactly right is 50 more.', solo: 'The answer is a number. The <b>closer</b> you are, the more you get.' },
   final: { ar: 'الفاينال', name: 'El final', say: 'Like the first round, but a full minute and <b>everything is worth double</b>.' },
 };
 const ORD = ['1st', '2nd', '3rd'];
@@ -43,9 +43,9 @@ const now = () => Date.now() + offset;
 /* ---------- small pieces ---------- */
 const btn = (label, act, { cls = 'big', off = false, k = act, ...data } = {}) => `<button type="button" class="${cls}" data-k="${k}" data-act="${act}"${Object.entries(data).map(([a, b]) => ` data-${a}="${esc(b)}"`).join('')}${off ? ' disabled' : ''}>${label}</button>`;
 const T = (c) => view.teams.find((t) => t.c === c);
-const names = (c) => { const t = T(c); return t ? t.who.map((w) => (w.on ? esc(w.name) : `<span class="off">${esc(w.name)}</span>`)).join(' &amp; ') || 'Nobody' : 'Nobody'; };
+const names = (c) => { const t = T(c); return t ? t.who.map((w) => `<bdi${w.on ? '' : ' class="off"'}>${esc(w.name)}</bdi>`).join(' &amp; ') || 'Nobody' : 'Nobody'; };
 const tag = (c, extra = '', cls = '') => `<span class="tag ${cls}" style="--c:${COLOUR[c]}"><span>${names(c)}</span>${extra}</span>`;
-const person = (id) => view.teams.flatMap((t) => t.who).find((w) => w.id === id)?.name ?? '';
+const person = (id) => `<bdi>${esc(view.teams.flatMap((t) => t.who).find((w) => w.id === id)?.name ?? '')}</bdi>`;
 const num3 = (n) => Number(n).toLocaleString('en-US');
 const mine = () => view.me?.c;
 const left = () => (view.paused ? view.paused : Math.max(0, view.ends - now()));
@@ -78,16 +78,16 @@ const before = {
   home: () => `<div class="mid">
       ${plate('١٠٠', 'ا ل ح ق')}
       <h1>El7a2!</h1>
-      <p class="lead">Every phone is in the game. Grab answers before the others do, and don’t get cut off on Road 90.</p></div>
+      <p class="lead">A fast quiz for teams of two, everyone on their own phone. Type answers before the others do, then take their points.</p></div>
     <div class="road" aria-hidden="true">${[0, 1, 2, 3, 4].map((c, i) => `<span style="--i:${i};animation-delay:${-[0, 2.6, 4.9, 1.4, 5.2][i]}s;animation-duration:${[7, 7, 7, 5.6, 5.6][i]}s">${car(c)}</span>`).join('')}</div>
     <div class="foot">${btn('Start a game', 'host')}${btn('Join a game', 'join', { cls: 'big soft' })}${btn('Play alone', 'alone', { cls: 'big soft' })}
       <a class="link center" href="one.html">Only one phone? Play the one-phone game</a></div>`,
   name: () => `<div class="mid"><h1>Your name?</h1>
-      <input id="name" class="field" data-keep="n" value="${esc(ui.name)}" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your name">
+      <input id="name" data-k="name" class="field" data-keep="n" value="${esc(ui.name)}" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your name">
       ${ui.code ? `<p class="lead">You’re joining game <b>${ui.code}</b>.</p>` : ''}</div>
     <div class="foot">${btn(ui.busy ? 'One second…' : ui.code ? 'Join' : 'Make the game', 'enter', { off: ui.busy })}${btn('Back', 'home', { cls: 'link' })}</div>`,
   code: () => `<div class="mid"><h1>Game code?</h1>
-      <input id="code" class="field" data-keep="c" value="${esc(ui.code)}" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="The four letters">
+      <input id="code" data-k="code" class="field" data-keep="c" value="${esc(ui.code)}" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="The four letters">
       <p class="lead">Four letters. They’re on the phone of whoever started the game.</p></div>
     <div class="foot">${btn('Next', 'code')}${btn('Back', 'home', { cls: 'link' })}</div>`,
   alone: () => {
@@ -114,14 +114,15 @@ function lobby() {
     <ul class="seats">${view.teams.map((t) => `<li data-k="t${t.c}">${btn(`<span>${names(t.c)}${pairs && t.who.length === 1 ? '<br><span style="opacity:.55;font-weight:600">needs a partner</span>' : ''}</span>`, 'sit', { cls: `pick${t.c === me?.c ? ' on' : ''}`, k: `s${t.c}`, c: t.c, off: !pairs || t.c === me?.c }).replace('class="', `style="--c:${COLOUR[t.c]}" class="`)}</li>`).join('')}
       ${free !== undefined && T(me.c)?.who.length > 1 ? `<li data-k="free">${btn('<span>New team</span>', 'sit', { cls: 'pick free', k: 'sf', c: free }).replace('class="', `style="--c:${COLOUR[free]}" class="`)}</li>` : ''}</ul>
     <div class="foot">${me?.boss ? `
-      ${!ready && n > 1 ? `<p class="center">You need two teams. With ${n} people, play everyone for themselves.</p>` : alone.length && pairs && ready ? '<p class="center">Someone has no partner. That’s fine, or tap a team to make a three.</p>' : ''}
+      ${!ready && n > 1 ? `<p class="center">${n === 2 ? 'With 2 people, tap <b>Everyone solo</b>.' : 'You need at least two teams.'}</p>` : alone.length && pairs && ready ? `<p class="center">Someone has no partner. ${n > 10 ? 'They can tap a team to make a three.' : 'For a fair game, tap <b>Everyone solo</b>.'}</p>` : ''}
+      ${all.filter((w) => !w.on).map((w) => btn(`${esc(w.name)} isn’t here. Remove them`, 'kick', { cls: 'link', k: `x${w.id}`, id: w.id })).join('')}
       <div class="two">${btn(pairs ? 'Everyone solo' : 'Teams of two', 'mode', { cls: 'big soft', off: n > 10 && pairs })}${btn('Mix the teams', 'mix', { cls: 'big soft', off: n < 3 || !pairs })}</div>
       ${btn(ready ? 'Start' : 'Waiting for players', 'start', { off: !ready })}` : `<p class="lead center">${esc(view.host)} starts the game when everyone is in.</p>`}</div>`;
 }
 
 /* ---------- the rounds ---------- */
 function intro() {
-  const k = view.kind, r = ROUND[k], q = view.q, say = (view.solo && r.solo) || (view.mode === 'each' && r.each) || r.say;
+  const k = view.kind, r = ROUND[k], q = view.q, lone = view.mode === 'each' || T(mine())?.who.length === 1, say = (view.solo && r.solo) || (lone && r.each) || (view.teams.length < 3 && r.two) || r.say;
   return `${clock()}<div class="mid">${plate('١٢٣٤٥٦٧٨٩'[view.r], r.ar)}<h1>${r.name}</h1><p class="lead">${view.mode === 'each' || view.solo ? say.replace(/first team/, 'first person').replace(/fastest team/, 'fastest person').replace(/closest team/, 'closest person').replace(/Each team types/, 'Everyone types').replace(/last team left/, 'last one left') : say}</p></div>
     <div class="foot">${q.set || !view.me ? `<p class="lead center">${view.solo ? 'Go!' : `${q.ready} of ${q.on} ready`}</p>` : `<p class="center">Round ${view.r + 1} of ${view.of}</p>${btn('I’m ready', 'ready')}`}</div>`;
 }
@@ -131,7 +132,7 @@ function note() {
   const t = n.text ? `“${esc(n.text)}”` : '', by = n.t !== undefined && n.t !== mine() ? tag(n.t) : '';
   const say = {
     yes: `<span>${esc(n.text ?? '')} <b>+${n.pts}</b></span>`, taken: `${esc(n.text ?? '')}: too late ${by}`, have: `You already have ${esc(n.text ?? '')}`, off: `${t} isn’t on the list`, which: `${t}: which one? Type more of it`,
-    no: `Not ${t}`, nan: 'Type a number', sent: 'Sent. You can still change it', safe: `<span>${esc(n.text ?? '')}. You’re safe!</span>`, blocked: `<span>You took ${esc(n.text ?? '')} from them</span>`,
+    no: `Not ${t}`, more: `${t} is part of it. Type the whole name`, nan: 'Type a number', sent: 'Sent. You can still change it', safe: `<span>${esc(n.text ?? '')}. You’re safe!</span>`, blocked: `<span>You took ${esc(n.text ?? '')} from them</span>`,
   }[n.k];
   return `<p class="note ${['yes', 'safe', 'blocked'].includes(n.k) ? 'yes' : ''}" data-k="n${n.n}">${say}</p>`;
 }
@@ -150,7 +151,7 @@ const play = {
   list() {
     const q = view.q;
     return `${clock()}<p class="q">${esc(q.q)}</p>
-      <div class="left" aria-label="Answers still out there">${q.left.map(([p, n]) => `<span class="${n ? '' : 'none'}"><b>${n}</b> at ${p}</span>`).join('')}</div>
+      <div class="left"><i>Answers left</i>${q.left.map(([p, n]) => `<span class="${n ? '' : 'none'}"><b>${n}</b> at ${p}</span>`).join('')}</div>
       ${chips(q.hits)}${note()}`;
   },
   emoji() {
@@ -166,7 +167,7 @@ const play = {
   near() {
     const q = view.q;
     return `${clock()}<p class="row"><span><b>${view.solo ? 'How close can you get?' : 'Closest wins'}</b></span><span>${q.i + 1} of ${q.count}</span></p><p class="q">${esc(q.q)}</p>
-      ${q.mine ? `<p class="lead">${view.solo ? 'You' : esc(person(q.mine.by))} said <b>${num3(q.mine.v)}</b></p>` : ''}${view.solo ? '' : `<p>${q.done.length} of ${view.teams.length} have answered.</p>`}${note()}`;
+      ${q.mine ? `<p class="lead">${view.solo ? 'You' : (person(q.mine.by))} said <b>${num3(q.mine.v)}</b></p>` : ''}${view.solo ? '' : `<p>${q.done.length} of ${view.teams.length} have answered.</p>`}${note()}`;
   },
   last() {
     const q = view.q, inside = q.in.includes(mine());
@@ -181,7 +182,7 @@ const show = {
   list() {
     const q = view.q;
     return `${clock()}<h2>${view.solo ? `+${q.pts[mine()] ?? 0}` : 'Time!'}</h2>${view.solo ? chips(q.hits, 'still') : made(q.pts)}
-      ${q.can && q.off.length ? fight('Should one of yours count? Everyone else votes. You get one try.', q.off.slice(-3)) : ''}${asked()}${missed(q.missed)}
+      ${q.can && q.off.length ? fight('Not on our list. Was one of these right? Everyone else votes. One try per round.', q.off.slice(-3)) : ''}${asked()}${missed(q.missed)}
       ${view.solo ? `<div class="foot">${btn('Next', 'skip')}</div>` : ''}`;
   },
   emoji() {
@@ -190,8 +191,8 @@ const show = {
   },
   brain() {
     const q = view.q, res = [...q.res].sort((a, b) => (b.t === mine()) - (a.t === mine()) || b.pts - a.pts), us = q.res.find((r) => r.t === mine());
-    return `${clock()}<p class="q">${esc(q.q)}</p><ul class="rows ${res.length > 5 ? 'many' : ''}">${res.map((r) => `<li data-k="b${r.t}" class="said ${r.pts ? 'win' : ''}">${tag(r.t)}<span class="words">${r.words.length ? r.words.map((w) => esc(w.text)).join(` <em>${r.pts ? '=' : '≠'}</em> `) : 'nothing'}</span><b>${r.pts ? `+${r.pts}` : '0'}</b></li>`).join('')}</ul>
-      ${q.can && us && !us.pts && us.words.length > 1 ? `<div class="ask"><p>Is that really different? You can ask for one vote this round.</p>${btn('It’s the same thing!', 'claim')}</div>` : ''}${asked()}`;
+    return `${clock()}<p class="q">${esc(q.q)}</p><ul class="rows ${res.length > 2 ? 'many' : ''}">${res.map((r) => `<li data-k="b${r.t}" class="said ${r.pts ? 'win' : ''}">${tag(r.t)}<span class="words">${r.words.length ? r.words.map((w) => esc(w.text)).join(` <em>${r.pts ? '=' : '≠'}</em> `) : 'nothing'}</span><b>${r.pts ? `+${r.pts}` : '0'}</b></li>`).join('')}</ul>
+      ${q.can && us && !us.pts && us.words.length > 1 ? `<div class="ask"><p>Not fair? One vote per round.</p>${btn('It’s the same thing!', 'claim')}</div>` : ''}${asked()}`;
   },
   near() {
     const q = view.q, u = q.u === 'year' ? (n) => String(n) : num3, rows = [...q.res.map((r) => ({ ...r })), { v: q.a, true: 1 }].sort((a, b) => a.v - b.v || (a.true ?? 0) - (b.true ?? 0));
@@ -201,24 +202,23 @@ const show = {
     const q = view.q, out = q.fell ?? [];
     if (view.solo) return `${clock()}<h2>${q.over ? `You lasted ${q.hits.length}` : 'Safe!'}</h2>${q.over ? missed(q.missed) : chips(q.hits, 'still')}`;
     return `${clock()}<h1>${q.dead ? 'Nobody had one!' : out.length ? 'Out!' : 'Everyone’s safe'}</h1>${out.length && !q.dead ? `<div class="chips still">${out.map((c) => tag(c, '', c === mine() ? 'mine' : '')).join('')}</div>` : ''}
-      ${q.over && !q.claims.some((c) => !c.done) ? `<p class="lead"><b>Still standing:</b></p><div class="chips still">${q.in.map((c) => tag(c, '<b>+100</b>', c === mine() ? 'mine' : '')).join('')}</div>` : `<p class="lead">${q.in.length} still in. Less time now.</p>`}
-      ${q.can && q.off.length ? fight('Were you right? Everyone else votes. You get one try.', q.off.slice(-2)) : ''}${asked()}${q.over ? missed(q.missed) : ''}`;
+      ${q.over && !q.claims.some((c) => !c.done) ? `<p class="lead"><b>Still standing:</b></p><div class="chips still">${q.in.map((c) => tag(c, '<b>+100</b>', c === mine() ? 'mine' : '')).join('')}</div>` : `<p class="lead">${q.claims.some((c) => !c.done) ? 'The vote decides if they stay in.' : `${q.in.length} still in. Less time now.`}</p>`}
+      ${q.can && q.off.length ? fight('Not on our list. Were you right? Everyone else votes. One try per round.', q.off.slice(-2)) : ''}${asked()}${q.over ? missed(q.missed) : ''}`;
   },
 };
 show.grab = show.final = show.list;
 
 function vote() {
-  const q = view.q;
-  return `${clock()}<h1>Does it count?</h1><p class="q">${esc(q.q ?? '')}</p>${q.claims.map((c, i) => {
-    if (c.done) return '';
-    const own = c.t === mine(), dots = (ok) => c.v.filter((x) => x.ok === ok).map((x) => `<i style="--c:${COLOUR[x.t]}"></i>`).join('');
-    return `<div class="ask" data-k="c${i}"><p>${tag(c.t)} say${view.mode === 'each' ? 's' : ''} <b>“${esc(c.text)}”</b>${c.pts ? ` for ${c.pts}` : ' to stay in'}</p>${own || !view.me ? '<p><b>Talk them into it!</b></p>' : `<div class="two">${btn('It counts', 'vote', { k: `y${i}`, i, ok: 1, cls: `big soft${c.mine === true ? ' on' : ''}` })}${btn('No way', 'vote', { k: `n${i}`, i, ok: '', cls: `big soft${c.mine === false ? ' on' : ''}` })}</div>`}<div class="votes"><span>Yes</span>${dots(true)}<span>No</span>${dots(false)}</div></div>`;
-  }).join('')}<p>A tie means yes.</p>`;
+  const q = view.q, k = view.kind, now_ = q.claims.map((c, i) => ({ ...c, n: i })).filter((c) => c.i === q.i);
+  const about = (c) => (k === 'brain' ? `${tag(c.t)} say these are the same: <b>${esc(c.text)}</b>${q.told ? '' : ` (+${c.pts})`}` : `${tag(c.t)} typed <b>“${esc(c.text)}”</b>. ${q.told ? '' : k === 'last' ? 'If it’s right, they stay in.' : `Is it right? (+${c.pts})`}`);
+  const dots = (c, ok) => c.v.filter((x) => x.ok === ok).map((x) => `<i style="--c:${COLOUR[x.t]}"></i>`).join('');
+  const press = (c, ok) => btn(ok ? 'It counts' : 'No way', 'vote', { k: `${ok ? 'y' : 'n'}${c.n}`, i: c.n, ok: ok ? 1 : '', cls: `big soft${c.mine === ok ? ' on' : ''}` }).replace('class="', `aria-pressed="${c.mine === ok}" class="`);
+  return `${clock()}<h1>${!q.told ? 'Does it count?' : now_.length > 1 ? 'The verdict' : now_[0]?.ok ? 'It counts!' : 'No way!'}</h1><p class="q">${esc(q.q ?? '')}</p>${now_.map((c) => `<div class="ask ${q.told ? (c.ok ? 'good' : 'bad') : ''}" data-k="c${c.n}"><p>${about(c)}</p>${q.told ? `<p class="stamp">${c.ok ? (k === 'last' ? 'Still in!' : `+${c.pts}`) : 'Rejected'}</p>` : c.t === mine() || !view.me ? '<p><b>Convince them!</b></p>' : `<div class="two">${press(c, true)}${press(c, false)}</div>`}<div class="votes"><span>Yes</span>${dots(c, true)}<span>No</span>${dots(c, false)}</div></div>`).join('')}${q.told ? '' : '<p>If it’s a draw, it counts.</p>'}`;
 }
 function rob() {
-  const { by } = view.q.rob;
-  if (by !== mine()) return `${clock()}<div class="mid"><div>${tag(by, '', 'big-tag')}</div><h1>won the round</h1><p class="lead">They’re choosing who to cut off. That costs 50 points.</p></div>`;
-  return `${clock()}<h1>Cut someone off</h1><p class="lead">You won the round. Take 50 points from:</p><ul class="seats ${view.teams.length > 5 ? '' : 'wide'}">${[...view.teams].filter((t) => t.c !== by).sort((a, b) => b.p - a.p).map((t) => `<li data-k="r${t.c}">${btn(`<span>${names(t.c)}</span><b>${t.p}</b>`, 'rob', { cls: 'pick', k: `r${t.c}`, c: t.c, off: !t.p }).replace('class="', `style="--c:${COLOUR[t.c]}" class="`)}</li>`).join('')}</ul>`;
+  const { by, tie } = view.q.rob;
+  if (by !== mine()) return `${clock()}<div class="mid"><div>${tag(by, '', 'big-tag')}</div><h1>${tie ? 'gets to choose' : 'won the round'}</h1><p class="lead">${tie ? 'It was a draw, so the team with fewer points chooses. ' : ''}They’re taking 100 points from one team. <b>Don’t let it be you!</b></p></div>`;
+  return `${clock()}<h1>Cut someone off</h1><p class="lead">${tie ? 'It was a draw and you have fewer points, so you choose.' : 'You won the round.'} Take 100 points from:</p><ul class="seats ${view.teams.length > 5 ? '' : 'wide'}">${[...view.teams].filter((t) => t.c !== by).sort((a, b) => b.p - a.p).map((t) => `<li data-k="r${t.c}">${btn(`<span>${names(t.c)}</span><b>${t.p}</b>`, 'rob', { cls: 'pick', k: `r${t.c}`, c: t.c, off: !t.p }).replace('class="', `style="--c:${COLOUR[t.c]}" class="`)}</li>`).join('')}</ul>`;
 }
 const robbed = () => { const { by, from, n } = view.q.rob; return `${clock()}<div class="mid"><div>${tag(by, '', 'big-tag')}</div><p class="lead">took</p><p class="took">${n}</p><p class="lead">from</p><div>${tag(from, '', 'big-tag')}</div></div>`; };
 
@@ -229,21 +229,21 @@ function road(final) {
 function score() {
   const t = [...view.teams].sort((a, b) => b.p - a.p), i = t.findIndex((x) => x.c === mine()), next = view.r + 2 === view.of;
   return `<div class="row"><h2>Road 90</h2>${menu()}</div>${road()}
-    <p class="lead">${i < 0 ? '' : i === 0 ? (t[1]?.p === t[0].p ? 'You’re level at the front.' : `You’re in front by ${t[0].p - t[1].p}.`) : `You’re ${ord(i + 1)}, ${t[i - 1].p - t[i].p} behind ${names(t[i - 1].c)}.`}</p>
+    <p class="lead">${i < 0 ? '' : i === 0 ? (t[1]?.p === t[0].p ? 'It’s a draw for 1st place.' : `You’re in front by ${t[0].p - t[1].p}.`) : `You’re ${ord(i + 1)}, ${t[i - 1].p - t[i].p} behind ${names(t[i - 1].c)}.`}</p>
     <div class="foot">${next ? '<p class="center"><b>The final is next. Everything is worth double.</b></p>' : ''}${view.me?.boss ? btn(next ? 'Start the final' : 'Next round', 'next') : `<p class="lead center">${esc(view.host)} starts the next round.</p>`}</div>`;
 }
 const AWARD = {
-  fast: (a) => `<b>Fastest thumbs:</b> ${esc(person(a.id))}, ${a.n} right answers`,
-  rare: (a) => `<b>Best find:</b> ${esc(person(a.id))} with “${esc(a.text)}”`,
+  fast: (a) => `<b>Fastest thumbs:</b> ${(person(a.id))}, ${a.n} right answers`,
+  rare: (a) => `<b>Best find:</b> ${(person(a.id))} with “${esc(a.text)}”`,
   thief: (a) => `<b>Worst driver:</b> ${names(a.t)}, took ${a.n} from others`,
   victim: (a) => `<b>Most cut off:</b> ${names(a.t)}, lost ${a.n}`,
   same: (a) => `<b>Same brain:</b> ${names(a.t)}, matched ${a.n} time${a.n > 1 ? 's' : ''}`,
-  wrong: (a) => `<b>Most confident:</b> ${esc(person(a.id))}, ${a.n} wrong answers`,
+  wrong: (a) => `<b>Most confident:</b> ${(person(a.id))}, ${a.n} wrong answers`,
 };
 function end() {
   const t = [...view.teams].sort((a, b) => b.p - a.p), win = t.filter((x) => x.p === t[0].p);
   if (view.solo) return aloneEnd(t[0].p);
-  return `<div class="row"><p class="lead">${win.length > 1 ? 'A draw!' : 'The winners'}</p>${menu()}</div>${win.map((x) => `<div>${tag(x.c, '', 'big-tag')}</div>`).join('')}${road(true)}
+  return `<div class="row"><p class="lead">${win.length > 1 ? 'A draw!' : win[0].who.length > 1 ? 'The winners' : 'The winner'}</p>${menu()}</div>${win.map((x) => `<div>${tag(x.c, '', 'big-tag')}</div>`).join('')}${road(true)}
     <ul class="rows awards">${view.q.awards.map((a) => `<li>${AWARD[a.k](a)}</li>`).join('')}</ul>
     <div class="foot">${view.me?.boss ? `${btn('Play again', 'start')}${btn('Change the teams', 'lobby', { cls: 'big soft' })}` : `<p class="lead center">${esc(view.host)} can start another game.</p>`}</div>`;
 }
@@ -255,7 +255,7 @@ function aloneEnd(p) {
 }
 const sheet = () => {
   const running = view?.ends > 0;
-  return `<div class="sheet" data-act="shut" data-k="sheet"><div>${btn(snd.isMuted() ? 'Turn sound on' : 'Turn sound off', 'mute')}${view?.me?.boss && running ? btn(view.paused ? 'Carry on' : 'Pause', 'pause') : ''}${view?.me?.boss && !view.solo && !['lobby', 'end'].includes(view.phase) ? btn('Stop and change teams', 'lobby', { cls: 'big soft' }) : ''}${btn('Leave the game', 'leave', { cls: 'big soft' })}${btn('Close', 'shut', { cls: 'link' })}</div></div>`;
+  return `<div class="sheet" data-act="shut" data-k="sheet"><div>${btn(snd.isMuted() ? 'Turn sound on' : 'Turn sound off', 'mute')}${view?.me?.boss && running ? btn(view.paused ? 'Continue' : 'Pause', 'pause') : ''}${view?.me?.boss && !view.solo && !['lobby', 'end'].includes(view.phase) ? btn('Stop and change teams', 'lobby', { cls: 'big soft' }) : ''}${btn('Leave the game', 'leave', { cls: 'big soft' })}${btn('Close', 'shut', { cls: 'link' })}</div></div>`;
 };
 
 /* ---------- drawing ---------- */
@@ -278,8 +278,8 @@ function render() {
 }
 /** The box you type in lives outside the redrawn part, so the keyboard stays up between questions. */
 function typing() {
-  const p = view?.phase, k = view?.kind, on = !!view?.me && !ui.sheet, more = p === 'show' && ['emoji', 'brain', 'near', 'last'].includes(k) && !(k === 'last' ? view.q.over : view.q.i + 1 >= view.q.count);
-  const open = on && p === 'play', ghost = on && !open && ((p === 'intro' && view.q.set) || more);
+  const p = view?.phase, k = view?.kind, on = !!view?.me && !ui.sheet, more = (p === 'show' || p === 'vote') && (k === 'last' || (['emoji', 'brain', 'near'].includes(k) && view.q.i + 1 < view.q.count));
+  const open = on && p === 'play', ghost = on && !open && ((p === 'intro' && (view.q.set || ui.set === view.r)) || more);
   const box = k === 'near' ? num : text, other = box === num ? text : num;
   const had = document.activeElement === other;
   bar.hidden = !open && !ghost;
@@ -288,7 +288,7 @@ function typing() {
   if (had) box.focus({ preventScroll: true });
   other.hidden = true;
   if (bar.hidden && (document.activeElement === text || document.activeElement === num)) document.activeElement.blur();
-  if (open) box.placeholder = k === 'near' ? 'Your number' : k === 'last' && view.q.safe.includes(mine()) ? 'You’re safe' : k === 'emoji' && view.q.got.some((g) => g.t === mine()) ? 'You got it!' : 'Type here';
+  if (open) box.placeholder = view.paused ? 'The clock is stopped' : k === 'near' ? 'Your number' : k === 'last' && view.q.safe.includes(mine()) ? 'You’re safe' : k === 'emoji' && view.q.got.some((g) => g.t === mine()) ? 'You got it!' : 'Type here';
   document.body.classList.toggle('typing', open);
 }
 let lastSec = -1;
@@ -313,9 +313,11 @@ function news(old, v) {
   const n = v.me?.note, was = old?.me?.note;
   if (n && (n.n !== was?.n || n.k !== was?.k)) {
     if (n.k === 'yes' || n.k === 'safe' || n.k === 'blocked') { sfx.hit(n.pts ? [10, 25, 50, 75, 100].filter((x) => x <= n.pts).length * 2 : 4); snd.buzz(30); }
+    if (n.k === 'more') sfx.late();
     if (n.k === 'taken' || n.k === 'have') { sfx.late(); snd.buzz([20, 40, 20]); shake(); }
     if (n.k === 'off' || n.k === 'no' || n.k === 'nan') { sfx.no(); shake(); }
   }
+  if (v.phase === 'vote' && v.q.told && !old?.q?.told) { const won = v.q.claims.some((c) => c.i === v.q.i && c.ok); if (won) sfx.hit(7); else sfx.boom(); snd.buzz(won ? 60 : [120, 60, 120]); }
   if (!turned) return;
   lastSec = -1;
   text.value = num.value = '';
@@ -332,23 +334,28 @@ function news(old, v) {
 }
 function shake() { bar.classList.remove('shake'); void bar.offsetWidth; bar.classList.add('shake'); }
 let toastId = 0;
-function tell(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(toastId); toastId = setTimeout(() => toast.classList.remove('on'), 2600); }
+function tell(t, stay) { toast.textContent = t; toast.classList.add('on'); clearTimeout(toastId); if (!stay) toastId = setTimeout(() => toast.classList.remove('on'), 2600); }
 
 const on = {
-  view(v, at, code) {
+  view(v, at, code, fresh) {
     offset = at - Date.now();
-    if (view && v.r === view.r && v.phase === view.phase && v.n < view.n) return;
+    // On a new line the name may never have arrived, and a new server may count from lower.
+    if (fresh) ui.asked = false;
+    if (ui.lost) toast.classList.remove('on');
+    if (view && !fresh && v.r === view.r && v.phase === view.phase && v.n < view.n) return;
     const old = view;
     if (code) { ui.room = code; if (query.get('g') !== code) { query.set('g', code); history.replaceState(null, '', `/?g=${code}`); } }
     ui.lost = false; ui.busy = false;
     view = v;
     if (!v.me) { if (!ui.asked) { ui.asked = true; conn.send({ t: 'join', name: ui.name }); } } else ui.asked = false;
+    if (v.phase === 'lobby' || v.phase === 'end') ui.set = -1;
     news(old, v);
     render();
+    if (v.me?.note && v.me.note.n !== old?.me?.note?.n) $('said').textContent = app.querySelector('.note')?.textContent ?? '';
     awake();
   },
   error(e) { ui.busy = false; tell(e); if (view && !view.me) { quit('name'); } },
-  lost() { if (!ui.lost && view) { ui.lost = true; tell('Reconnecting…'); } },
+  lost() { if (!ui.lost && view) { ui.lost = true; tell('Reconnecting…', true); } },
   gone(why, again) { quit('gone'); ui.why = why; ui.again = again; render(); },
 };
 async function awake() { if (wake || document.visibilityState !== 'visible') return; try { wake = await navigator.wakeLock?.request('screen'); wake?.addEventListener('release', () => { wake = null; }); } catch { /* not allowed */ } }
@@ -394,7 +401,7 @@ const acts = {
   share() { share({ title: 'El7a2!', text: `Join my El7a2! game. The code is ${ui.room}.`, url: `${location.origin}/?g=${ui.room}` }); },
   qr() { ui.qr = !ui.qr; render(); },
   menu() { ui.sheet = 'menu'; render(); },
-  shut() { ui.sheet = ''; render(); },
+  shut() { ui.sheet = ''; render(); if (view?.phase === 'play') (num.hidden ? text : num).focus({ preventScroll: true }); },
   mute() { snd.setMuted(!snd.isMuted()); ui.sheet = ''; render(); },
   pause() { conn.send({ t: 'pause' }); ui.sheet = ''; render(); if (!view.paused) snd.stopBeat(); },
   leave() { conn?.send({ t: 'leave' }); quit('home'); },
@@ -404,9 +411,10 @@ const acts = {
   start() { ui.moved = -1; conn.send({ t: 'start', seen: load('seen', undefined) }); },
   lobby() { ui.sheet = ''; conn.send({ t: 'lobby' }); },
   // This tap also opens the keyboard: phones only allow that from a tap.
-  ready() { bar.hidden = false; bar.classList.add('ghost'); const b = view.kind === 'near' ? num : text; b.hidden = false; (b === num ? text : num).hidden = true; b.focus({ preventScroll: true }); conn.send({ t: 'ready' }); },
+  ready() { bar.hidden = false; bar.classList.add('ghost'); const b = view.kind === 'near' ? num : text; b.hidden = false; (b === num ? text : num).hidden = true; b.focus({ preventScroll: true }); ui.set = view.r; conn.send({ t: 'ready' }); },
   claim(d) { conn.send({ t: 'claim', text: d.text }); },
   vote(d) { conn.send({ t: 'vote', i: Number(d.i), ok: !!d.ok }); },
+  kick(d) { conn.send({ t: 'kick', id: Number(d.id) }); },
   rob(d) { conn.send({ t: 'rob', c: Number(d.c) }); },
   next() { conn.send({ t: 'next' }); },
   skip() { conn.send({ t: 'skip' }); },
@@ -424,11 +432,14 @@ bar.addEventListener('submit', (e) => {
   e.preventDefault();
   const box = num.hidden ? text : num, t = box.value.trim();
   if (!t || view?.phase !== 'play') return;
+  if (view.paused) return tell('The clock is stopped');
   if (conn.send({ t: 'say', text: t, at: `${view.r}.${view.q.i}` })) box.value = '';
   box.focus({ preventScroll: true });
 });
 // Pressing Send must not close the keyboard.
 bar.querySelector('button').addEventListener('pointerdown', (e) => e.preventDefault());
+// Neither must a tap on the page while somebody is typing. Taps on buttons still work.
+app.addEventListener('pointerdown', (e) => { if (document.activeElement === text || document.activeElement === num) e.preventDefault(); });
 
 /* The keyboard covers half the phone, so the page is only as tall as what is left. */
 const vv = window.visualViewport;

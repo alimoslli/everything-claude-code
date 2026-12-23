@@ -2,11 +2,17 @@
 const ARABIC = /[\u0600-\u06ff]/;
 const cache = (f) => { const m = new Map(); return (x) => { let y = m.get(x); if (y === undefined) { y = f(x); if (m.size > 40000) m.clear(); m.set(x, y); } return y; }; };
 
-export const bare = cache((t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim());
+/** ٣ is 3. */
+export const digits = (t) => String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+export const bare = cache((t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1').trim());
 const WORDS = { manchester: 'man', barca: 'barcelona' };
-const FILLER = /^(el|al|the|a|an|my|some|bank|bridge|kobry|kobri|club|fc|street|road|midan|square|river|lake|and|w|we)$/;
+const FILLER = /^(el|al|the|a|an|my|some|of|bank|bridge|kobry|kobri|club|nady|nadi|fc|street|road|share3|shar3|shari3|share|midan|medan|square|river|lake|university|uni|gam3et|gam3a|mall|station|mahatet|ma7atet|compound|village|king|queen|sultan|and|w|we)$/;
+/** The same words in Arabic, when something else follows. */
+const ARABIC_FILLER = /^(شارع|ميدان|نادي|جامعه|كوبري|محطه|مول|بنك|الملك|الملكه|السلطان|كمبوند|قريه) (?=.)/;
+/** Too vague to mean one answer when they stand alone. */
+const VAGUE = new Set('city name north south west east port kafr great black white red blue green big small old new saint beach bay island desert temple palace museum first last good man woman people thing'.split(' '));
 export const sound = cache((t) => {
-  const words = bare(t).split(' ').map((w) => WORDS[w] ?? w);
+  const words = bare(t).split(' ').map((w) => WORDS[w] ?? w.replace(/^(el|al)(?=.{3})/, ''));
   const some = words.filter((w) => !FILLER.test(w));
   return (some.length ? some : words).map((w) => (/^\d+$/.test(w) ? w : w.replace(/7/g, 'h').replace(/5/g, 'kh').replace(/8/g, 'gh').replace(/9/g, 's')
     .replace(/3(?=[aeiou])|(?<=[aeiou])3/g, '').replace(/3/g, 'a').replace(/2/g, '')
@@ -15,7 +21,7 @@ export const sound = cache((t) => {
 });
 const flat = (t) => sound(t).replace(/ /g, '');
 const arabic = cache((t) => String(t).normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
-  .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\u0621-\u064a0-9]+/g, ' ').trim().split(' ').map((w) => (w.length > 4 ? w.replace(/^ال/, '') : w)).join(' '));
+  .replace(/[٠-٩]/g, digits).replace(/[^\u0621-\u064a0-9]+/g, ' ').trim().replace(ARABIC_FILLER, '').split(' ').map((w) => (w.length > 4 ? w.replace(/^ال/, '') : w)).join(' '));
 
 export function apart(a, b, most = 2) {
   if (Math.abs(a.length - b.length) > most) return most + 1;
@@ -29,15 +35,22 @@ export function apart(a, b, most = 2) {
 }
 const has = (long, short) => ` ${long} `.includes(` ${short} `);
 const slack = (x, y) => (Math.min(x.length, y.length) > 8 ? 2 : 1);
+const nums = (x) => x.replace(/\D+/g, ' ').trim();
+/** Nearly the same letters. Numbers must be right: 90 Street is not Road 9. */
+const near = (x, y) => nums(x) === nums(y) && apart(x, y) <= slack(x, y);
 
 /** Every way to write one answer: the name, what is in brackets, both sides of a slash, other names. */
 const ways = cache((names) => names.split('\n').flatMap((a) => [a, a.replace(/\(.*?\)/g, ''), ...(a.match(/\(([^)]*)\)/)?.slice(1) ?? []), ...(a.includes('/') ? a.split('/') : [])]));
 
 /**
  * Which answer does this mean? answers is a list of lists of names.
- * Returns the index, -1 when it is none of them, -2 when it could be several.
+ * Returns the index, -1 when it is none of them, -2 when it could be several,
+ * -3 when it is only a part of one (with whole: true, where a part is not enough).
+ * wrong: things people type that look like an answer and are not one.
+ * inside: "tv remote" is fine for "remote".
  */
-export function find(typed, answers) {
+export function find(typed, answers, { wrong, inside, whole } = {}) {
+  typed = digits(typed);
   const all = answers.map((names) => ways(names.join('\n')));
   let many = false;
   const only = (test) => {
@@ -50,30 +63,52 @@ export function find(typed, answers) {
     const t = arabic(typed), f = t.replace(/ /g, '');
     if (!f) return -1;
     const isAr = (x) => ARABIC.test(x);
-    tries.push((x) => isAr(x) && arabic(x) === t, (x) => isAr(x) && arabic(x).replace(/ /g, '') === f);
-    if (f.length > 2) tries.push((x) => isAr(x) && has(arabic(x), t));
-    if (f.length > 4) tries.push((x) => { if (!isAr(x)) return false; const y = arabic(x).replace(/ /g, ''); return y.length > 3 && apart(y, f) <= slack(y, f); });
+    const exact = [(x) => isAr(x) && arabic(x) === t, (x) => isAr(x) && arabic(x).replace(/ /g, '') === f];
+    for (const test of exact) { const i = only(test); if (i >= 0) return i; if (many) return -2; }
+    if (wrong?.some((x) => isAr(x) && arabic(x) === t)) return -1;
+    const part = (x) => isAr(x) && has(arabic(x), t);
+    if (f.length > 4) tries.push((x) => { if (!isAr(x)) return false; const y = arabic(x).replace(/ /g, ''); return y.length > 3 && near(y, f); });
+    if (f.length > 2) { if (whole) { for (const test of tries) { const i = only(test); if (i >= 0) return i; } return all.some((w) => w.some(part)) ? -3 : -1; } tries.unshift(part); }
+    if (inside) tries.push((x) => isAr(x) && arabic(x).length > 2 && has(t, arabic(x)));
   } else {
     const b = bare(typed), t = sound(typed), f = flat(typed);
     if (!b) return -1;
     const first = all.findIndex((w) => bare(w[0]) === b);
     if (first >= 0) return first;
-    tries.push((x) => bare(x) === b, (x) => flat(x) !== '' && flat(x) === f);
-    if (b.length > 3) tries.push((x) => has(sound(x), t));
-    if (f.length > 4) tries.push((x) => { const y = flat(x); return y[0] === f[0] && y.length > 4 && apart(y, f) <= slack(y, f); });
+    const same = only((x) => bare(x) === b);
+    if (same >= 0) return same;
+    if (many) return -2;
+    if (wrong?.some((x) => !ARABIC.test(x) && bare(x) === b)) return -1;
+    // Its main name beats another answer's nickname.
+    const main = all.map((w, i) => (flat(w[0]) === f ? i : -1)).filter((i) => i >= 0);
+    if (main.length === 1) return main[0];
+    const part = (x) => has(sound(x), t), typo = (x) => { const y = flat(x); return y[0] === f[0] && y.length > 4 && near(y, f); };
+    tries.push((x) => flat(x) !== '' && flat(x) === f);
+    if (whole) {
+      if (f.length > 4) tries.push(typo);
+      for (const test of tries) { const i = only(test); if (i >= 0) return i; }
+      return b.length > 2 && all.some((w) => w.some(part)) ? -3 : -1;
+    }
+    if (b.length > 3 && !VAGUE.has(b)) tries.push(part);
+    if (f.length > 4) tries.push(typo);
+    if (inside) tries.push((x) => { const y = sound(x); return y.length > 2 && has(t, y); });
   }
   for (const test of tries) { const i = only(test); if (i >= 0) return i; if (many) return -2; }
   return -1;
 }
 
-/** Did two people type the same thing? A bit kinder: "phone charger" is "charger". */
+/** Did two people type the same thing? A bit kinder: "phone charger" is "charger", and "5 minutes" is 5. */
 export function same(a, b) {
+  [a, b] = [digits(a), digits(b)];
+  const n = (t) => t.match(/(?<![\p{L}\d])\d+(?![\p{L}\d])/gu)?.join(' ') ?? '', rest = (t) => t.replace(/(?<![\p{L}\d])\d+(?![\p{L}\d])/gu, ' ').trim();
+  if (n(a) || n(b)) return n(a) === n(b) && (!rest(a) || !rest(b) || same(rest(a), rest(b))) && (rest(a) + rest(b)).split(/\s+/).length < 5;
   if (ARABIC.test(a) !== ARABIC.test(b)) return false;
-  const [x, y, fx, fy] = ARABIC.test(a) ? [arabic(a), arabic(b), arabic(a).replace(/ /g, ''), arabic(b).replace(/ /g, '')] : [sound(a), sound(b), flat(a), flat(b)];
+  const [x, y] = ARABIC.test(a) ? [arabic(a), arabic(b)] : [sound(a), sound(b)], [fx, fy] = [x.replace(/ /g, ''), y.replace(/ /g, '')];
   if (!fx || !fy) return false;
   if (fx === fy) return true;
-  if (/\d/.test(fx + fy)) return false;
   const [short, long] = fx.length < fy.length ? [x, y] : [y, x];
+  // A list of everything you can think of is not an answer.
+  if (long.split(' ').length > short.split(' ').length + 2) return false;
   if (short.replace(/ /g, '').length > 3 && has(long, short)) return true;
-  return Math.min(fx.length, fy.length) > 4 && fx[0] === fy[0] && apart(fx, fy) <= slack(fx, fy);
+  return Math.min(fx.length, fy.length) > 4 && fx[0] === fy[0] && near(fx, fy);
 }

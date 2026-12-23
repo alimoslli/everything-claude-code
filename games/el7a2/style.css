@@ -73,13 +73,14 @@ html[dir=rtl] .time i{transform-origin:right}
 @keyframes pop{from{transform:scale(.5)}}
 
 .q{font-size:clamp(28px,8vw,42px);line-height:1;font-weight:800;text-wrap:balance;flex:none}
+.left i{flex:none;width:58px;font-style:normal;line-height:1}
 .left{display:flex;gap:5px;flex:none;font-size:18px;align-items:center}
 .left span{flex:1;background:rgb(255 255 255/.5);border-radius:6px;padding:2px 0 3px;text-align:center;line-height:1.05}
 .left span b{display:block;font-size:22px}
 .left .none{opacity:.35}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden auto;flex:0 1 auto;min-height:0;font-size:20px}
 .chips .tag{animation:pop .25s cubic-bezier(.2,1.6,.4,1)}
-.play .chips{flex:1 1 0}
+.play .chips{flex:1 1 0;min-height:76px}.play .stand{order:1}
 .chips.still{flex:none}.chips.still .tag{animation:none}
 .tag.plain::before{display:none}
 
@@ -126,12 +127,13 @@ html[dir=rtl] .time i{transform-origin:right}
 .rows{display:grid;gap:6px;flex:none}
 .rows li{display:flex;align-items:center;gap:8px;background:rgb(255 255 255/.5);border-radius:10px;padding:5px 8px;font-size:21px;line-height:1.05}
 .rows li>b{margin-inline-start:auto;font-size:24px;white-space:nowrap}
+.rows li>b,.tag>b,.pick>b{flex:none}
 .rows li.win{background:#fff}
-.rows li.true{background:var(--ink);color:#fff;font-size:30px;font-weight:800;justify-content:space-between}
+.rows li.true{position:sticky;top:0;bottom:0;z-index:1;background:var(--ink);color:#fff;font-size:30px;font-weight:800;justify-content:space-between}
 .rows.many li{font-size:18px;padding:3px 6px}.rows.many li>b{font-size:19px}.rows.many .tag{font-size:17px}
 .words{flex:1;overflow-wrap:anywhere}
 .said{display:grid!important;grid-template-columns:1fr auto;justify-items:start}.said .words{grid-row:2;grid-column:1/-1;font-size:24px;font-weight:800;padding:2px 2px 4px}.said>b{grid-row:1;grid-column:2}
-.many .said{grid-template-columns:auto 1fr auto}.many .said .words{grid-row:1;grid-column:2;font-size:18px;padding:0}.many .said>b{grid-column:3}
+.many .said{grid-template-columns:minmax(0,1.1fr) 1fr auto}.many .said .words{grid-row:1;grid-column:2;font-size:18px;padding:0}.many .said>b{grid-column:3}
 .words em{font-style:normal;font-weight:800;font-size:1.25em;padding:0 4px}
 .stand{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
 .stand .tag{font-size:19px;width:100%}
@@ -142,6 +144,8 @@ html[dir=rtl] .time i{transform-origin:right}
 .ask p{font-size:25px;line-height:1.05}
 .ask .big.soft{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
 .ask .big.on{background:#ffd02b;color:var(--ink);box-shadow:inset 0 0 0 4px var(--ink)}
+.ask.good{background:#fff}.ask.bad{background:var(--ink);color:#fff}.ask.bad .tag{color:var(--ink)}
+.ask .stamp{font-size:52px;font-weight:800;animation:slam .35s cubic-bezier(.2,1.5,.4,1)}
 .votes{display:flex;gap:4px;min-height:18px;align-items:center;font-size:18px}
 .votes i{width:18px;height:18px;border-radius:4px;background:var(--c);border:2px solid var(--ink)}
 .votes span{margin-inline:auto 6px}.votes span:first-child{margin-inline:0 6px}
@@ -152,7 +156,7 @@ html[dir=rtl] .time i{transform-origin:right}
 .lane+.lane{border-top:3px dashed rgb(255 255 255/.55)}
 .lane p{position:absolute;inset:3px 10px auto;display:flex;justify-content:space-between;font-size:20px;line-height:1.1}
 .lane p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lane p b{font-size:22px;font-variant-numeric:tabular-nums}
+.lane p b{flex:none;white-space:nowrap;font-size:22px;font-variant-numeric:tabular-nums}
 .car{position:absolute;bottom:3px;left:calc((100% - var(--w,76px)) * var(--x));width:var(--w,76px);transition:left 1.9s cubic-bezier(.3,0,.15,1)}
 .car svg{display:block;width:100%}
 .lane p i{font-style:normal;font-weight:600;opacity:.8;font-size:.85em}
@@ -173,4 +177,7 @@ html[dir=rtl] .time i{transform-origin:right}
 .sheet>div{width:100%;max-width:560px;margin:0 auto;background:var(--bg);padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:8px;border-radius:18px 18px 0 0}
 .paused .secs{animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.4}}
+#said{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* a phone on its side with the keyboard up */
+@media(max-height:220px){.play .time,.play .dots,.play .row,.play .left{display:none}.play .top{position:absolute;right:16px;top:6px}main.play{padding-right:90px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.home .road span{left:calc(var(--i) * 19%)}}

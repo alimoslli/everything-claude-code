@@ -1,6 +1,7 @@
 /** cards.js + answers.json + rounds.json -> data.js. Run: node content/build.mjs */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { find } from '../match.js';
+import { OUT, NAME, NOT, ALSO, ADD, WRONG, INSIDE } from './fixes.mjs';
 const at = (f) => new URL(f, import.meta.url);
 const CARDS = new Function(`${readFileSync(at('../cards.js'), 'utf8')};return CARDS`)();
 const wide = JSON.parse(readFileSync(at('answers.json'), 'utf8'));
@@ -22,6 +23,19 @@ const cards = CARDS.flatMap((c, i) => {
   }
   return [{ q: c[0], a: list }];
 });
+// Hand corrections. Every one must still find what it corrects.
+const need = (i, name) => { const a = cards[i].a.find((x) => x.n[0] === name); if (!a) throw new Error(`${i} "${cards[i].q}" has no "${name}"`); return a; };
+const each = (table, f) => { for (const [i, v] of Object.entries(table)) for (const [name, x] of Object.entries(v)) f(+i, name, x); };
+each(NOT, (i, name, x) => { const a = need(i, name); a.n = a.n.filter((n) => !x.includes(n)); });
+for (const [i, v] of Object.entries(ALSO)) for (const name of Object.keys(v)) if (!v[name].length) delete v[name];
+each(ALSO, (i, name, x) => { const a = need(i, name); a.n = uniq([...a.n, ...x]); });
+let extra = {}; try { extra = JSON.parse(readFileSync(at('spellings.json'), 'utf8')); } catch { /* none yet */ }
+each(extra, (i, name, x) => { const a = cards[i].a.find((y) => y.n[0] === name); if (a) a.n = uniq([...a.n, ...x]); });
+each(NAME, (i, name, x) => { const a = need(i, name); a.n = uniq([x, ...a.n.slice(1)]); });
+for (const [i, names] of Object.entries(OUT)) for (const name of names) { need(i, name); cards[i].a = cards[i].a.filter((x) => x.n[0] !== name); }
+for (const [i, more] of Object.entries(ADD)) for (const n of more) cards[i].a.push({ p: 50, x: 1, n });
+for (const [i, w] of Object.entries(WRONG)) { const c = cards[i], known = new Set(c.a.flatMap((a) => a.n.map((n) => n.toLowerCase()))); c.w = w.filter((x) => !known.has(x.toLowerCase())); }
+for (const i of INSIDE) cards[i].f = 1;
 const emoji = rounds.emoji.map((e) => ({ e: e.emoji, k: e.kind, n: uniq([e.answer, ...e.also]) }));
 const numbers = rounds.numbers.map((n) => ({ q: n.q, a: n.a, u: n.unit, t: n.note }));
 const lines = (a) => `[\n${a.map((x) => `  ${JSON.stringify(x)},`).join('\n')}\n]`;

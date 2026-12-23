@@ -91,6 +91,43 @@ const parts = {
     const u = process.cpuUsage(cpu); ok(true, `20 phones typing for 6 s: ${i} answers, ${n} updates per phone, ${Math.round((u.user + u.system) / 60000)}% of one processor for the server and all phones`);
     ok(P.every((p) => p.view.q.hits.length === P[0].view.q.hits.length), 'all 20 agree'); P.forEach((p) => p.ws.close());
   },
+  /** What the review managed to break, so that it stays fixed. */
+  async repair() {
+    const c = pretendCache(), S = await Promise.all(['a', 'b'].map((x) => start(c, x))), P = await table(S.map((s) => s.port), 'RPRS', 4);
+    const odd = phone(S[0].port, 'RPRS', 60); await until(() => odd.view);
+    for (const m of [{ t: 'join', name: { toString: null } }, { t: 'say', text: { toString: null } }, { t: 'vote', i: 'length' }, { t: { toString: null } }, { t: 'start', seen: { c: [{ toString: null }] } }]) odd.say(m);
+    const raw = new WebSocket(`ws://localhost:${S[0].port}/api/ws`); await new Promise((r) => { raw.on('open', r); });
+    raw.send('{"t":"hello","room":{"toString":null}}'); raw.send('{"t":"hello","room":["RPRS"],"key":["phone000000000000abc"]}'); await wait(200);
+    ok(S[0].live.rooms.size === 1 && P[0].ws.readyState === 1, 'odd messages do not stop the server'); raw.close(); odd.ws.close();
+    // The only phones on the second server leave it and come back: what they send must still count.
+    for (let k = 0; k < 6; k++) P[1].say({ t: 'sit', c: 5 + (k % 2) }); await wait(700);
+    for (const i of [1, 3]) { P[i].ws.close(); } await wait(500); for (const i of [1, 3]) P[i].open(); await until(() => P[1].view?.me && P[3].view?.me);
+    P[1].say({ t: 'sit', c: 9 }); ok(await until(() => P[0].view.teams.some((t) => t.c === 9), 3000) >= 0, 'a second server that emptied and came back is still heard');
+    // Leaving, as the last phone of a server.
+    P[3].ws.close(); await wait(200); P[1].say({ t: 'leave' }); P[1].ws.close(); ok(await until(() => !P[0].view.teams.flatMap((t) => t.who).some((w) => w.name === 'P1'), 4000) >= 0, 'leaving works for the last phone on a server');
+    // The same person on another phone.
+    P[3].open(); await until(() => P[3].view?.me); P[2].ws.terminate(); await until(() => P[0].view.teams.flatMap((t) => t.who).some((w) => w.name === 'P2' && !w.on), 9000);
+    const spare = phone(S[0].port, 'RPRS', 70); await until(() => spare.view); spare.say({ t: 'join', name: 'p2' }); ok(await until(() => spare.view.me?.name === 'p2', 3000) >= 0 && spare.view.teams.flatMap((t) => t.who).length === 3, 'a dead phone\'s player can come back on another phone');
+    // A long break for food, then back.
+    const room = [...S[0].live.rooms.values()][0]; room.state = { ...room.state, touched: Date.now() - 21 * 60e3 }; ok(await until(() => P[0].closed === 4000, 3000) >= 0, 'an idle game closes');
+    await wait(400); P[0].open(); ok(await until(() => P[0].view?.me, 4000) >= 0, 'and opens again'); await wait(500); ok(P[0].ws.readyState === 1, 'and stays open');
+    // The same message twice.
+    P[0].say({ t: 'sit', c: 7, no: 50 }); await until(() => P[0].view.me.c === 7); P[0].say({ t: 'sit', c: 3, no: 51 }); await until(() => P[0].view.me.c === 3); P[0].say({ t: 'sit', c: 7, no: 50 }); await wait(200); ok(P[0].view.me.c === 3, 'a message sent twice counts once');
+    P.forEach((p) => p.ws.close()); spare.ws.close();
+  },
+  /** Two servers claim the same room in the same moment. */
+  async race() {
+    let two = 0, slow = 0;
+    for (let g = 0; g < 5; g++) {
+      const c = pretendCache(), S = await Promise.all(['a', 'b', 'c'].map((x) => start(c, x))), room = 'RAC' + 'BCDFGH'[g], P = [phone(S[0].port, room, 0, true)];
+      await until(() => P[0].view); P[0].say({ t: 'join', name: 'A' }); await wait(1400);
+      S[0].w.dead = true; P[0].ws.terminate(); await wait(6100);
+      const both = [phone(S[1].port, room, 0), phone(S[2].port, room, 1)]; await until(() => both.every((p) => p.view)); both[1].say({ t: 'join', name: 'B', no: 1 }); both[0].say({ t: 'sit', c: 6, no: 1 });
+      const t = await until(() => both.every((p) => p.view.teams.flatMap((x) => x.who).filter((w) => w.on).length === 2 && p.view.teams.some((x) => x.c === 6)), 6000); if (t < 0) { slow++; console.log(JSON.stringify(both.map((p) => [p.errs, p.closed, p.view.teams.map((x) => [x.c, x.who.map((w) => w.name + w.on)])])), [S[1], S[2]].map((s) => { const q = [...s.live.rooms.values()][0]; return q && [q.own, q.by, q.term, q.since, q.slot, q.msgs.length, q.early.length]; })); } await wait(1200);
+      if ([S[1], S[2]].filter((s) => [...s.live.rooms.values()][0]?.own).length !== 1) two++; both.forEach((p) => p.ws.close());
+    }
+    ok(two === 0 && slow === 0, `two servers racing for a room, five times: ${two} split, ${slow} lost a message`);
+  },
 };
 const pick = process.argv[2] ? [process.argv[2]] : Object.keys(parts);
 for (const p of pick) { console.log(p); await parts[p](); }

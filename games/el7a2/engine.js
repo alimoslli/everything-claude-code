@@ -7,15 +7,15 @@ import { CARDS, EMOJI, PROMPTS, NUMBERS } from './data.js';
 import { find, same } from './match.js';
 
 export const CLOCK = '#clock';
-export const COLOURS = 10, MOST = 20, ROB = 50, SEATS = 3;
+export const COLOURS = 10, MOST = 20, ROB = 100, SEATS = 3;
 const S = 1000;
-export const TIME = { intro: 12 * S, count: 3.4 * S, grab: 45 * S, final: 60 * S, emoji: 20 * S, hint: 9 * S, brain: 14 * S, near: 20 * S, vote: 17 * S, rob: 14 * S, robbed: 4.5 * S };
+export const TIME = { first: 20 * S, intro: 12 * S, count: 3.4 * S, grab: 45 * S, final: 60 * S, emoji: 20 * S, hint: 9 * S, brain: 14 * S, near: 20 * S, vote: 17 * S, told: 3.2 * S, rob: 14 * S, robbed: 4.5 * S };
 const WAVES = [16, 13, 11, 9, 8, 7, 6, 5, 5].map((s) => s * S);
 const SHOW = { grab: 13 * S, final: 13 * S, emoji: 5 * S, brain: 8 * S, near: 8 * S, last: 5 * S };
 const ITEMS = { emoji: 5, brain: 4, near: 3 };
 /** Only so many arguments fit in one round: first come, first heard. */
 const VOTES = 4;
-const EMOJI_PTS = [100, 75, 50, 25], BRAIN_PTS = 75, WAVE_PTS = 20, LAST_PTS = 100, NEAR_PTS = [100, 50];
+const EMOJI_PTS = [100, 75, 50, 25], BRAIN_PTS = 100, WAVE_PTS = 20, LAST_PTS = 100, NEAR_PTS = [100, 50];
 const DECK = { c: CARDS, e: EMOJI, p: PROMPTS, n: NUMBERS };
 
 export function create(seed, now, key, opts = {}) {
@@ -91,7 +91,7 @@ function intro(s, now) {
   s.q = q;
   s.notes = {};
   s.phase = 'intro';
-  setEnds(s, now, TIME.intro);
+  setEnds(s, now, s.r || s.solo ? TIME.intro : TIME.first);
 }
 function play(s, now) {
   const k = kind(s), q = s.q;
@@ -99,7 +99,7 @@ function play(s, now) {
   s.notes = {};
   q.said = {};
   if (k === 'emoji') { q.got = []; q.hint = 0; }
-  if (k === 'last') { q.safe = []; q.block = []; q.fell = []; q.off = {}; }
+  if (k === 'last') { q.saved = 0; q.safe = []; q.block = []; q.fell = []; q.off = {}; }
   const ms = k === 'last' ? WAVES[Math.min(q.i, WAVES.length - 1)] : TIME[k];
   setEnds(s, now, ms);
   q.from = now;
@@ -127,7 +127,12 @@ function close(s, now) {
 function after(s, now) {
   const k = kind(s), q = s.q;
   const lastItem = k === 'last' || list(k) || q.i + 1 >= q.items.length;
-  if (s.phase === 'show' && q.claims.some((c) => !c.done) && lastItem) { s.phase = 'vote'; return setEnds(s, now, TIME.vote + 5 * S * (q.claims.filter((c) => !c.done).length - 1)); }
+  if (s.phase === 'show') {
+    // Nobody left to judge it.
+    for (const c of q.claims) if (!c.done && !voters(s, c).length) Object.assign(c, { done: 1, ok: false });
+    const open = q.claims.filter((c) => !c.done).length;
+    if (open) { s.phase = 'vote'; return setEnds(s, now, TIME.vote + 5 * S * (open - 1)); }
+  }
   if (k === 'last' && !lastOver(s)) { q.i += 1; return play(s, now); }
   if (!lastItem) { q.i += 1; return play(s, now); }
   if (k === 'last') { const w = q.in; w.forEach((c) => pay(s, c, s.solo ? 0 : LAST_PTS)); }
@@ -140,9 +145,12 @@ function finish(s, now) {
   if (s.solo || kind(s) === 'final') return rest(s, now);
   const top = Math.max(0, ...Object.values(q.pts));
   const best = s.teams.filter((t) => top && q.pts[t.c] === top).sort((a, b) => a.p - b.p)[0];
-  if (!best || !here1(s, best.c).length || !s.teams.some((t) => t.c !== best.c && t.p > 0)) return rest(s, now);
+  const from = s.teams.filter((t) => t.c !== best?.c && t.p > 0);
+  if (!best || !here1(s, best.c).length || !from.length) return rest(s, now);
   s.phase = 'rob';
-  q.rob = { by: best.c, from: null, n: 0 };
+  q.rob = { by: best.c, from: null, n: 0, tie: s.teams.filter((t) => q.pts[t.c] === top).length > 1 };
+  // Only one team to take from: nothing to choose.
+  if (from.length === 1) return rob(s, now, from[0].c);
   setEnds(s, now, TIME.rob);
 }
 function rob(s, now, c) {
@@ -163,7 +171,8 @@ function rest(s, now) {
 function brainScore(s) {
   const q = s.q, all = s.players.filter((p) => q.said[p.id]);
   q.res = s.teams.map((t) => {
-    const us = crew(s, t.c), words = us.filter((p) => q.said[p.id]).map((p) => ({ id: p.id, text: q.said[p.id] }));
+    // A partner whose phone died does not count against you.
+    const us = crew(s, t.c).filter((p) => p.on || q.said[p.id]), words = us.filter((p) => q.said[p.id]).map((p) => ({ id: p.id, text: q.said[p.id] }));
     let pts = 0, with_ = 0;
     if (us.length > 1) { if (words.some((a, i) => words.some((b, j) => j > i && same(a.text, b.text)))) pts = BRAIN_PTS; }
     else if (words[0]) { with_ = all.filter((p) => p.t !== t.c && same(q.said[p.id], words[0].text)).length; pts = Math.min(100, with_ * 25); }
@@ -207,8 +216,9 @@ export function number(t) {
   return /^\d{1,12}(\.\d{1,3})?$/.test(x) ? Number(x) : NaN;
 }
 function say(s, p, m, now) {
-  const k = kind(s), q = s.q, text = String(m.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const k = kind(s), q = s.q, text = (typeof m.text === 'string' ? m.text : '').replace(/\s+/g, ' ').trim().slice(0, 40);
   if (!text) return;
+  if (s.paused) return;
   if (s.phase !== 'play' || (m.at !== undefined && m.at !== `${s.r}.${q.i}`)) return;
   if (k === 'near') {
     const v = number(text);
@@ -226,7 +236,9 @@ function say(s, p, m, now) {
   }
   if (k === 'emoji') {
     if (q.got.some((g) => g.t === p.t)) return;
-    if (find(text, [EMOJI[q.items[q.i]].n]) !== 0) { p.off += 1; return note(s, p, 'no', { text }); }
+    const hit = find(text, [EMOJI[q.items[q.i]].n], { whole: true });
+    if (hit === -3) return note(s, p, 'more', { text });
+    if (hit !== 0) { p.off += 1; return note(s, p, 'no', { text }); }
     const t = now - q.from, pts = s.solo ? (t < 6 * S ? 100 : t < 12 * S ? 75 : 50) : EMOJI_PTS[Math.min(q.got.length, 3)];
     q.got.push({ t: p.t, by: p.id, pts });
     p.hits += 1;
@@ -236,7 +248,7 @@ function say(s, p, m, now) {
     return;
   }
   // Lists: grab, final, last.
-  const all = answers(s), i = find(text, all.map((a) => a.n));
+  const all = answers(s), { w: wrong, f: inside } = CARDS[q.card], i = find(text, all.map((a) => a.n), { wrong, inside });
   if (i === -2) return note(s, p, 'which', { text });
   if (k === 'last') {
     const inside = q.in.includes(p.t);
@@ -265,18 +277,18 @@ function say(s, p, m, now) {
   pay(s, p.t, pts);
   note(s, p, 'yes', { pts, text: all[i].n[0] });
 }
+const mayClaim = (s, c) => !s.solo && !s.q.tried.includes(c) && s.q.claims.length < VOTES;
 /** Each team may fight for one answer a round. The others decide. */
 function claim(s, p, m) {
   const k = kind(s), q = s.q;
-  if (s.phase !== 'show' || s.solo || k === 'emoji' || k === 'near' || q.tried.includes(p.t)) return;
+  if (s.phase !== 'show' || s.solo || k === 'emoji' || k === 'near' || !mayClaim(s, p.t)) return;
   let c = null;
   if (list(k)) { const text = (q.off[p.t] ?? []).find((x) => x === m.text); if (text) c = { text, pts: 50 * mult(s) }; }
   if (k === 'last' && !q.dead && q.fell.includes(p.t)) { const text = (q.off[p.t] ?? []).find((x) => x === m.text); if (text) c = { text, pts: 0 }; }
   if (k === 'brain') { const r = q.res.find((x) => x.t === p.t); if (r && !r.pts && r.words.length > 1) c = { text: r.words.map((w) => w.text).join(' = '), pts: BRAIN_PTS }; }
   if (!c) return;
-  if (q.claims.filter((x) => !x.done).length >= VOTES) return note(s, p, 'full');
   q.tried.push(p.t);
-  q.claims.push({ t: p.t, ...c, v: {}, done: 0, ok: null });
+  q.claims.push({ t: p.t, i: q.i, ...c, v: {}, done: 0, ok: null });
 }
 const voters = (s, c) => s.players.filter((p) => p.on && p.t !== c.t);
 function count(s) {
@@ -284,8 +296,8 @@ function count(s) {
   q.saved = 0;
   for (const c of q.claims.filter((x) => !x.done)) {
     const v = Object.values(c.v), yes = v.filter(Boolean).length;
-    // Half is enough: when nobody can agree, it counts.
-    Object.assign(c, { done: 1, ok: yes * 2 >= v.length });
+    // Half is enough: when nobody can agree, it counts. When nobody votes, it doesn't.
+    Object.assign(c, { done: 1, ok: v.length > 0 && yes * 2 >= v.length });
     if (!c.ok) continue;
     if (kind(s) === 'last') { q.in.push(c.t); q.out = q.out.filter((x) => x !== c.t); q.saved += 1; pay(s, c.t, WAVE_PTS); } else pay(s, c.t, c.pts);
   }
@@ -311,9 +323,13 @@ export function step(state, key, m, now) {
   }
   let p = who(s, key);
   if (m.t === 'join') {
+    if (m.name !== undefined && typeof m.name !== 'string') return fail('Type your name first');
     const name = String(m.name ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
     if (!NAME.test(name)) return fail('Type your name first');
-    if (s.players.some((x) => x !== p && x.name.toLowerCase() === name.toLowerCase())) return fail(`There is already a ${name} here. Add a letter.`);
+    const twin = s.players.find((x) => x !== p && x.name.toLowerCase() === name.toLowerCase());
+    // Back on another phone: the old one is gone, so this is the same person.
+    if (twin && !p && !twin.on) { if (s.maker === twin.key) s.maker = key; twin.key = key; twin.on = true; twin.no = 0; p = twin; }
+    else if (twin) return fail(`${name} is already in this game. Add a letter to your name.`);
     if (!p) {
       if (s.players.length >= MOST) return fail('This game is full (20 people)');
       const c = seat(s);
@@ -330,6 +346,8 @@ export function step(state, key, m, now) {
   }
   if (!p) return fail('Join first');
   p.on = true;
+  // A message sent again after the line dropped is only used once.
+  if (Number.isFinite(m.no)) { if (m.no <= (p.no ?? 0)) return { state }; p.no = m.no; }
   const lead = boss(s, p);
   switch (m.t) {
     case 'sit': {
@@ -377,8 +395,8 @@ export function step(state, key, m, now) {
     case 'say': say(s, p, m, now); break;
     case 'claim': claim(s, p, m); break;
     case 'vote': {
-      const c = s.q.claims?.[m.i];
-      if (s.phase !== 'vote' || !c || c.done || c.t === p.t) return { state };
+      const c = Number.isInteger(m.i) ? s.q.claims?.[m.i] : null;
+      if (s.phase !== 'vote' || s.q.told || !c || c.done || c.t === p.t) return { state };
       c.v[p.id] = !!m.ok;
       if (s.q.claims.every((x) => x.done || voters(s, x).every((y) => y.id in x.v))) sooner(s, now, 1.2 * S);
       break;
@@ -411,7 +429,12 @@ function tick(s, now) {
   if (s.phase === 'intro') return play(s, now);
   if (s.phase === 'play') return close(s, now);
   if (s.phase === 'show') return after(s, now);
-  if (s.phase === 'vote') { count(s); return after(s, now); }
+  if (s.phase === 'vote') {
+    // First the verdict, on everyone's screen. Then on with the game.
+    if (q.told) { q.told = 0; return after(s, now); }
+    count(s); q.told = 1;
+    return setEnds(s, now, TIME.told);
+  }
   if (s.phase === 'rob') {
     // Too slow to choose: it comes from whoever is on top.
     const c = s.teams.filter((t) => t.c !== q.rob.by && t.p > 0).sort((a, b) => b.p - a.p)[0];
@@ -438,7 +461,7 @@ export function view(s, key) {
   };
   if (at === 'lobby') return o;
   const show = at !== 'play' && at !== 'intro';
-  const v = { i: q.i, pts: q.pts, claims: at === 'vote' || show ? q.claims.map((c) => ({ t: c.t, text: c.text, pts: c.pts, v: Object.entries(c.v).map(([id, ok]) => ({ t: s.players.find((x) => x.id === +id)?.t, ok })), mine: p ? c.v[p.id] : undefined, done: c.done, ok: c.ok })) : [] };
+  const v = { i: q.i, pts: q.pts, told: !!q.told, claims: at === 'vote' || show ? q.claims.map((c) => ({ t: c.t, i: c.i, text: c.text, pts: c.pts, v: Object.entries(c.v).map(([id, ok]) => ({ t: s.players.find((x) => x.id === +id)?.t, ok })), mine: p ? c.v[p.id] : undefined, done: c.done, ok: c.ok })) : [] };
   if (at === 'intro') { v.ready = q.ready.length; v.on = s.players.filter((x) => x.on).length; v.set = !!p && q.ready.includes(p.id); }
   else if (list(k)) {
     const all = answers(s);
@@ -447,14 +470,14 @@ export function view(s, key) {
     const left = all.filter((a, i) => !a.x && !q.hits.some((h) => h.a === i));
     v.left = [100, 75, 50, 25, 10].map((n) => [n * mult(s), left.filter((a) => a.p === n).length]);
     v.off = q.off[me] ?? [];
-    v.can = !s.solo && at === 'show' && !q.tried.includes(me) && q.claims.length < VOTES;
+    v.can = at === 'show' && mayClaim(s, me);
     if (show) v.missed = left.sort((a, b) => b.p - a.p).slice(0, s.solo ? 30 : 10).map((a) => ({ a: a.n[0], p: a.p * mult(s) }));
   } else if (k === 'emoji') {
     const e = EMOJI[q.items[q.i]];
     Object.assign(v, { count: q.items.length, e: e.e, k: e.k, got: q.got, hint: q.hint ? mask(e.n[0]) : '' });
     if (show) v.a = e.n[0];
   } else if (k === 'brain') {
-    Object.assign(v, { count: q.items.length, q: PROMPTS[q.items[q.i]], done: s.players.filter((x) => q.said[x.id]).map((x) => x.id), mine: p ? q.said[p.id] ?? '' : '', can: !q.tried.includes(me) });
+    Object.assign(v, { count: q.items.length, q: PROMPTS[q.items[q.i]], done: s.players.filter((x) => q.said[x.id]).map((x) => x.id), mine: p ? q.said[p.id] ?? '' : '', can: mayClaim(s, me) });
     if (show) v.res = q.res;
   } else if (k === 'near') {
     const c = NUMBERS[q.items[q.i]];
@@ -463,7 +486,7 @@ export function view(s, key) {
   } else if (k === 'last') {
     const all = answers(s);
     Object.assign(v, { q: CARDS[q.card].q, hits: q.hits.map((h) => ({ a: all[h.a].n[0], t: h.t, b: h.b })), in: q.in, safe: q.safe, blocked: q.block.includes(me), left: open(s) });
-    if (show) Object.assign(v, { fell: q.fell, dead: !!q.dead, over: at !== 'show' || lastOver(s), off: q.off[me] ?? [], can: !q.dead && q.fell.includes(me) && !q.tried.includes(me), missed: all.filter((a, i) => !a.x && !q.hits.some((h) => h.a === i)).slice(0, 8).map((a) => a.n[0]) });
+    if (show) Object.assign(v, { fell: q.fell, dead: !!q.dead, over: at !== 'show' || lastOver(s), off: q.off[me] ?? [], can: !q.dead && q.fell.includes(me) && mayClaim(s, me), missed: all.filter((a, i) => !a.x && !q.hits.some((h) => h.a === i)).slice(0, 8).map((a) => a.n[0]) });
   }
   if (at === 'rob' || at === 'robbed') v.rob = q.rob;
   if (at === 'end') Object.assign(v, { awards: s.awards, picks: s.used });
