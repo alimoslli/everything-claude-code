@@ -62,9 +62,10 @@ const lab = (id) => `<span class="lab" data-keep="${id}">${label(id)}</span>`;
 const who = (id, small = '') => `<div class="who">${lab(id)}<h2>${teamName(id)}${small ? `<small>${small}</small>` : ''}</h2></div>`;
 const members = (id) => view.players.filter((p) => p.team === id);
 
-function bar() {
+/** A slip of the thumb gets taken back up here, well away from the answers. */
+function bar(slip = null) {
   const playing = view.turn;
-  const left = playing ? view.double ? 'A5er laffa<span class="x2">x2</span>' : `Laffa ${view.lap}/${view.laps}` : code ? `Code ${code}` : '';
+  const left = slip ? `<button class="oops" data-a="undo" data-i="${slip.i}" data-k="oops">La2, mesh “${say(slip.text)}”</button>` : playing ? view.double ? 'A5er laffa<span class="x2">x2</span>' : `Laffa ${view.lap}/${view.laps}` : code ? `Code ${code}` : '';
   return `<header class="bar"><span>${left}</span><span class="tools">${ico(snd.isMuted() ? 'mute' : 'sound', 'mute', snd.isMuted() ? 'Turn sound on' : 'Turn sound off')}${ico('menu', 'menu', 'Menu')}</span></header>`;
 }
 const screen = (field, body, cls = '') => {
@@ -142,7 +143,8 @@ function lobby() {
   }
   const split = view.set.split;
   const seg = [['pairs', 'Pairs'], [2, '2 teams'], [3, '3'], [4, '4']];
-  const few = split !== 'pairs';
+  // Long names need the whole width.
+  const few = split !== 'pairs' || view.players.some((p) => p.name.length > 9);
   const nm = (p) => {
     const can = isMe(p.id) || host;
     return `<${can ? 'button' : 'span'} class="nm ${isMe(p.id) ? 'me' : ''} ${p.on ? '' : 'off'}" data-k="${p.id}" ${can ? `data-a="person" data-id="${p.id}"` : ''}>${esc(p.name)}</${can ? 'button' : 'span'}>`;
@@ -227,10 +229,10 @@ function shoutScreen() {
   const t = view.turn;
   if (t.judge) {
     const last = t.said.at(-1);
-    const undo = last?.mine && now() - last.at < T.undo;
-    return screen('blue', `${bar()}${topic(t.topic, true)}${fuse(t.ms, true)}
+    const slip = last?.mine && now() - last.at < T.undo ? last : null;
+    return screen('blue', `${bar(slip)}${topic(t.topic, true)}${fuse(t.ms, true)}
       ${matches(t.answers.map((a) => ({ ...a, right: a.said ? `<b>${a.hot ? 'BOOM' : '+1'}</b>` : '' })), 'hit')}
-      <div class="${undo ? 'stick-end' : 'end'} center">${undo ? btn(`La2, mesh “${say(last.text)}”`, 'undo', { cls: 'alt slim', data: `data-i="${last.i}"` }) : '<p class="soft">Mesh met2akdeen? E7sebooha.</p>'}</div>`);
+      <div class="end center"><p class="soft">Mesh met2akdeen? E7sebooha.</p></div>`);
   }
   const good = t.said.filter((h) => !h.hot).length;
   return screen('yellow', `${bar()}${topic(t.topic, 'big')}${fuse(t.ms, true)}
@@ -258,19 +260,20 @@ const strip = (gain) => `<ul class="strip">${view.teams.map((t) => {
 
 function checkScreen() {
   const t = view.turn;
-  const list = [...t.answers].sort((a, b) => (b.said - a.said) || (b.hot - a.hot)).map((a) => ({
+  // Same order as during the shout, so nothing moves under anybody's thumb.
+  const list = t.answers.map((a) => ({
     ...a,
     right: a.said ? `<b>${a.hot ? 'BOOM' : view.double ? '+2' : '+1'}</b>` : '',
   }));
   const wait = !view.me.host && now() - view.from < T.anyoneNext;
   // The tap that rang the bell was a slip: this phone can take it back.
-  const oops = t.ended && now() - t.ended.at < T.undo;
-  return screen('blue', `${bar()}
+  const slip = t.ended && now() - t.ended.at < T.undo ? t.ended : null;
+  return screen('blue', `${bar(slip)}
     <div class="gain"><strong class="pop" data-k="g${t.gain}">+${t.gain}</strong>${who(t.team, `${t.good} sa7${view.double ? ' x2' : ''}${t.booms ? `, ${t.booms} BOOM` : ''}`)}</div>
     ${strip(t.gain)}
     <p class="soft">Fatetna egaba, aw wa7da ghalat? Doso 3aleha.</p>
     ${matches(list, 'fix', { tight: true })}
-    <div class="stick-end">${oops ? btn(`La2, mesh “${say(t.ended.text)}”`, 'undo', { cls: 'alt', data: `data-i="${t.ended.i}"` }) : wait ? '<p class="center">El host haykamel</p>' : btn(t.last ? 'Meen keseb?' : `Elly ba3do: ${teamName(t.next)}`, 'next')}</div>`);
+    <div class="stick-end">${wait ? '<p class="center">El host haykamel</p>' : btn(t.last ? 'Meen keseb?' : `Elly ba3do: ${teamName(t.next)}`, 'next')}</div>`);
 }
 
 function endScreen() {
@@ -360,6 +363,8 @@ let lastSecond = 0;
 
 /** Something opened: light it, or blow it up. */
 function opened(h, n) {
+  // It happened while this phone was asleep. Nobody wants to hear about it now.
+  if (now() - h.at > 2500) return;
   if (h.hot) {
     snd.sfx.boom();
     snd.buzz([300, 60, 120]);
@@ -377,7 +382,6 @@ function cue() {
   switch (view.phase) {
     case 'burn':
       snd.stopBeat();
-      ui.struck = false;
       if (view.turn.judge || isUp()) snd.buzz([60, 60, 60]);
       break;
     case 'ready': if (isUp()) snd.buzz([120, 60, 120]); break;
@@ -397,6 +401,9 @@ function loop() {
     const id = `${view.phase}:${view.from}`;
     if (id !== lastBeat) {
       const late = now() - view.from;
+      ui.since = Date.now();
+      if (view.phase !== 'count') ui.struck = false;
+      if (view.phase === 'burn' && lastBeat.startsWith('lobby')) ui.sheet = null;
       if (id.split(':')[0] !== lastBeat.split(':')[0]) window.scrollTo(0, 0);
       lastBeat = id;
       if (late < 2500 || view.phase === 'shout') cue();
@@ -409,13 +416,20 @@ function loop() {
       const el = app.querySelector('[data-secs]');
       if (el) el.textContent = s;
       if (view.phase === 'count' && s > 0) { snd.sfx.count(); draw(); }
-      if (view.phase === 'shout') { if (s <= 5 && s > 0) snd.sfx.tick(); draw(); }
+      if (view.phase === 'shout') {
+        if (s <= 5 && s > 0) snd.sfx.tick();
+        // One drummer at a time, and they come in late if the sound was off.
+        if (!loud()) snd.stopBeat(); else if (!snd.beating()) snd.startBeat(view.until - now(), view.turn.ms);
+        draw();
+      }
       if (view.phase === 'burn' && s <= 5 && s > 0 && view.turn.judge) snd.sfx.tick();
     }
     const stick = view.until ? app.querySelector('[data-fuse]') : null;
     if (stick) stick.style.width = burnt(+stick.dataset.fuse);
-    const waited = Math.floor((now() - view.from) / 1000);
-    if (view.phase === 'check' && waited !== loop.sec) { loop.sec = waited; if ([T.undo, T.anyoneNext].includes(waited * 1000)) draw(); }
+    // Buttons that come and go while everybody looks at the score.
+    const waited = now() - view.from;
+    const step = view.phase !== 'check' ? 0 : waited > T.anyoneNext ? 3 : waited > T.undo ? 2 : 1;
+    if (step !== loop.step) { loop.step = step; draw(); }
   }
   if (lostAt && Date.now() - lostAt > 1500 && !app.querySelector('.lost')) draw();
 }
@@ -426,7 +440,7 @@ async function stayAwake() {
   if (!line || document.visibilityState !== 'visible' || (wake && !wake.released)) return;
   try { wake = await navigator.wakeLock?.request('screen'); } catch { /* low battery */ }
 }
-document.addEventListener('visibilitychange', () => { stayAwake(); if (document.visibilityState === 'visible') snd.unlock(); });
+document.addEventListener('visibilitychange', () => { stayAwake(); if (document.visibilityState === 'visible') { snd.unlock(); draw(); } });
 
 /* --------------------------------------------------------------- the line */
 
@@ -444,7 +458,7 @@ const on = {
     if (code) history.replaceState(null, '', `/?r=${code}`);
     if (!before && ui.after) { const f = ui.after; ui.after = null; f(); }
     ui.busy = false;
-    if (before?.phase === 'shout' && before.turn.held === v.turn?.held && before.from === (v.phase === 'shout' ? v.from : before.from) && ['shout', 'check'].includes(v.phase)) {
+    if (before?.phase === 'shout' && before.turn.n === v.turn?.n && before.from === (v.phase === 'shout' ? v.from : before.from) && ['shout', 'check'].includes(v.phase)) {
       const had = new Set(saidIn(before).map((h) => h.i));
       saidIn(v).filter((h) => !had.has(h.i)).forEach((h) => opened(h, saidIn(v).filter((x) => !x.hot).length - 1));
       if (v.phase === 'shout' && v.until !== before.until) snd.hurry(v.until - now());
@@ -467,7 +481,7 @@ function drop() {
   code = null;
   one = false;
   lostAt = 0;
-  Object.assign(ui, { sheet: null, page: 'home', busy: false, bang: null, flash: 0, struck: false });
+  Object.assign(ui, { after: null, sheet: null, page: 'home', busy: false, bang: null, flash: 0, struck: false });
   snd.stopBeat();
   history.replaceState(null, '', '/');
   draw();
@@ -541,11 +555,15 @@ const ACT = {
   mute() { snd.setMuted(!snd.isMuted()); },
 };
 
+/** These buttons land where another one just was, so a double tap must not reach them. */
+const FRESH = ['fix', 'next', 'took', 'done', 'again', 'skip', 'strike'];
+const tooSoon = () => Date.now() - (ui.since ?? 0) < 700;
+
 document.addEventListener('click', (e) => {
   snd.unlock();
   if (e.target.closest('[data-strike]')) return void (e.detail === 0 && strike());
   const el = e.target.closest('[data-a]');
-  if (!el || el.disabled) return;
+  if (!el || el.disabled || (FRESH.includes(el.dataset.a) && tooSoon())) return;
   if (!['hit', 'burn', 'fix'].includes(el.dataset.a)) snd.sfx.tap();
   ACT[el.dataset.a]?.(el.dataset, el);
   draw();
@@ -573,7 +591,7 @@ document.addEventListener('keydown', (e) => {
 
 /* Strike the match: drag it along the box, or just tap. */
 function strike() {
-  if (ui.struck || view?.phase !== 'ready') return;
+  if (ui.struck || view?.phase !== 'ready' || tooSoon()) return;
   ui.struck = true;
   snd.unlock();
   snd.sfx.strike();

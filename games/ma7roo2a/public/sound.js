@@ -153,6 +153,7 @@ export function startBeat(left, total) {
 }
 /** A burned answer took ten seconds off: the drummer hurries up too. */
 export function hurry(left) { if (beat) beat.end = ctx.currentTime + left / 1000; }
+export const beating = () => !!beat;
 export function stopBeat() {
   if (!beat) return;
   clearInterval(beat.id);
@@ -161,5 +162,7 @@ export function stopBeat() {
 }
 
 export function buzz(pattern) {
+  // Browsers refuse, and complain, until the page has been tapped once.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try { navigator.vibrate?.(pattern); } catch { /* not allowed */ }
 }

@@ -57,6 +57,7 @@ input{font:900 30px/1 var(--say);color:var(--char);background:#fff;border:0;widt
 input::placeholder{color:#8c8078;opacity:1}
 
 .bar{display:flex;justify-content:space-between;align-items:center;min-height:46px;font-weight:800;margin-bottom:-4px}
+.bar .oops{appearance:none;border:0;background:#fff;color:var(--char);font:800 18px/1.1 var(--say);font-variant-numeric:inherit;border-radius:5px;padding:9px 13px 11px;max-width:min(260px,64vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .bar .x2{background:var(--yellow);color:var(--char);padding:2px 9px 4px;border-radius:4px;margin-left:8px;font-weight:900}
 body[data-field=yellow] .bar .x2{background:var(--red);color:#fff}
 .tools{display:flex;margin-right:-10px}
@@ -183,7 +184,8 @@ button.nm{cursor:pointer;text-decoration:underline;text-decoration-color:#6f8fe0
 .nm.me{font-weight:900;color:var(--yellow)}
 .nm.off{opacity:.5}
 .nm.gap{color:#b9caf8}
-.and{white-space:nowrap;color:#b9caf8}
+.and{color:#b9caf8}
+.nm{overflow-wrap:anywhere}
 .teams.few>li{align-items:flex-start}.teams.few .nm{margin-right:10px;min-height:36px;padding:6px 0}
 .step{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .step .btn{width:78px;font-size:38px;line-height:.8}

@@ -691,6 +691,7 @@ export function view(s, key) {
       hot: t.burned.includes(i),
       mine: picked.includes(i),
       heat: heat[i] || 0,
+      ...(all ? { at: t.said.find((h) => h.i === i)?.at } : {}),
       ...(all && t.burned.includes(i) ? { by: firedBy(s, i) } : {}),
     }));
   } else if (s.phase === "shout") {
