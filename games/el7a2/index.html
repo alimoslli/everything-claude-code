@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>El7a2!</title>
-<meta name="claude:search" content="A trivia party game for 4 to 20 friends in teams of two, played on one phone. Everyone gets the same open question, each pair has 30 seconds to agree on one answer, and rarer answers score more, from 10 to 100. Some questions let the best team take points from another. Questions are about Egypt, the Arab world and everyday life. It looks like Egyptian car number plates in bright flat colours. Similar to Krillion, Pointless and Outburst.">
+<meta name="claude:search" content="A trivia party game on one phone, for teams of two, for friends each playing solo, or for one person alone. Everyone gets the same open question, each pair has 30 seconds to agree on one answer, and rarer answers score more, from 10 to 100. Some questions let the best team take points from another. Questions are about Egypt, the Arab world and everyday life. It looks like Egyptian car number plates in bright flat colours. Similar to Krillion, Pointless and Outburst.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#16181c">
-<meta name="description" content="Same question for everyone. 30 seconds with your partner. One answer. The rarer it is, the more points you get.">
+<meta name="description" content="Team or solo trivia. One question, 30 seconds, one answer. The rarer it is, the more points you get.">
 <meta property="og:title" content="El7a2! The team trivia game">
-<meta property="og:description" content="Same question for everyone. 30 seconds with your partner. One answer. The rarer it is, the more points you get.">
+<meta property="og:description" content="Team or solo trivia. One question, 30 seconds, one answer. The rarer it is, the more points you get.">
 <meta property="og:image" content="https://el7a2.vercel.app/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
@@ -47,7 +47,15 @@ button{cursor:pointer;background:none;touch-action:manipulation}
 .home .plate small{font-size:26px;padding:4px 20px}
 .home .plate span{font-size:min(13.5vw,76px);line-height:1;padding:.12em 0 .3em;white-space:nowrap}
 .home .plate small span{font-size:26px;padding:0;border:0}
-.home .lead{font-size:28px}
+.home .lead{font-size:26px}
+.modes{display:grid;gap:8px;flex:none}
+.modes .big{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start}
+.win .modes .big{display:block;text-align:center}
+.modes small{font-size:19px;font-weight:600;text-align:end;line-height:1.1}
+.type{display:grid;gap:12px;align-content:start}
+.type input{height:64px;font-size:28px;width:100%}
+.type form button{width:auto;padding:0 18px;background:var(--ink);color:#fff;font-weight:800}
+.type .clock{width:min(46vw,190px)}.type .clock strong{font-size:min(28vw,116px)}
 form{display:flex;gap:10px;flex:none}
 input{flex:1;height:58px;padding:0 16px;background:#fff;font-size:24px}
 form button{flex:none;width:92px;background:#fff}
@@ -81,11 +89,12 @@ form button{flex:none;width:92px;background:#fff}
 .points .plate small{padding:4px 14px;font-size:24px;justify-content:center;line-height:1.15}
 .points .plate strong{display:block;font-size:min(46vw,210px);line-height:.95;padding-bottom:.06em;font-weight:800}
 .points h2{min-height:1em}
+.hide{visibility:hidden}
 .missed{background:rgb(255 255 255/.45);border-radius:10px;padding:8px 14px}
 .who{display:grid;gap:8px}
 .who button{min-height:58px;background:#fff;padding:6px 14px;font-size:26px;line-height:1.02;display:flex;justify-content:space-between;align-items:center;text-align:start}
 .who button:disabled{opacity:.45}
-.win .plate{width:100%}.win .plate span,.win .plate b{display:block;padding:14px 12px;font-size:clamp(40px,12vw,64px);line-height:.95}
+.win .plate{width:100%}.win .plate strong{display:block;font-size:min(40vw,180px);line-height:.95;padding-bottom:.06em;font-weight:800;text-align:center}.win .plate span,.win .plate b{display:block;padding:14px 12px;font-size:clamp(40px,12vw,64px);line-height:.95}
 </style>
 </head>
 <body>
@@ -101,14 +110,16 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math
 const GLOW = { 0: "#b9c1c8", 10: "#b9c1c8", 25: "#49b3f0", 50: "#72d3cb", 75: "#ff9a2e", 100: "#ffd02b" };
 const KIND = {
   plain: { c: "#49b3f0", name: "", say: "" },
-  take: { c: "#ff9a2e", name: "Take", say: `The best answer takes ${TAKE} points from any team they choose.` },
+  take: { c: "#ff9a2e", name: "Take", say: `The best answer takes ${TAKE} points from whoever they choose.` },
   back: { c: "#72d3cb", name: "Backwards", say: "This time the obvious answer is worth 100 and the rare one is worth 10." },
   fast: { c: "#ff6b5b", name: "Hurry", say: "You only get 12 seconds." },
   last: { c: "#ffd02b", name: "Last one", say: "Everything is worth double." },
 };
 
+const SITE = "https://el7a2.vercel.app/", SECONDS = 30;
+// mode: teams (pairs), each (everyone for themselves), alone (one person, typing)
 // view: home, names, intro, think, say, score, points, table, win
-let S = { view: "home", names: [], teams: [], kinds: [], i: 0, card: null, order: [], ans: [], took: null, ends: 0, len: 30, seen: [] };
+let S = { mode: "teams", vs: null, deck: [], typed: "", best: 0, view: "home", names: [], teams: [], kinds: [], i: 0, card: null, order: [], ans: [], took: null, ends: 0, len: 30, seen: [] };
 let clock = 0, lastTick = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
@@ -119,26 +130,35 @@ const pairUp = (names) => {
   if (teams.length > 1 && teams.at(-1).length === 1) { const last = teams.pop(); teams.at(-1).push(...last); }
   return teams;
 };
-const team = (i) => { const n = S.teams[i].n; return esc(`${n.slice(0, -1).join(", ")} & ${n.at(-1)}`); };
+const group = () => S.mode === "teams" ? pairUp(S.names) : S.names.map((n) => [n]);
+const team = (i) => { const n = S.teams[i].n; return esc(n.length > 1 ? `${n.slice(0, -1).join(", ")} & ${n.at(-1)}` : n[0]); };
+const alone = () => S.mode === "alone", pairs = () => S.mode === "teams";
 const kind = () => S.kinds[S.i];
 
 function newGame() {
-  S.teams = pairUp(S.names).map((n) => ({ n, p: 0 }));
-  S.kinds = ["plain", "plain", ...shuffle(["take", "take", "back", "fast"]), "last"];
+  S.teams = alone() ? [{ n: ["You"], p: 0 }] : group().map((n) => ({ n, p: 0 }));
+  // Alone there is nobody to take points from.
+  const extra = alone() ? "plain" : "take";
+  S.kinds = ["plain", "plain", ...shuffle([extra, extra, "back", "fast"]), "last"];
+  S.deck = [];
   S.i = 0;
+  if (S.vs) { S.kinds = S.vs.kinds; S.deck = S.vs.deck.slice(); }
   deal();
 }
 function pickCard() {
+  const sent = CARDS.find((c) => c[0] === S.deck[S.i]);
+  if (sent) { S.card = sent; if (!S.seen.includes(sent[0])) S.seen.push(sent[0]); return; }
   let left = CARDS.filter((c) => !S.seen.includes(c[0]));
   if (!left.length) { S.seen = S.seen.slice(-10); left = CARDS.filter((c) => !S.seen.includes(c[0])); }
   S.card = left[Math.random() * left.length | 0];
   S.seen.push(S.card[0]);
+  S.deck[S.i] = S.card[0];
 }
 function deal() {
   pickCard();
   // Whoever is behind answers first, so nobody can take their answer.
   S.order = shuffle(S.teams.map((_, i) => i)).sort((a, b) => S.teams[a].p - S.teams[b].p);
-  Object.assign(S, { ans: [], took: null, view: "intro" });
+  Object.assign(S, { ans: [], took: null, typed: "", view: "intro" });
 }
 const levelOf = (a) => LEVEL[S.card.slice(1).findIndex((l) => l.includes(a))];
 function worth(a) {
@@ -147,6 +167,40 @@ function worth(a) {
   return kind() === "last" ? p * 2 : p;
 }
 const now = () => S.order[S.ans.length];
+// Spelling is loose: "el moneeb", "Mounib" and "monib" are the same answer.
+const bare = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+const sound = (t) => {
+  const words = bare(t).split(" ").map((w) => ({ manchester: "man", barca: "barcelona" })[w] ?? w), some = words.filter((w) => !/^(el|al|the|a|an|my|some|bank|bridge|kobry|club|fc|street|road|midan|square|river|lake)$/.test(w));
+  return (some.length ? some : words).map((w) => /^\d+$/.test(w) ? w : w.replace(/7/g, "h").replace(/5/g, "kh").replace(/8/g, "gh").replace(/9/g, "s").replace(/3(?=[aeiou])|(?<=[aeiou])3/g, "").replace(/3/g, "a").replace(/2/g, "")
+    .replace(/ph/g, "f").replace(/ck|q|c(?![hei])/g, "k").replace(/ee|ie|ea|y/g, "i").replace(/ou|oo|w(?=$)/g, "u").replace(/e/g, "i").replace(/o/g, "u").replace(/(.)\1+/g, "$1").replace(/(..)s$/, "$1")).join(" ");
+};
+const apart = (a, b) => {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])); row = next; }
+  return row.at(-1);
+};
+// The one answer this must mean, or undefined when it is not clear.
+function match(typed, answers) {
+  const ways = answers.map((a) => [a, [a, a.replace(/\(.*?\)/g, ""), ...(a.match(/\(([^)]*)\)/)?.slice(1) ?? []), ...a.split(/ \/ |\//)].filter((x) => bare(x))]);
+  const only = (test) => { const hit = ways.filter(([, w]) => w.some(test)); return hit.length === 1 ? hit[0][0] : undefined; };
+  const b = bare(typed), t = sound(typed), flat = t.replace(/ /g, "");
+  if (!b) return;
+  const has = (long, short) => ` ${long} `.includes(` ${short} `);
+  return ways.find(([a]) => bare(a) === b)?.[0] ?? only((x) => bare(x) === b) ?? only((x) => sound(x).replace(/ /g, "") === flat)
+    ?? (b.length > 3 ? only((x) => has(sound(x), t)) : undefined)
+    ?? (flat.length > 4 ? only((x) => { const y = sound(x).replace(/ /g, ""); return y[0] === flat[0] && y.length > 4 && apart(y, flat) <= (Math.min(y.length, flat.length) > 8 ? 2 : 1); }) : undefined);
+}
+// A link that gives a friend the same seven questions.
+const tag = (t) => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36).slice(-5); };
+const KINDS = Object.keys(KIND);
+const invite = () => `${SITE}?s=${S.teams[0].p}&q=${S.deck.map(tag).join(".")}&k=${S.kinds.map((k) => KINDS.indexOf(k)).join("")}`;
+function invited() {
+  const p = new URLSearchParams(location.search), deck = (p.get("q") ?? "").split(".").map((t) => CARDS.find((c) => tag(c[0]) === t)?.[0]), kinds = [...(p.get("k") ?? "")].map((k) => KINDS[k]);
+  const s = +p.get("s");
+  if (deck.length !== 7 || kinds.length !== 7 || deck.includes(undefined) || new Set(deck).size !== 7 || kinds.some((k) => !k || k === "take") || !(s >= 0 && s <= 1400)) return null;
+  return { s, deck, kinds };
+}
+const most = () => S.kinds.reduce((n, k) => n + (k === "last" ? 200 : 100), 0);
 // Best answer of the question; on a tie, whoever said it first.
 const best = () => S.ans.reduce((b, x) => worth(x.a) > worth(b.a) ? x : b, S.ans[0]);
 const gains = () => S.teams.map((_, i) => { const x = S.ans.find((y) => y.t === i); return x ? worth(x.a) : 0; });
@@ -157,31 +211,43 @@ const WORD = { 100: "Gamda!", 75: "7elwa awy!", 50: "7elwa.", 25: "Mashy.", 10: 
 const many = () => S.teams.length > 5 ? "many" : "";
 const board = (g) => `<ul class="pts ${g ? "" : many()}">${S.teams.map((t, i) => i).sort((a, b) => S.teams[b].p - S.teams[a].p).map((i) => `<li><span>${team(i)}</span><b>${g?.[i] ? `<i>${g[i] > 0 ? "+" : ""}${g[i]}</i>` : ""}${S.teams[i].p}</b></li>`).join("")}</ul>`;
 
+const missed = () => {
+  const said = S.ans.map((x) => x.a), top = (kind() === "back" ? S.card[1] : S.card[5]).filter((a) => !said.includes(a));
+  if (!top.length) return "";
+  const names = `<b>${top.map(esc).join("</b> or <b>")}</b>`, n = worth(top[0]);
+  return `<p class="missed">${!alone() ? `Nobody said ${names}. That was ${n}.` : gains()[0] === n ? `${names} would have been ${n} too.` : `You could have said ${names} for ${n}.`}</p>`;
+};
+
 const views = {
   home: () => `<div class="mid"><div class="plate"><small dir="ltr"><span>EGYPT</span><span>مصر</span></small><div><span>١٠٠</span><span dir="rtl">ا ل ح ق</span></div></div>
-    <h1>El7a2!</h1><p class="lead">Same question for everyone. 30 seconds with your partner. One answer. The rarer it is, the more points you get.</p></div>
-    <button class="big" data-do="names">Play</button>`,
+    <h1>El7a2!</h1><p class="lead">${S.vs ? `Your friend got ${S.vs.s} points. You get the same seven questions.` : `One question, ${SECONDS} seconds, one answer. The rarer it is, the more points.`}</p></div>
+    <div class="modes">${S.vs ? `<button class="big" data-do="alone"><span>Beat ${S.vs.s}</span></button><button class="link" data-do="drop_vs">Play something else</button>`
+    : `<button class="big" data-do="teams"><span>Teams</span><small>4 to 20 people, in pairs</small></button>
+    <button class="big" data-do="each"><span>Solo vs friends</span><small>2 to 10 people</small></button>
+    <button class="big" data-do="alone"><span>Just me</span><small>${S.best ? `Your best: ${S.best}` : "Type your answers"}</small></button>`}</div>`,
 
   names: () => {
-    const n = S.names.length;
-    return `<h2>Who’s playing?</h2>
-    <form><input id="name" maxlength="12" placeholder="Name" aria-label="Name" autocomplete="off" autocapitalize="words" enterkeyhint="next"><button>Add</button></form>
-    <ul class="pairs">${n ? "" : `<li class="lead">Type partners one after the other, or type everyone and shuffle.</li>`}${pairUp(S.names).map((t) => `<li>${t.map((x) => `<button data-do="drop" data-n="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(x)}</button>`).join("<span>&amp;</span>")}</li>`).join("")}</ul>
-    <div class="foot">${n > 3 ? `<button class="link" data-do="shuffle">Shuffle partners</button>` : ""}
-    <button class="big" data-do="start" ${n < 4 ? "disabled" : ""}>${n < 4 ? `Add ${4 - n} more` : "Yalla"}</button></div>`;
+    const n = S.names.length, least = pairs() ? 4 : 2, over = !pairs() && n > 10;
+    return `<div class="row"><h2>Who’s playing?</h2><button class="link" data-do="home">Back</button></div>
+    <form data-form="name"><input id="name" maxlength="12" placeholder="Name" aria-label="Name" autocomplete="off" autocapitalize="words" enterkeyhint="next"><button>Add</button></form>
+    <ul class="pairs">${n ? "" : `<li class="lead">${pairs() ? "Type partners one after the other, or type everyone and shuffle." : "Everyone plays for themselves."}</li>`}${group().map((t) => `<li>${t.map((x) => `<button data-do="drop" data-n="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(x)}</button>`).join("<span>&amp;</span>")}</li>`).join("")}</ul>
+    <div class="foot">${pairs() && n > 3 ? `<button class="link" data-do="shuffle">Shuffle partners</button>` : ""}
+    <button class="big" data-do="start" ${n < least || over ? "disabled" : ""}>${n < least ? `Add ${least - n} more` : over ? "10 people at most" : "Yalla"}</button></div>`;
   },
 
   intro: () => {
     const k = KIND[kind()];
     return `<div class="row"><span>Question ${S.i + 1} of ${S.kinds.length}</span><button class="link" data-do="end">End</button></div>
-    ${k.name ? `<h2>${k.name}</h2><p class="lead">${k.say}</p>` : S.i ? "" : `<h2>Say something rare</h2><p class="lead">“Name a flower.” Rose is worth 10, because everyone says it. Orchid might get you 50. Nobody can repeat an answer.</p>`}
-    ${S.i ? `<div class="mid"></div>${board()}` : `<div class="mid"><p class="lead">Put the phone where everyone can see it, and read the question out loud.</p></div>`}
+    ${k.name ? `<h2>${k.name}</h2><p class="lead">${k.say}</p>` : S.i ? "" : `<h2>Say something rare</h2><p class="lead">“Name a flower.” Rose is worth 10, because everyone says it. Orchid might get you 50.${alone() ? "" : " Nobody can repeat an answer."}</p>`}
+    ${S.i ? `<div class="mid">${alone() ? `<p class="lead">You have ${S.teams[0].p} points.${S.vs ? ` Your friend finished with ${S.vs.s}.` : ""}</p>` : ""}</div>${alone() ? "" : board()}` : `<div class="mid"><p class="lead">${alone() ? "Type one answer before the time runs out. Don’t worry about spelling." : "Put the phone where everyone can see it, and read the question out loud."}</p></div>`}
     <div class="foot"><button class="big" data-do="think">Show the question</button></div>`;
   },
 
-  think: () => `<div class="mid"><h2>${esc(S.card[0])}</h2>
+  think: () => alone() ? `<div class="type"><h2>${esc(S.card[0])}</h2>
+    <form data-form="answer"><input id="typed" maxlength="40" placeholder="Your answer" aria-label="Your answer" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(S.typed)}"><button>Go</button></form>
+    <div class="plate clock"><small><i id="bar"></i></small><strong id="secs" role="timer"></strong></div></div>` : `<div class="mid"><h2>${esc(S.card[0])}</h2>
     <div class="plate clock"><small><i id="bar"></i></small><strong id="secs" role="timer"></strong></div>
-    <p class="lead">Whisper with your partner. Agree on one answer.</p></div>
+    <p class="lead">${pairs() ? "Whisper with your partner. Agree on one answer." : "Think of one answer. Keep it to yourself."}</p></div>
     <div class="two"><button class="big" data-do="ready">We’re all ready</button><button class="link" data-do="swap">Another question</button></div>`,
 
   say: () => `<h2>Khalas!</h2><p class="lead">Say your answers out loud, in this order. If yours is taken, you have 5 seconds to find another one.</p>
@@ -190,16 +256,16 @@ const views = {
 
   score: () => {
     const used = S.ans.map((x) => x.a);
-    return `<p class="q">${esc(S.card[0])}</p><h2>What did ${team(now())} say?</h2>
+    return `<p class="q">${esc(S.card[0])}</p><h2>${alone() ? "Can you see it here?" : `What did ${team(now())} say?`}</h2>${alone() ? `<p>You typed “${esc(S.typed)}”. Tap it if it’s here under another spelling.</p>` : ""}
     <ul class="list">${S.card.slice(1).flat().sort((a, b) => a.localeCompare(b)).map((a) => `<li><button data-do="pick" data-a="${esc(a)}" ${used.includes(a) ? "disabled" : ""}>${esc(a)}</button></li>`).join("")}</ul>
-    <div class="foot two"><button class="big" data-do="off">Right, but not on the list</button><button class="big" data-do="none">Wrong, or nothing</button></div>`;
+    <div class="foot two"><button class="big" data-do="off">Right, but not on the list</button><button class="big" data-do="none">${alone() ? "No, I was wrong" : "Wrong, or nothing"}</button></div>`;
   },
 
   points: () => {
-    const x = S.ans.at(-1), left = S.order.length - S.ans.length;
+    const x = S.ans.at(-1), left = S.order.length - S.ans.length, end = S.i + 1 === S.kinds.length;
     return `<div class="mid"><div class="plate"><small>${x.a ? esc(x.a) : x.a === "" ? "Not on the list" : "No answer"}</small><strong id="up">0</strong></div>
-    <h2 id="word"></h2><p class="lead">${team(x.t)}</p></div>
-    <button class="big" data-do="on">${left ? `Next: ${team(now())}` : "See the scores"}</button><button class="link" data-do="undo">That’s not what we said</button>`;
+    <h2 id="word"></h2>${alone() ? `<div id="after" class="hide">${missed()}</div>` : `<p class="lead">${team(x.t)}</p>`}</div>
+    <button class="big" data-do="on">${left ? `Next: ${team(now())}` : alone() ? end ? "See your score" : "Next question" : "See the scores"}</button>${alone() && !S.typed.trim() ? "" : `<button class="link" data-do="undo">${alone() ? "That’s not what I meant" : "That’s not what we said"}</button>`}`;
   },
 
   table: () => {
@@ -207,17 +273,24 @@ const views = {
     if (can) return `<h2>${team(b.t)} had the best answer</h2><p class="lead">Take ${TAKE} points from:</p>
       <div class="who">${S.teams.map((t, i) => i === b.t ? "" : `<button data-do="take" data-i="${i}" ${t.p ? "" : "disabled"}><span>${team(i)}</span><b>${t.p}</b></button>`).join("")}</div>`;
     const g = gains(); if (S.took) { g[S.took.by] += S.took.n; g[S.took.from] -= S.took.n; }
-    const said = S.ans.map((x) => x.a), top = (kind() === "back" ? S.card[1] : S.card[5]).filter((a) => !said.includes(a));
     return `<h2>${S.took ? `${team(S.took.by)} took ${S.took.n} from ${team(S.took.from)}` : S.i + 1 < S.kinds.length ? "Scores" : "That’s it!"}</h2>${board(g)}
-    ${top.length ? `<p class="missed">Nobody said <b>${top.map(esc).join("</b> or <b>")}</b>. That was ${worth(top[0])}.</p>` : ""}
+    ${missed()}
     <div class="foot"><button class="big" data-do="next">${S.i + 1 < S.kinds.length ? "Next question" : "Who won?"}</button></div>`;
   },
 
   win: () => {
+    if (alone()) {
+      const p = S.teams[0].p, d = S.vs && p - S.vs.s;
+      return `<div class="mid"><h2>${S.vs ? d > 0 ? "You beat your friend!" : d ? "Your friend wins." : "It’s a draw!" : S.record ? "New best!" : "Khalas!"}</h2>
+      <div class="plate"><small><span>EGYPT</span><span>مصر</span></small><strong>${p}</strong></div>
+      <p class="lead">${S.vs ? `Your friend got ${S.vs.s}.` : `Out of ${most()}. Your best is ${S.best}.`}</p></div>
+      <div class="foot modes"><button class="big" data-do="share">Challenge a friend</button><p id="sent" class="lead" role="status"></p>
+      <div class="two"><button class="big" data-do="again">Play again</button><button class="link" data-do="home">Back to start</button></div></div>`;
+    }
     const m = Math.max(...S.teams.map((t) => t.p)), top = S.teams.map((_, i) => i).filter((i) => S.teams[i].p === m);
     return `<div class="mid"><h2>${top.length > 1 ? "It’s a draw!" : "Mabrook!"}</h2>
     <div class="plate"><small><span>EGYPT</span><span>مصر</span></small><b>${top.map(team).join("<br>")}</b></div>${board()}</div>
-    <div class="foot"><button class="big" data-do="start">Play again</button><button class="link" data-do="names">Change partners</button></div>`;
+    <div class="foot"><button class="big" data-do="start">Play again</button><button class="link" data-do="names">Change ${pairs() ? "partners" : "players"}</button></div>`;
   },
 };
 
@@ -240,8 +313,14 @@ function tick() {
   if (!left) {
     beep(160, .9, .35, "sawtooth"); beep(120, .9, .35, "sawtooth");
     try { navigator.vibrate?.(400); } catch {}
-    S.view = "say"; draw();
+    if (alone()) answer(); else { S.view = "say"; draw(); }
   }
+}
+function answer() {
+  const typed = S.typed.trim();
+  if (!typed) return said(null);
+  const a = match(typed, S.card.slice(1).flat());
+  if (a) said(a); else { S.view = "score"; draw(); }
 }
 // The points climb, so nobody knows where they stop.
 function countUp() {
@@ -254,6 +333,7 @@ function countUp() {
       clearInterval(clock);
       document.getElementById("word").textContent = kind() === "back" && grade(a) === 10 ? "Too clever." : WORD[grade(a)];
       document.body.style.setProperty("--c", GLOW[grade(a)]);
+      document.getElementById("after")?.classList.remove("hide");
       if (end) { beep(660, .15, .2, "triangle"); setTimeout(beep, 90, end >= 75 ? 1320 : 880, .4, .25, "triangle"); } else beep(140, .5, .3, "sawtooth");
       return;
     }
@@ -276,10 +356,22 @@ function beep(freq, long, vol = .2, type = "square") {
 let lock;
 const awake = async () => { try { lock ??= await navigator.wakeLock.request("screen"); lock.onrelease = () => { lock = null; }; } catch {} };
 
-const run = () => { S.len = kind() === "fast" ? 12 : 30; S.ends = Date.now() + S.len * 1000; S.view = "think"; draw(); awake(); };
+const run = () => { S.len = kind() === "fast" ? 12 : SECONDS; S.ends = Date.now() + S.len * 1000; S.view = "think"; draw(); awake(); document.getElementById("typed")?.focus(); };
 const said = (a) => { S.ans.push({ t: now(), a }); S.view = "points"; draw(); };
+const pick = (mode) => { S.mode = mode; S.view = "names"; draw(); if (!S.names.length) document.getElementById("name").focus(); };
 const acts = {
-  names() { S.view = "names"; draw(); if (!S.names.length) document.getElementById("name").focus(); },
+  home() { S.view = "home"; draw(); },
+  teams() { pick("teams"); },
+  each() { pick("each"); },
+  alone() { S.mode = "alone"; newGame(); draw(); awake(); },
+  again() { S.vs = null; acts.alone(); },
+  drop_vs() { S.vs = null; draw(); },
+  async share() {
+    const text = `I got ${S.teams[0].p} points in El7a2! Same questions, your turn:`, url = invite(), note = document.getElementById("sent");
+    try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); note.textContent = "Link copied. Send it to them."; } }
+    catch (e) { if (e.name !== "AbortError") note.textContent = url; }
+  },
+  names() { pick(S.mode); },
   drop(el) { S.names = S.names.filter((n) => n !== el.dataset.n); draw(); },
   shuffle() { shuffle(S.names); draw(); },
   start() { newGame(); draw(); awake(); },
@@ -293,28 +385,33 @@ const acts = {
   undo() { S.ans.pop(); S.view = "score"; draw(); },
   on() {
     if (S.ans.length < S.order.length) S.view = "score";
-    else { gains().forEach((g, i) => { S.teams[i].p += g; }); S.view = "table"; }
+    else { gains().forEach((g, i) => { S.teams[i].p += g; }); if (alone()) return acts.next(); S.view = "table"; }
     draw();
   },
   take(el) {
     const from = +el.dataset.i, by = best().t, n = Math.min(TAKE, S.teams[from].p);
     S.teams[from].p -= n; S.teams[by].p += n; S.took = { by, from, n }; beep(900, .1); setTimeout(beep, 80, 300, .4); draw();
   },
-  next() { if (++S.i < S.kinds.length) deal(); else { S.i--; S.view = "win"; beep(523, .5); beep(659, .7); beep(784, .9); } draw(); },
-  end() { S.view = S.teams.some((t) => t.p) ? "win" : "names"; draw(); },
+  next() { if (++S.i < S.kinds.length) deal(); else { S.i--; S.view = "win"; if (alone()) { S.record = S.teams[0].p > S.best; S.best = Math.max(S.best, S.teams[0].p); } beep(523, .5); beep(659, .7); beep(784, .9); } draw(); },
+  end() { S.view = alone() ? "home" : S.teams.some((t) => t.p) ? "win" : "names"; draw(); },
 };
 
 app.addEventListener("click", (e) => { const el = e.target.closest("[data-do]"); if (el && !el.disabled) acts[el.dataset.do](el); });
 app.addEventListener("submit", (e) => {
   e.preventDefault();
+  if (e.target.dataset.form === "answer") { if (S.typed.trim()) answer(); return; }
   const name = document.getElementById("name").value.trim().replace(/\s+/g, " ");
   if (name && S.names.length < 20 && !S.names.some((n) => n.toLowerCase() === name.toLowerCase())) S.names.push(name);
   draw(); document.getElementById("name").focus();
 });
 
+app.addEventListener("input", (e) => { if (e.target.id === "typed") { S.typed = e.target.value; save(); } });
+
 const start = (kept) => {
   try { kept = kept?.view ? kept : JSON.parse(localStorage.getItem(KEY)); } catch { kept = null; }
   if (kept?.view) Object.assign(S, kept);
+  const vs = invited();
+  if (vs) { S.vs = vs; S.view = "home"; try { history.replaceState(null, "", location.pathname); } catch {} }
   draw();
 };
 window.claude?.hot?.snapshot(() => S);
