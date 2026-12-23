@@ -1,15 +1,28 @@
 # El7a2!
 
-A trivia party game on one phone. Play it at https://el7a2.vercel.app
+A live party game for 2 to 20 people, each on their own phone, in teams of two or everyone solo. Play it at https://el7a2.vercel.app
 
-Everyone gets the same open question, like "Name a governorate of Egypt". You have 30 seconds to pick one answer. The rarer it is, the more points: 10, 25, 50, 75 or 100.
+Six rounds, about ten minutes: grab answers before the others do, guess the emojis, type the same thing as your partner, be the last team with an answer, get closest to a number, then a double-points final. After each round the winner takes 50 points from another team. When an answer isn't on the list, everyone else votes on whether it counts.
 
-- **Teams:** 4 to 20 people in pairs. Whisper, agree on one answer, then every team says theirs out loud. Nobody can repeat one; if yours is taken you have 5 seconds to find another. Whoever is behind answers first.
-- **Solo vs friends:** the same, but 2 to 10 people each play for themselves.
-- **Just me:** type your answers and beat your best score. "Challenge a friend" makes a link with the same seven questions.
+There is also a solo game with a daily set of questions and a challenge link, and `one.html`, the first version, which needs only one phone.
 
-A right answer that isn't on the list gets 50 if the table agrees.
+## Run it
 
-Seven questions. In between there are twists: "Take" (the best answer takes 30 points from someone, not when you play alone), "Backwards" (obvious is worth 100), "Hurry" (12 seconds) and a last question worth double.
+```bash
+npm install
+npm run dev
+```
 
-The questions are in `cards.js`: `[question, [10 points], [25], [50], [75], [100]]`. How rare an answer is was judged by hand, not measured. Fonts: Barlow Condensed and Cairo (SIL Open Font License). There is no build step; open `index.html`.
+Then open http://localhost:8790. `node dev.mjs 8790 3` runs three servers that share a slow pretend cache, like the real hosting.
+
+```bash
+npm test
+```
+
+## Where things are
+
+- `engine.js`: every rule, with no clock or network of its own. The server and the solo game both use it.
+- `match.js`: decides whether a typed answer is right. It forgives spelling, Franco numbers and Arabic letters.
+- `server.js`, `api/ws.js`: live rooms. One server owns a room; others pass messages to it through the cache and take over if it stops.
+- `app.js`, `net.js`, `style.css`, `sound.js`: the phone.
+- `cards.js`, `content/`: the questions. `npm run data` builds `data.js` from them. Only add to the end of a list, because challenge links point at positions.

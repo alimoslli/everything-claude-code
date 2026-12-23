@@ -1,0 +1,14 @@
+{
+  "name": "el7a2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "data": "node content/build.mjs",
+    "test": "node tests/rules.mjs && node tests/live.mjs"
+  },
+  "dependencies": {
+    "@vercel/functions": "4.0.8",
+    "ws": "8.18.3"
+  }
+}

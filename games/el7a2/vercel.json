@@ -1,0 +1,8 @@
+{
+  "functions": { "api/ws.js": { "maxDuration": 800 } },
+  "regions": ["fra1"],
+  "headers": [
+    { "source": "/(.*)\\.(js|mjs|css|html)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] },
+    { "source": "/(.*)\\.woff2", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
+  ]
+}

@@ -1,0 +1,97 @@
+/** Real sockets against real servers: one server, a room split over three, a server dying mid-round, phones dropping. */
+import { WebSocket } from 'ws';
+import { pretendCache, site } from '../dev.mjs';
+import { CARDS } from '../data.js';
+const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+let bad = 0;
+const ok = (c, m) => { console.log(c ? '  ok ' : '  BAD', m); if (!c) bad++; };
+const until = async (f, ms = 9000) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return Date.now() - t; await wait(15); } return -1; };
+const start = (c, id) => new Promise((r) => { const w = { dead: false }, own = { get: (k) => (w.dead ? new Promise(() => {}) : c.get(k)), set: (k, v) => (w.dead ? new Promise(() => {}) : c.set(k, v)) }; const s = { ...site(own, id), w }; s.server.listen(0, () => r({ ...s, port: s.server.address().port })); });
+function phone(port, room, i, create = false) {
+  const p = { key: `phone${String(i).padStart(12, '0')}abc`, view: null, errs: [], got: [], port, open(at = p.port) {
+    p.port = at; p.view = null;
+    const ws = p.ws = new WebSocket(`ws://localhost:${at}/api/ws`);
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', room, key: p.key, create })));
+    ws.on('message', (d) => { const m = JSON.parse(d); if (m.t === 'view') p.view = m.view; else { p.got.push(m.t); if (m.error) p.errs.push(m.error); } });
+    ws.on('close', (c) => { p.closed = c; }); ws.on('error', () => {});
+  }, say: (m) => p.ws.send(JSON.stringify(m)) };
+  p.open(); return p;
+}
+async function table(ports, room, n) {
+  const P = [phone(ports[0], room, 0, true)];
+  await until(() => P[0].view);
+  for (let i = 1; i < n; i++) P.push(phone(ports[i % ports.length], room, i));
+  await until(() => P.every((p) => p.view));
+  P.forEach((p, i) => p.say({ t: 'join', name: `P${i}` }));
+  const t = await until(() => P.every((p) => p.view?.me && p.view.teams.flatMap((x) => x.who).filter((w) => w.on).length === n));
+  ok(t >= 0, `${room}: ${n} phones on ${ports.length} server(s) all see each other after ${t} ms`);
+  return P;
+}
+async function toPlay(P) {
+  P[0].say({ t: 'start' });
+  await until(() => P.every((p) => p.view.phase === 'intro'));
+  P.forEach((p) => p.say({ t: 'ready' }));
+  return until(() => P.every((p) => p.view.phase === 'play'));
+}
+const parts = {
+  async one() {
+    const c = pretendCache(), s = await start(c, 'a'), P = await table([s.port], 'ONEB', 8);
+    ok(await toPlay(P) >= 0, 'everyone reaches the first round');
+    const card = CARDS.find((x) => x.q === P[0].view.q.q);
+    const racers = P.slice(0, 6); racers.forEach((p) => p.say({ t: 'say', text: card.a[0].n[0] }));
+    await until(() => P.every((p) => p.view.q.hits.length));
+    await wait(200);
+    ok(P[3].view.q.hits.length === 1, 'the same answer from six phones at once is only given once');
+    const other = phone(s.port, 'ONEB', 50, true); await until(() => other.got.length); ok(other.got[0] === 'taken', 'a code in use is refused'); other.ws.close();
+    const lost = phone(s.port, 'ZZZZ', 51); await until(() => lost.got.length, 3000); ok(lost.got[0] === 'nogame', 'a wrong code says so'); lost.ws.close();
+    P[5].ws.close(); await wait(700); ok(P[0].view.teams.flatMap((t) => t.who).every((w) => w.on), 'a short drop is not shown');
+    P[5].open(); ok(await until(() => P[5].view?.me) >= 0 && P[5].view.me.name === 'P5', 'a phone comes back as the same player');
+    P[6].ws.close(); ok(await until(() => P[0].view.teams.flatMap((t) => t.who).some((w) => !w.on), 8000) >= 0, 'a phone that stays away is shown as gone');
+    for (let i = 0; i < 60; i++) P[1].say({ t: 'say', text: `zzz${i}` }); await wait(300); ok(P[1].ws.readyState === 1 && P[0].view.phase === 'play', 'flooding is ignored');
+    P[2].ws.send('{bad'); P[2].ws.send('[]'); P[2].ws.send('null'); P[2].say({ t: 'say', text: { a: 1 } }); P[2].say({ t: 'vote', i: '__proto__' }); P[2].say({ t: 'sit', c: 'x' }); await wait(200); ok(P[2].ws.readyState === 1, 'nonsense does no harm');
+    P.forEach((p) => p.ws.close());
+  },
+  async split() {
+    const c = pretendCache(), S = await Promise.all(['a', 'b', 'c'].map((x) => start(c, x))), P = await table(S.map((s) => s.port), 'SPLT', 9);
+    const dup = phone(S[1].port, 'SPLT', 77); await until(() => dup.view); dup.say({ t: 'join', name: 'P1' });
+    ok(await until(() => dup.errs.length, 4000) >= 0, `a problem gets back to a phone on another server: ${dup.errs[0]}`); dup.ws.close();
+    ok(await toPlay(P) >= 0, 'all three servers reach the first round');
+    const card = CARDS.find((x) => x.q === P[0].view.q.q), took = [];
+    for (let i = 0; i < 12; i++) { const p = P[i % 9], before = P[0].view.q.hits.length; p.say({ t: 'say', text: card.a[i].n[0] }); took.push(await until(() => P.every((x) => x.view.q.hits.length > before), 4000)); }
+    ok(took.every((t) => t >= 0), `answers reach every phone on every server in ${took.sort((a, b) => a - b)[6]} ms, slowest ${took.at(-1)}`);
+    ok(new Set(P[0].view.q.hits.map((h) => h.a)).size === 12 && P.every((p) => JSON.stringify(p.view.teams.map((t) => t.p)) === JSON.stringify(P[0].view.teams.map((t) => t.p))), 'every phone shows the same points');
+    // The owner's server dies without a word.
+    const total = P[0].view.teams.reduce((a, t) => a + t.p, 0); await wait(1200);
+    const own = S.find((s) => [...s.live.rooms.values()][0]?.own), rest = S.filter((s) => s !== own);
+    own.w.dead = true;
+    P.filter((p) => p.port === own.port).forEach((p, i) => { p.ws.terminate(); p.open(rest[i % 2].port); });
+    const t = await until(() => rest.some((s) => [...s.live.rooms.values()][0]?.own) && P.every((p) => p.view?.me), 15000);
+    ok(t >= 0, `another server takes over after ${t} ms`);
+    await wait(1500);
+    ok(rest.filter((s) => [...s.live.rooms.values()][0]?.own).length === 1, 'exactly one of them runs the game');
+    ok(P[0].view.teams.reduce((a, x) => a + x.p, 0) === total, 'no points were lost');
+    const before = P[4].view.q.hits.length; P[4].say({ t: 'say', text: card.a[15].n[0] }); ok(await until(() => P.every((p) => p.view.q.hits?.length > before), 5000) >= 0, 'the round goes on');
+    P.forEach((p) => p.ws.close());
+  },
+  async leave() {
+    const c = pretendCache(), S = await Promise.all(['a', 'b'].map((x) => start(c, x))), P = await table(S.map((s) => s.port), 'LEAV', 6);
+    // Everyone on the owner's server moves over, as happens when a connection reaches its time limit.
+    P.filter((p) => p.port === S[0].port).forEach((p) => { p.ws.close(); p.open(S[1].port); });
+    const t = await until(() => [...S[1].live.rooms.values()][0]?.own && P.every((p) => p.view?.me), 8000); ok(t >= 0, `the room moves to the other server in ${t} ms`);
+    ok(await toPlay(P) >= 0, 'and the game starts there');
+    P.forEach((p) => p.ws.close()); await wait(400); ok(!S[0].live.rooms.size && !S[1].live.rooms.size, 'an empty room is let go');
+    P[2].open(S[0].port); ok(await until(() => P[2].view?.phase === 'play', 5000) >= 0, 'and can still be opened again');
+    P[2].ws.close();
+  },
+  async full() {
+    const c = pretendCache(), s = await start(c, 'a'), P = await table([s.port], 'FULL', 20);
+    const x = phone(s.port, 'FULL', 90); await until(() => x.view); x.say({ t: 'join', name: 'Late' }); await until(() => x.errs.length); ok(/full/.test(x.errs[0]), 'number 21 is told it is full'); x.ws.close();
+    await toPlay(P); const card = CARDS.find((y) => y.q === P[0].view.q.q); let n = 0; const count = () => { n++; }; P[0].ws.on('message', count);
+    const cpu = process.cpuUsage(), t0 = Date.now(); let i = 0; while (Date.now() - t0 < 6000) { P[i % 20].say({ t: 'say', text: card.a[i % card.a.length].n[0] }); i++; await wait(60); }
+    const u = process.cpuUsage(cpu); ok(true, `20 phones typing for 6 s: ${i} answers, ${n} updates per phone, ${Math.round((u.user + u.system) / 60000)}% of one processor for the server and all phones`);
+    ok(P.every((p) => p.view.q.hits.length === P[0].view.q.hits.length), 'all 20 agree'); P.forEach((p) => p.ws.close());
+  },
+};
+const pick = process.argv[2] ? [process.argv[2]] : Object.keys(parts);
+for (const p of pick) { console.log(p); await parts[p](); }
+process.exit(bad ? 1 : 0);
