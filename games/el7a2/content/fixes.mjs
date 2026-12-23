@@ -42,14 +42,24 @@ export const ADD = {
   62: [["MoneyFellows", "Money Fellows", "ماني فيلوز"], ["Thndr", "Thunder", "ثاندر"], ["Blnk", "بلينك"], ["Raya", "Raya Shop", "راية"], ["2B", "تو بي"]],
   64: [["Cars", "Car", "3arabeyat", "عربيات", "عربية"]],
   67: [["Clothes", "Hodoom", "Hedoom", "هدوم"], ["Flash drive", "Flasha", "USB", "فلاشة"], ["Car cover", "Ghata el 3arabeya", "غطا العربية"], ["Bag", "Shanta", "شنطة"]],
-  69: [["Police", "بوليس", "شرطة", "ظباط", "Zobat", "Officers"]],
+  68: [["Tables", "Tarabezat", "ترابيزات", "طرابيزات"], ["Cigarettes", "Sagayer", "سجاير"]],
+  69: [["Police", "بوليس", "شرطة", "ظباط", "Zobat", "Officers"], ["Airport staff", "Employees", "Staff", "Workers", "Mowazafeen", "موظفين"]],
+  72: [["La Poire", "لابوار"], ["Simonds", "سيموندس"], ["El Omda", "العمدة"], ["Mori Sushi", "موري سوشي"]],
   85: [["Rhodium", "روديوم"], ["Thallium", "ثاليوم"], ["Cerium", "سيريوم"], ["Thulium", "ثوليوم"]],
   88: [["Ski jumping", "قفز بالزلاجات"], ["Hurdles", "حواجز", "قفز الحواجز"], ["Hammer throw", "رمي المطرقة", "رمي المطرقه"]],
-  96: [["Alcohol", "الكحول", "كحول"]],
+  91: [["HTC"], ["Alcatel", "ألكاتيل"], ["Daewoo", "دايو"], ["JVC"], ["Pioneer", "بايونير"]],
+  92: [["Copy", "كوبي"], ["Flash", "فلاش"], ["Galaxy", "جالكسي"], ["Orange", "أورانج"]],
+  93: [["iPad", "آيباد", "Ipad"], ["Mall of Egypt", "مول مصر", "مول أوف إيجيبت"], ["Mall of Arabia", "مول العرب", "مول أوف أرابيا"], ["Elmenus", "المنيوز"], ["LRT", "Light rail", "القطار الكهربائي الخفيف"]],
+  95: [["Crazy Taxi", "كريزي تاكسي"], ["Delta Force", "دلتا فورس"], ["Cars", "كارز"], ["The Getaway"]],
+  96: [["Alcohol", "الكحول", "كحول"], ["Muslin", "موسلين"], ["Alfalfa"]],
+  97: [["Pepsi", "بيبسي"], ["Fine", "فاين"], ["Raid", "ريد"]],
+  98: [["Sus"]],
+  99: [["Grater", "Cheese grater", "Mabshara", "مبشرة"]],
+  101: [["Needle", "Ebra", "إبرة"]],
 };
 export const WRONG = {
   75: COUNTRIES, 76: COUNTRIES, 77: COUNTRIES, 78: COUNTRIES, 80: LANGUAGES, 1: ['Istanbul', 'Tehran', 'Ankara', 'Jeddah', 'Dubai', 'Alexandria', 'Casablanca'], 18: ['Rabat', 'Aqaba', 'Cairo', 'Paris', 'Madrid', 'Lisbon', 'Milan'],
   48: ['Ahmed Fatouh', 'Fatouh'], 49: ['Ahmed Fathy', 'Ahmed Fathi'], 56: ['Cheese', 'Gebna'], 71: ['Cheese', 'Gebna'], 93: ['Vodafone'],
 };
 /** Things around you and players people know by surname. */
-export const INSIDE = new Set([54, 55, 56, 57, 58, 59, 60, 62, 64, 66, 67, 68, 69, 71, 73, 74]);
+export const INSIDE = new Set([54, 55, 56, 57, 58, 59, 60, 62, 64, 66, 67, 68, 69, 70, 71, 73, 74, 86, 90]);

@@ -34,6 +34,11 @@ let extra = {}; try { extra = JSON.parse(readFileSync(at('spellings.json'), 'utf
 each(extra, (i, name, x) => { const a = cards[i].a.find((y) => y.n[0] === name); if (a) a.n = uniq([...a.n, ...x]); });
 for (const [i, names] of Object.entries(OUT)) for (const name of names) { need(i, name); cards[i].a = cards[i].a.filter((x) => x.n[0] !== name); }
 for (const [i, more] of Object.entries(ADD)) for (const n of more) cards[i].a.push({ p: 50, x: 1, n });
+// Football games come with a year.
+const years = (i, name, tag) => { const c = cards[i].a.find((x) => x.n[0] === name); c.n = uniq([...c.n, ...Array.from({ length: 16 }, (_, k) => 1999 + k).flatMap((y) => [`${tag} ${y}`, `${tag} ${String(y).slice(2)}`])]); };
+for (const a of cards[86].a) if (/^(Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto)$/.test(a.n[0])) a.n.push(`Planet ${a.n[0]}`);
+years(95, 'FIFA', 'FIFA'); years(95, 'PES', 'PES');
+for (const i of [76, 78]) { const uk = cards[i].a.find((x) => x.n.some((n) => /^(UK|United Kingdom)$/.test(n))); uk.n = uniq([...uk.n, 'UK', 'United Kingdom', 'Great Britain', 'Britain', 'England']); }
 for (const [i, w] of Object.entries(WRONG)) { const c = cards[i], known = new Set(c.a.flatMap((a) => a.n.map((n) => n.toLowerCase()))); c.w = w.filter((x) => !known.has(x.toLowerCase())); }
 for (const i of INSIDE) cards[i].f = 1;
 const emoji = rounds.emoji.map((e) => ({ e: e.emoji, k: e.kind, n: uniq([e.answer, ...e.also]) }));
