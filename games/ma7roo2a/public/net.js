@@ -89,17 +89,16 @@ export function connect({ code, create, key, on }) {
 
 /** One phone, no signal needed. The game survives a refresh. */
 export function local({ key, seen, fresh, on }) {
-  const SAVE = 'lla:solo';
+  const SAVE = 'm7:solo';
   let state = null;
   let timer = 0;
   try {
     const old = JSON.parse(localStorage.getItem(SAVE) || 'null');
-    if (!fresh && old && old.v === 1 && Date.now() - old.touched < 8 * 3600e3) state = old;
+    if (!fresh && old && old.v === 2 && Date.now() - old.touched < 8 * 3600e3) state = old;
   } catch { /* nothing saved */ }
   if (!state) {
-    state = engine.create(crypto.getRandomValues(new Uint32Array(1))[0], Date.now(), key);
+    state = engine.create(crypto.getRandomValues(new Uint32Array(1))[0], Date.now(), key, true);
     state.seen = engine.mergeSeen(state.seen, seen);
-    state.set.warm = state.seen === engine.mergeSeen('', '');
   }
   const apply = (next) => {
     state = { ...next, touched: Date.now() };
@@ -124,7 +123,7 @@ export function local({ key, seen, fresh, on }) {
 }
 export const savedLocal = () => {
   try {
-    const s = JSON.parse(localStorage.getItem('lla:solo') || 'null');
-    return !!s && s.players?.length > 0 && Date.now() - s.touched < 8 * 3600e3;
+    const s = JSON.parse(localStorage.getItem('m7:solo') || 'null');
+    return !!s && s.v === 2 && !['lobby', 'end'].includes(s.phase) && Date.now() - s.touched < 8 * 3600e3;
   } catch { return false; }
 };

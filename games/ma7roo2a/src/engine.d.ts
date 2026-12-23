@@ -3,7 +3,7 @@ export interface State {
   [k: string]: unknown;
 }
 export const CLOCK: string;
-export function create(seed: number, now: number, hostKey: string): State;
+export function create(seed: number, now: number, hostKey: string, one?: boolean): State;
 export function step(state: State, key: string, msg: Record<string, unknown>, now: number): { state: State; error?: string };
 export function view(state: State, key: string): unknown;
 export function nextWake(state: State): number | null;

@@ -24,5 +24,5 @@ if (!result.success) {
 }
 await cp(resolve(app, "public"), resolve(dist, "client"), { recursive: true });
 // One-phone games run the same rules in the browser.
-for (const f of ["engine.js", "scenes.js"]) await cp(resolve(app, "src", f), resolve(dist, "client", f));
+for (const f of ["engine.js", "cards.js"]) await cp(resolve(app, "src", f), resolve(dist, "client", f));
 console.log("built dist/worker/index.js + dist/client/");

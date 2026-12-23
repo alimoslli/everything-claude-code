@@ -1,1 +1,0 @@
-{ "name": "Lights, Liar, Action!", "short_name": "Liar!", "start_url": "/", "display": "standalone", "background_color": "#f03e23", "theme_color": "#f03e23", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

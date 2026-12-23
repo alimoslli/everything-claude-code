@@ -1,0 +1,453 @@
+import { describe, expect, test } from "vitest";
+import * as g from "../src/engine.js";
+import { PACKS, SPAN } from "../src/cards.js";
+
+const HOST = "host";
+const NAMES = Array.from({ length: 24 }, (_, i) => `Player${i + 1}`);
+/** A room where everybody has a phone. Phone k0 is the host's. */
+function room(n, seed = 7) {
+  let s = g.create(seed, 0, HOST);
+  const keys = [HOST, ...Array.from({ length: n - 1 }, (_, i) => `k${i + 1}`)];
+  const r = {
+    now: 0,
+    keys,
+    get s() { return s; },
+    clock(ms = 0) { r.now += ms; s = g.step(s, g.CLOCK, { t: "tick" }, r.now).state; },
+    online(list) { s = g.step(s, g.CLOCK, { t: "presence", keys: list }, r.now).state; },
+    say(key, m) { const x = g.step(s, key, m, r.now); s = x.state; return x.error; },
+    ok(key, m) { const e = r.say(key, m); if (e) throw new Error(`${key} ${JSON.stringify(m)}: ${e}`); },
+    view: (key) => g.view(s, key),
+    edit(f) { s = structuredClone(s); f(s); },
+  };
+  r.online(keys);
+  keys.forEach((k, i) => r.ok(k, { t: "join", name: NAMES[i] }));
+  return r;
+}
+const teamOf = (r, key) => r.view(key).me.team;
+const up = (r) => r.keys.filter((k) => teamOf(r, k) === r.s.turn.team);
+const rivals = (r) => r.keys.filter((k) => teamOf(r, k) !== r.s.turn.team);
+function burnAll(r, pick = [0, 1, 2]) {
+  for (const k of rivals(r)) for (const i of pick) r.ok(k, { t: "burn", i });
+  r.clock(g.T.burn);
+}
+function toShout(r, pick) {
+  burnAll(r, pick);
+  r.ok(up(r)[0], { t: "go" });
+  r.clock(g.T.count);
+  expect(r.s.phase).toBe("shout");
+}
+
+describe("teams", () => {
+  test("pairs fill up two by two, and shuffle keeps them even", () => {
+    const r = room(8);
+    const sizes = () => r.view(HOST).teams.map((t) => r.s.players.filter((p) => p.team === t.id).length);
+    expect(sizes()).toEqual([2, 2, 2, 2]);
+    r.ok(HOST, { t: "shuffle" });
+    expect(sizes()).toEqual([2, 2, 2, 2]);
+  });
+  test("an odd one out makes a three", () => {
+    const r = room(7);
+    r.ok(HOST, { t: "start" });
+    expect(r.s.order.map((t) => r.s.players.filter((p) => p.team === t).length).sort()).toEqual([2, 2, 3]);
+  });
+  test("two or three people still get two teams", () => {
+    for (const n of [2, 3]) {
+      const r = room(n);
+      r.ok(HOST, { t: "start" });
+      expect(r.s.order).toHaveLength(2);
+    }
+  });
+  test("a thirteenth person turns pairs into four teams", () => {
+    const r = room(13);
+    expect(r.s.set.split).toBe(4);
+    expect(r.view(HOST).note).toMatch(/four teams/);
+    expect(r.say(HOST, { t: "set", split: "pairs" })).toMatch(/up to 12/);
+  });
+  test("two big teams, for people who like it loud", () => {
+    const r = room(9);
+    r.ok(HOST, { t: "set", split: 2 });
+    expect(r.view(HOST).teams).toHaveLength(2);
+    const sizes = r.view(HOST).teams.map((t) => r.s.players.filter((p) => p.team === t.id).length);
+    expect(sizes.sort()).toEqual([4, 5]);
+  });
+  test("moving somebody leaves nobody on their own for long", () => {
+    const r = room(6);
+    const p = r.s.players[0];
+    const other = r.view(HOST).teams.find((t) => t.id !== p.team).id;
+    r.ok(HOST, { t: "team", id: p.id, team: other });
+    r.ok(HOST, { t: "start" });
+    expect(r.s.order.every((t) => r.s.players.filter((x) => x.team === t).length >= 2)).toBe(true);
+  });
+  test("only the host changes the teams, only you change yours", () => {
+    const r = room(6);
+    expect(r.say("k1", { t: "set", split: 2 })).toMatch(/host/);
+    expect(r.say("k1", { t: "team", id: r.s.players[0].id, team: r.s.labels[1] })).toMatch(/not your player/);
+  });
+  test("a name can only be used once, but a lost phone gets its seat back", () => {
+    const r = room(4);
+    r.online([...r.keys, "new"]);
+    expect(r.say("new", { t: "join", name: "player2" })).toMatch(/already playing/);
+    r.online([HOST, "k2", "k3", "new"]);
+    r.ok("new", { t: "join", name: "Player2" });
+    expect(r.s.players).toHaveLength(4);
+    expect(r.view("new").me.ids).toEqual(r.s.players.filter((p) => p.name === "Player2").map((p) => p.id));
+  });
+});
+
+describe("burning", () => {
+  test("the team that is up never sees the card before the clock starts", () => {
+    const r = room(6);
+    r.ok(HOST, { t: "start" });
+    const secret = r.s.turn.card;
+    const check = () => {
+      for (const k of up(r)) {
+        const text = JSON.stringify(r.view(k));
+        expect(text).not.toContain(secret.t);
+        for (const a of secret.a) expect(text).not.toContain(JSON.stringify(a));
+      }
+    };
+    check();
+    burnAll(r);
+    expect(r.s.phase).toBe("ready");
+    check();
+    r.ok(up(r)[0], { t: "go" });
+    check();
+  });
+  test("while shouting they get the topic, but no answers and no warning", () => {
+    const r = room(6);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    const v = r.view(up(r)[0]);
+    expect(v.turn.topic).toBe(r.s.turn.card.t);
+    expect(v.turn.answers).toBeUndefined();
+    expect(JSON.stringify(v)).not.toContain('"hot":true');
+    expect(r.view(rivals(r)[0]).turn.answers.filter((a) => a.hot)).toHaveLength(3);
+  });
+  test("three each, the three most picked burn, first picked wins a tie", () => {
+    const r = room(8);
+    r.ok(HOST, { t: "start" });
+    const [a, b, c] = rivals(r);
+    for (const i of [0, 1, 2]) { r.now += 10; r.ok(a, { t: "burn", i }); }
+    expect(r.say(a, { t: "burn", i: 3 })).toMatch(/Three only/);
+    for (const i of [5, 1, 7]) { r.now += 10; r.ok(b, { t: "burn", i }); }
+    for (const i of [7, 5, 9]) { r.now += 10; r.ok(c, { t: "burn", i }); }
+    r.clock(g.T.burn);
+    // 1, 5 and 7 have two fingers each.
+    expect([...r.s.turn.burned].sort()).toEqual([1, 5, 7]);
+  });
+  test("it moves on as soon as every phone has picked", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    r.clock(g.T.burnMin);
+    for (const k of rivals(r)) for (const i of [0, 1, 2]) r.ok(k, { t: "burn", i });
+    r.clock(g.T.settle);
+    expect(r.s.phase).toBe("ready");
+  });
+  test("nobody picks: three burn anyway, and nobody gets the credit", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    r.clock(g.T.burn);
+    expect(new Set(r.s.turn.burned).size).toBe(3);
+    r.ok(up(r)[0], { t: "go" });
+    r.clock(g.T.count);
+    r.ok(rivals(r)[0], { t: "hit", i: r.s.turn.burned[0] });
+    expect(r.view(HOST).turn.said[0].by).toEqual([]);
+  });
+  test("the team that is up can't burn, tap or swap", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    const k = up(r)[0];
+    r.ok(k, { t: "burn", i: 0 });
+    r.ok(k, { t: "swap" });
+    expect(r.s.turn.picks).toEqual({});
+    expect(r.s.turn.swapped).toBe(false);
+    toShout(r);
+    r.ok(k, { t: "hit", i: 5 });
+    expect(r.s.turn.said).toEqual([]);
+  });
+  test("a bad card can be changed once", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    const first = r.s.turn.card.id;
+    r.ok(rivals(r)[0], { t: "swap" });
+    expect(r.s.turn.card.id).not.toBe(first);
+    expect(r.say(rivals(r)[0], { t: "swap" })).toMatch(/once/);
+  });
+});
+
+describe("shouting", () => {
+  test("a good answer is a point, a burned one takes ten seconds and nothing else", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    const end = r.s.until;
+    const k = rivals(r)[0];
+    r.ok(k, { t: "hit", i: 5 });
+    r.ok(k, { t: "hit", i: 6 });
+    expect(r.s.until).toBe(end);
+    r.ok(k, { t: "hit", i: 0 });
+    expect(r.s.until).toBe(end - g.T.boom);
+    r.clock(g.T.shout);
+    expect(r.view(HOST).turn).toMatchObject({ gain: 2, good: 2, booms: 1 });
+    r.ok(HOST, { t: "next" });
+    expect(Object.values(r.s.score)).toEqual([2]);
+  });
+  test("two phones tapping the same answer count once", () => {
+    const r = room(6);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    const end = r.s.until;
+    const [a, b] = rivals(r);
+    r.ok(a, { t: "hit", i: 1 });
+    r.ok(b, { t: "hit", i: 1 });
+    expect(r.s.turn.said).toHaveLength(1);
+    expect(r.s.until).toBe(end - g.T.boom);
+  });
+  test("a slip can be taken back by the same phone, and the ten seconds come back", () => {
+    const r = room(6);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    const end = r.s.until;
+    const [a, b] = rivals(r);
+    r.ok(a, { t: "hit", i: 1 });
+    expect(r.say(b, { t: "undo" })).toMatch(/Too late/);
+    r.ok(a, { t: "undo" });
+    expect(r.s.turn.said).toEqual([]);
+    expect(r.s.until).toBe(end);
+    r.ok(a, { t: "hit", i: 1 });
+    r.now += g.T.undo + 1;
+    expect(r.say(a, { t: "undo" })).toMatch(/Too late/);
+  });
+  test("a boom with under ten seconds left ends the turn", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    r.clock(g.T.shout - 8000);
+    r.ok(rivals(r)[0], { t: "hit", i: 0 });
+    expect(r.s.phase).toBe("check");
+  });
+  test("all ten said ends it early", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    for (let i = 0; i < 10; i++) r.ok(rivals(r)[0], { t: "hit", i });
+    r.clock(1000);
+    expect(r.s.phase).toBe("check");
+    expect(r.view(HOST).turn.gain).toBe(7);
+  });
+  test("after the bell anybody can fix a missed answer, and it is never counted twice", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    r.clock(g.T.shout);
+    r.ok(up(r)[0], { t: "fix", i: 8, on: true });
+    r.ok(rivals(r)[0], { t: "fix", i: 8, on: true });
+    expect(r.view(HOST).turn.gain).toBe(1);
+    r.ok(rivals(r)[0], { t: "fix", i: 8, on: false });
+    expect(r.view(HOST).turn.gain).toBe(0);
+  });
+  test("a smaller team gets ten seconds more, a level one doesn't", () => {
+    const r = room(5);
+    r.ok(HOST, { t: "set", split: 2 });
+    r.ok(HOST, { t: "start" });
+    const size = (t) => r.s.players.filter((p) => p.team === t).length;
+    const seen = [];
+    while (seen.length < 2) {
+      seen.push([size(r.s.turn.team), r.s.turn.ms]);
+      toShout(r);
+      r.clock(r.s.turn.ms);
+      r.ok(HOST, { t: "next" });
+    }
+    expect(seen.sort()).toEqual([[2, 70000], [3, 60000]]);
+  });
+  test("the last lap is worth double", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    expect(r.s.laps).toBe(4);
+    r.edit((s) => { s.lap = 4; });
+    toShout(r);
+    r.ok(rivals(r)[0], { t: "hit", i: 5 });
+    r.clock(g.T.shout);
+    expect(r.view(HOST).turn.gain).toBe(2);
+  });
+});
+
+describe("a whole game", () => {
+  function play(r) {
+    const cards = [];
+    const turns = {};
+    for (let guard = 0; r.s.phase !== "end" && guard < 60; guard++) {
+      turns[r.s.turn.team] = (turns[r.s.turn.team] || 0) + 1;
+      toShout(r, [3, 4, 5]);
+      cards.push(r.s.turn.card);
+      r.ok(rivals(r)[0], { t: "hit", i: guard % 3 });
+      r.clock(80000);
+      r.ok(HOST, { t: "next" });
+    }
+    return { cards, turns };
+  }
+  test("every team gets the same number of turns, and one lap shares one pack", () => {
+    for (const [n, laps] of [[4, 4], [6, 3], [8, 3], [10, 3], [12, 2]]) {
+      const r = room(n);
+      r.ok(HOST, { t: "start" });
+      const { cards, turns } = play(r);
+      expect(new Set(Object.values(turns))).toEqual(new Set([laps]));
+      expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
+      for (let i = 0; i < cards.length; i += n / 2) expect(new Set(cards.slice(i, i + n / 2).map((c) => c.pack)).size).toBe(1);
+      expect(r.s.phase).toBe("end");
+      expect(r.s.end.winners.length).toBeGreaterThan(0);
+    }
+  });
+  test("the next night skips every card anybody at the table has seen", () => {
+    let seen = "";
+    const met = new Set();
+    let repeats = 0;
+    for (let night = 0; night < 5; night++) {
+      const r = room(6, 100 + night);
+      r.online([...r.keys, "x"]);
+      r.ok("x", { t: "join", name: "Traveller", seen });
+      r.keys.push("x");
+      r.ok(HOST, { t: "start" });
+      for (const c of play(r).cards) { if (met.has(c.id)) repeats++; met.add(c.id); }
+      seen = r.view("x").seen;
+    }
+    expect(repeats).toBe(0);
+  });
+  test("when every card has been seen the game still goes on", () => {
+    const r = room(4);
+    r.edit((s) => { s.seen = `${s.seen.split(".")[0]}.${"ff".repeat((PACKS.length * SPAN) / 8)}`; });
+    r.ok(HOST, { t: "start" });
+    expect(play(r).cards).toHaveLength(8);
+  });
+  test("again goes back to the lobby with the same teams and no score", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    play(r);
+    r.ok(HOST, { t: "again" });
+    expect(r.s.phase).toBe("lobby");
+    expect(r.view("k1").teams.every((t) => t.score === 0)).toBe(true);
+  });
+});
+
+describe("people come and go", () => {
+  test("when every rival phone drops, the host's phone stands in", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    if (teamOf(r, HOST) !== r.s.turn.team) r.edit((s) => { s.at = 1; s.turn.team = s.order.find((t) => t === teamOf(r, HOST)); });
+    r.online(up(r));
+    const v = r.view(HOST);
+    expect(v.turn.judge).toBe(true);
+    expect(v.turn.pass).toBe(r.s.order.find((t) => t !== r.s.turn.team));
+    expect(v.until).toBe(null);
+    for (const i of [0, 1, 2]) r.ok(HOST, { t: "burn", i });
+    r.ok(HOST, { t: "done" });
+    expect(r.s.phase).toBe("ready");
+  });
+  test("they come back, and the clock comes back with them", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    const all = r.keys;
+    r.online(up(r));
+    expect(r.s.until).toBe(null);
+    r.online(all);
+    expect(r.s.until).toBe(r.now + g.T.burn);
+  });
+  test("the host leaves and somebody else can move the game on", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    toShout(r);
+    r.clock(g.T.shout);
+    r.online(["k1", "k2", "k3"]);
+    expect(r.keys.slice(1).filter((k) => r.view(k).me.host)).toHaveLength(1);
+    r.now += 11000;
+    r.ok("k3", { t: "next" });
+    expect(r.s.phase).toBe("burn");
+  });
+  test("a whole team leaves in the middle and the rest play on", () => {
+    const r = room(6);
+    r.ok(HOST, { t: "start" });
+    const gone = r.s.turn.team;
+    for (const p of r.s.players.filter((x) => x.team === gone)) r.ok(HOST, { t: "leave", id: p.id });
+    expect(r.s.order).toHaveLength(2);
+    expect(r.s.turn.team).not.toBe(gone);
+    expect(r.s.phase).toBe("burn");
+    for (const p of r.s.players.filter((x) => x.team === r.s.turn.team)) r.ok(HOST, { t: "leave", id: p.id });
+    expect(r.s.phase).toBe("lobby");
+  });
+  test("a teammate without a phone doesn't let the phone peek", () => {
+    const r = room(4);
+    r.ok("k1", { t: "join", name: "Teta" });
+    r.ok(HOST, { t: "start" });
+    for (const k of up(r)) expect(r.view(k).turn.judge).toBe(false);
+  });
+  test("somebody watching sees no answers", () => {
+    const r = room(4);
+    r.ok(HOST, { t: "start" });
+    r.online([...r.keys, "tv"]);
+    expect(r.view("tv").turn.judge).toBe(false);
+    expect(r.view("tv").turn.answers).toBeUndefined();
+  });
+});
+
+describe("one phone", () => {
+  test("no names, just teams, handed round", () => {
+    let s = g.create(3, 0, "me", true);
+    const go = (m, now = 0) => { const x = g.step(s, "me", m, now); if (x.error) throw new Error(x.error); s = x.state; };
+    s = g.step(s, g.CLOCK, { t: "presence", keys: ["me"] }, 0).state;
+    go({ t: "set", n: 3 });
+    go({ t: "start" });
+    let v = g.view(s, "me");
+    expect(v.teams).toHaveLength(3);
+    expect(v.turn).toMatchObject({ judge: true, team: v.teams[0].id, pass: v.teams[1].id });
+    expect(v.until).toBe(null);
+    expect(g.step(s, "me", { t: "done" }, 0).error).toMatch(/3 first/);
+    for (const i of [0, 1, 2]) go({ t: "burn", i });
+    go({ t: "done" });
+    go({ t: "go" });
+    s = g.step(s, g.CLOCK, { t: "tick" }, g.T.count).state;
+    go({ t: "hit", i: 1 }, g.T.count + 10);
+    expect(g.view(s, "me").turn.said[0].by).toEqual([{ team: v.teams[1].id, name: null }]);
+    expect(s.turn.ms).toBe(g.T.shout);
+  });
+});
+
+describe("nothing breaks it", () => {
+  test("random phones doing random things", () => {
+    const seen = new Set();
+    for (let seed = 1; seed <= 80; seed++) {
+      let x = seed * 7919;
+      const rnd = (n) => { x = (x * 1103515245 + 12345) & 0x7fffffff; return x % n; };
+      const r = room(2 + rnd(18), seed);
+      if (rnd(2)) r.say(HOST, { t: "set", split: 2 + rnd(3) });
+      for (let n = 0; n < 260; n++) {
+        const k = r.keys[rnd(r.keys.length)];
+        const moves = [
+          { t: "start" }, { t: "burn", i: rnd(12) }, { t: "burn", i: rnd(10) }, { t: "go" }, { t: "go" }, { t: "hit", i: rnd(11) }, { t: "hit", i: rnd(10) },
+          { t: "undo" }, { t: "fix", i: rnd(10), on: rnd(2) === 1 }, { t: "next" }, { t: "next" }, { t: "swap" }, { t: "done" }, { t: "again" }, { t: "shuffle" },
+        ];
+        if (!rnd(60)) moves.push(...Array(20).fill({ t: "leave", id: `p${1 + rnd(20)}` }));
+        if (!rnd(90)) moves.push(...Array(20).fill({ t: "stop" }));
+        r.say(rnd(3) ? k : HOST, moves[rnd(moves.length)]);
+        if (!rnd(4)) r.clock(rnd(30000));
+        if (!rnd(12)) r.online(r.keys.filter(() => rnd(4)));
+        seen.add(r.s.phase);
+        const s = r.s;
+        for (const key of r.keys) {
+          const v = JSON.parse(JSON.stringify(r.view(key)));
+          if (v.turn && !v.turn.judge && v.phase !== "check") {
+            expect(v.turn.answers).toBeUndefined();
+            if (v.phase !== "shout") expect(JSON.stringify(v)).not.toContain(JSON.stringify(s.turn.card.a[4]));
+          }
+        }
+        if (s.turn) {
+          expect(s.order).toContain(s.turn.team);
+          expect(s.order[s.at]).toBe(s.turn.team);
+          expect(new Set(s.turn.said.map((h) => h.i)).size).toBe(s.turn.said.length);
+          if (["ready", "count", "shout", "check"].includes(s.phase)) expect(new Set(s.turn.burned).size).toBe(3);
+        }
+        for (const p of s.players) if (s.phase !== "lobby") expect(s.order).toContain(p.team);
+      }
+    }
+    expect([...seen].sort()).toEqual(["burn", "check", "count", "end", "lobby", "ready", "shout"]);
+  }, 60000);
+});
