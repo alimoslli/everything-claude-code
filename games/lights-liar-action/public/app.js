@@ -377,7 +377,7 @@ function endScreen() {
     ${champs.length ? `<div class="cast n${Math.min(6, champs.length)}">${champs.map((p) => tile(p, { expr: 'grin' })).join('')}</div>` : ''}
     <div class="paper">${scores()}</div>
     ${e.awards.length ? `<ul class="awards">${e.awards.map((a) => `<li class="${crewClass(P(a.id).crew)}"><span class="mini">${face(P(a.id).face, 'smug')}</span><span><b>${a.title}: ${esc(P(a.id).name)}</b><small>${esc(a.why)}</small></span></li>`).join('')}</ul>` : ''}
-    ${reels.length ? `<div class="reels"><h3>Tonight’s tape</h3><p class="small">Only on this phone. It’s gone when you close this page.</p>${reels.map((r) => `<div class="reel" data-k="${r.all.url}"><video src="${r.all.url}" data-reel="1" muted playsinline loop preload="metadata" data-a="playreel"></video><button class="btn light slim" data-a="sharereel" data-r="${esc(r.id)}">Save or send</button></div>`).join('')}</div>` : ''}
+    ${reels.length ? `<div class="reels"><h3>Tonight’s tape</h3><p class="small">Only on this phone. It’s gone when you close this page.</p>${reels.map((r) => `<div class="reel" data-k="${r.all.url}"><video src="${r.all.url}#t=0.1" data-reel="1" muted playsinline loop preload="auto" data-a="playreel"></video><button class="btn light slim" data-a="sharereel" data-r="${esc(r.id)}">Save or send</button></div>`).join('')}</div>` : ''}
     <div class="end stack">${view.me.host ? btn('Play again', 'again') : '<p class="center tally">The host can start another</p>'}</div>`, 'reveal');
 }
 
@@ -414,7 +414,7 @@ function sheet() {
     body = `<h2>Settings</h2>
       ${seg('Where are you?', 'seat', [[true, 'Sitting down'], [false, 'Room to move']], s.seat)}
       ${seg('First to', 'goal', [[3, '3 points'], [5, '5 points'], [8, '8 points']], s.goal)}
-      ${seg('Crews', 'crews', [[0, 'Automatic'], [1, 'None'], ...[2, 3, 4].filter((c) => n >= c * 3).map((c) => [c, String(c)])], s.crews)}
+      ${seg('Crews', 'crews', [[0, 'Auto'], [1, 'None'], ...[2, 3, 4].filter((c) => n >= c * 3).map((c) => [c, String(c)])], s.crews)}
       ${seg('Impressions of each other', 'like', [[true, 'On'], [false, 'Off']], s.like)}
       ${seg('Cairo scenes', 'cairo', [[true, 'On'], [false, 'Off']], s.cairo)}
       ${seg('Warm-up scene first', 'warm', [[true, 'On'], [false, 'Off']], s.warm)}

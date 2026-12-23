@@ -204,6 +204,24 @@ describe("one scene", () => {
   });
 });
 
+describe("filming", () => {
+  it("lets someone else film while the camera's owner is on stage", () => {
+    const t = new Table(people(8), { set: { warm: false } });
+    t.ok(0, { t: "start" });
+    const watcher = t.keys.findIndex((_, i) => !t.view(i).turn.mine.length);
+    t.ok(watcher, { t: "cam", on: true });
+    expect(t.view(watcher).cam).toBe("me");
+    expect(t.view((watcher + 1) % 8).cam).toBe(t.s.players[watcher].name);
+    t.play(() => t.wrong());
+    t.ok(0, { t: "next" });
+    expect(t.s.turn.cast).toContain(t.s.players[watcher].id);
+    expect(t.keys.map((_, i) => t.view(i).cam)).toEqual(Array(8).fill(null));
+    t.play(() => t.wrong());
+    t.ok(0, { t: "next" });
+    expect(t.view(watcher).cam).toBe("me");
+  });
+});
+
 describe("points", () => {
   it("gives a point to every crew that is right, the one on stage too", () => {
     const t = new Table(people(9), { set: { warm: false } });

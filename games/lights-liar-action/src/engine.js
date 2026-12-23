@@ -630,6 +630,14 @@ export function step(state, key, msg, now) {
 
 export const nextWake = (s) => s.until;
 
+/** Who is filming. A phone whose owner is on stage sits this one out, so another can step in. */
+function camera(s, dev) {
+  if (!s.cam) return null;
+  const owners = s.players.filter((p) => p.dev === s.cam);
+  if (!s.solitary && s.turn && owners.some((p) => s.turn.cast.includes(p.id))) return null;
+  return s.cam === dev?.id ? "me" : owners[0]?.name ?? "someone";
+}
+
 /** What one phone is allowed to know. */
 export function view(s, key) {
   const dev = deviceOf(s, key);
@@ -647,7 +655,7 @@ export function view(s, key) {
     crews: solo(s) ? [] : crewIds(s).map((c) => ({ id: c, score: s.score[c] || 0 })),
     players: s.players.map((p) => ({ id: p.id, name: p.name, face: p.face, crew: p.crew, on: online(s, p), score: p.score })),
     me: { host: runsIt(s, key), ids },
-    cam: !s.cam ? null : s.cam === dev?.id ? "me" : s.players.find((p) => p.dev === s.cam)?.name ?? "someone",
+    cam: camera(s, dev),
   };
   if (["lobby", "reveal", "end"].includes(s.phase)) out.seen = s.seen;
   if (s.phase === "end") out.end = s.end;
