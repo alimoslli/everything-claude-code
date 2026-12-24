@@ -361,7 +361,7 @@ function backs() {
     const mark = e.dataset.back, x = JSON.parse(mark), put = (o) => { if (e.isConnected && drawn.get(e) === mark) rear.show(e, { ...x, ...o }); };
     drawn.set(e, mark);
     const go = () => { if (x.move !== 'paint' || fx.still()) return put({ t: 1 }); put({ t: 0 }); brush(e, put); };
-    if (document.fonts.check('64px Rakkas', 'اA')) go(); else rear.fonts().then(go);
+    if (document.fonts.check('64px Lalezar', 'اA')) go(); else rear.fonts().then(go);
   }
 }
 /** The old line is crossed out and the new one is painted, once it is on the screen. */
@@ -526,7 +526,8 @@ const on = {
   },
   error(e) { ui.busy = false; tell(e); if (view && !view.me) { quit('name'); } },
   lost() { if (!ui.lost && view) { ui.lost = true; tell('Reconnecting…', true); } },
-  gone(why, again) { forget(); quit('gone'); ui.why = why; ui.again = again; render(); },
+  gone(why, again) { if (again !== 'tab') forget(); // Both tabs share the saved game.
+    quit('gone'); ui.why = why; ui.again = again; render(); },
 };
 async function awake() { if (wake || document.visibilityState !== 'visible') return; try { wake = await navigator.wakeLock?.request('screen'); wake?.addEventListener('release', () => { wake = null; }); } catch { /* not allowed */ } }
 function quit(to) { conn?.stop(); conn = null; view = null; ui.asked = false; ui.sheet = ''; ui.busy = false; ui.picking = false; ui.packs = choose(load('packs', [])); ui.moved = -1; snd.stopBeat(); if (to !== 'name') { ui.code = to === 'gone' ? ui.code : ''; history.replaceState(null, '', '/'); query.delete('g'); } ui.at = to; render(); }
@@ -571,7 +572,7 @@ const acts = {
   async picture() {
     const c = mine(), t = T(c), line = said(T(c).line);
     tell('One second…', true);
-    const blob = await rear.picture({ c: ride_(c), colour: COLOUR[c], ar: line[0], line: line[2], big: t.who.map((w) => w.name).join(' & '), small: num3(t.p), people: t.who.length }, { place: route().n, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) });
+    const blob = await rear.picture({ c: ride_(c), colour: COLOUR[c], ar: line[0], line: line[2], big: t.who.map((w) => w.name).join(' & '), small: num3(t.p), people: t.who.length }, { place: route().n, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }).catch(() => null);
     toast.classList.remove('on');
     if (!blob) return tell('That didn’t work. Take a screenshot!');
     const file = new File([blob], 'el7a2.png', { type: 'image/png' });

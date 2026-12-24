@@ -5,7 +5,7 @@ const cache = (f) => { const m = new Map(); return (x) => { let y = m.get(x); if
 /** ٣ is 3. */
 export const digits = (t) => String(t).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 export const bare = cache((t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1').trim());
-const WORDS = { manchester: 'man', barca: 'barcelona' };
+const WORDS = Object.assign(Object.create(null), { manchester: 'man', barca: 'barcelona' });
 const FILLER = /^(el|al|the|a|an|my|some|of|bank|bridge|kobry|kobri|club|nady|nadi|fc|street|road|share3|shar3|shari3|share|midan|medan|square|river|lake|university|uni|gam3et|gam3a|mall|station|mahatet|ma7atet|compound|village|king|queen|sultan|and|w|we)$/;
 /** The same words in Arabic, when something else follows. */
 const ARABIC_FILLER = /^(شارع|ميدان|نادي|جامعه|كوبري|محطه|مول|بنك|الملك|الملكه|السلطان|كمبوند|قريه) (?=.)/;
@@ -15,12 +15,12 @@ export const sound = cache((t) => {
   const words = bare(t).split(' ').map((w) => WORDS[w] ?? w.replace(/^(el|al)(?=.{3})/, ''));
   const some = words.filter((w) => !FILLER.test(w));
   return (some.length ? some : words).map((w) => (/^\d+$/.test(w) ? w : w.replace(/7/g, 'h').replace(/5/g, 'kh').replace(/8/g, 'gh').replace(/9/g, 's')
-    .replace(/3(?=[aeiou])|(?<=[aeiou])3/g, '').replace(/3/g, 'a').replace(/2/g, '')
+    .replace(/3(?=[aeiou])/g, '').replace(/([aeiou])3/g, '$1').replace(/3/g, 'a').replace(/2/g, '')
     .replace(/ph/g, 'f').replace(/ck|q|c(?![hei])/g, 'k').replace(/ee|ie|ea|y/g, 'i').replace(/ou|oo|w(?=$)/g, 'u').replace(/e/g, 'i').replace(/o/g, 'u')
     .replace(/(.)\1+/g, '$1').replace(/(..)s$/, '$1'))).join(' ');
 });
 const flat = (t) => sound(t).replace(/ /g, '');
-const arabic = cache((t) => String(t).normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+export const arabic = cache((t) => String(t).normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
   .replace(/[٠-٩]/g, digits).replace(/[^\u0621-\u064a0-9]+/g, ' ').trim().replace(ARABIC_FILLER, '').split(' ').map((w) => (w.length > 4 ? w.replace(/^ال/, '') : w)).join(' '));
 
 export function apart(a, b, most = 2) {
@@ -142,7 +142,7 @@ home, house, beit, بيت
 work, shoghl, شغل
 cigarettes, cigarette, sagayer, سجاير`.split('\n').map((l) => l.split(', '));
 /** sleeping is sleep, driving is drive. */
-const stem = (w) => { const m = /^(.*[aeiou].*)ing$/.exec(w); if (m) w = m[1].length > 3 ? m[1].replace(/([^aeiouls])\1$/, '$1') : m[1]; return w.length > 3 ? w.replace(/(?<=[^aeiou])e$/, '') : w; };
+const stem = (w) => { const m = /^(.*[aeiou].*)ing$/.exec(w); if (m) w = m[1].length > 3 ? m[1].replace(/([^aeiouls])\1$/, '$1') : m[1]; return w.length > 3 ? w.replace(/([^aeiou])e$/, '$1') : w; };
 const plain = (t) => (ARABIC.test(t) ? arabic(t) : bare(t).split(' ').map(stem).join(' '));
 const SAME = ONE.flatMap(([to, ...rest]) => [to, ...rest].map((x) => [plain(x), to.replace(/ /g, '')])).sort((x, y) => y[0].length - x[0].length);
 const mean = cache((t) => { let x = ` ${plain(t)} `; for (const [from, to] of SAME) if (x.includes(` ${from} `)) x = x.replaceAll(` ${from} `, ` ${to} `); return x.trim(); });
@@ -156,7 +156,7 @@ const few = new Set([...VAGUE, ...LITTLE].map(sound));
 /** Did two people type the same thing? A bit kinder: "phone charger" is "charger", and "5 minutes" is 5. */
 export function same(a, b) {
   [a, b] = [digits(a), digits(b)];
-  const n = (t) => t.match(/(?<![\p{L}\d])\d+(?![\p{L}\d])/gu)?.join(' ') ?? '', rest = (t) => t.replace(/(?<![\p{L}\d])\d+(?![\p{L}\d])/gu, ' ').trim();
+  const n = (t) => t.match(/[\p{L}\d]+/gu)?.filter((w) => /^\d+$/.test(w)).join(' ') ?? '', rest = (t) => t.replace(/[\p{L}\d]+/gu, (w) => (/^\d+$/.test(w) ? ' ' : w)).trim();
   if (n(a) || n(b)) return n(a) === n(b) && (!rest(a) || !rest(b) || same(rest(a), rest(b))) && (rest(a) + rest(b)).split(/\s+/).length < 5;
   [a, b] = [mean(a), mean(b)];
   const starts = (l, x) => l.startsWith(`${x} `) && LINK.has(l.slice(x.length + 1).split(' ')[0]);

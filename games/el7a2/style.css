@@ -2,8 +2,8 @@
 @font-face{font-family:Plate;font-weight:800;src:url(barlow-800.woff2) format("woff2")}
 @font-face{font-family:Plate;font-weight:600;src:url(cairo-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+FB50-FEFF}
 @font-face{font-family:Plate;font-weight:800;src:url(cairo-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+FB50-FEFF}
-@font-face{font-family:Rakkas;src:url(rakkas-latin.woff2) format('woff2');font-display:swap;unicode-range:U+0000-05FF,U+2000-206F}
-@font-face{font-family:Rakkas;src:url(rakkas-arabic.woff2) format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Lalezar;src:url(lalezar-latin.woff2) format('woff2');font-display:swap;unicode-range:U+0000-05FF,U+2000-206F}
+@font-face{font-family:Lalezar;src:url(lalezar-arabic.woff2) format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
 :root{color-scheme:light;--ink:#16181c;--plate:#f7f7f4;--bg:#49b3f0;--h:100dvh;--t:1}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}

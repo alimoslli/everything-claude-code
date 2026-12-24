@@ -4,7 +4,7 @@
  */
 const INK = '#16181c', CREAM = '#fff4d6', RED = '#d0231a', PLATE = '#f7f7f4';
 const ARAB = /[\u0600-\u06ff]/;
-export const fonts = () => Promise.all(['64px Rakkas', '800 64px Plate', '800 64px Cairo'].map((f) => document.fonts.load(f, 'Aaابت'))).catch(() => {});
+export const fonts = () => Promise.all(['64px Lalezar', '800 64px Plate', '800 64px Cairo'].map((f) => document.fonts.load(f, 'Aaابت'))).catch(() => {});
 function round(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 const fill = (g, c, line = 14) => { g.fillStyle = c; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); } };
 const path = (g, d, c, line) => { const p = new Path2D(d); if (c) { g.fillStyle = c; g.fill(p); } if (line) { g.lineWidth = line; g.strokeStyle = INK; g.lineJoin = g.lineCap = 'round'; g.stroke(p); } };
@@ -23,22 +23,28 @@ function fit(g, text, font, w, h, most, tall = 1.06) {
   g.font = font(28);
   return { size: 28, lines: [text] };
 }
-/** Sign-painter letters, painted from the first to the last: t goes from 0 to 1. Returns where the brush is. */
-function painted(g, text, x, y, w, h, most, t = 1) {
-  const f = (s) => `${s}px Rakkas`, { size, lines } = fit(g, text, f, w, h, most, 1.1), step = size * 1.1, wide = lines.map((l) => g.measureText(l).width), all = wide.reduce((a, b) => a + b, 0);
-  let left = all * t, tip = null;
-  g.save(); g.translate(x, y); g.rotate(-0.045); g.font = f(size); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  lines.forEach((l, i) => {
-    const now = Math.max(0, Math.min(wide[i], left)), cy = (i - (lines.length - 1) / 2) * step, rtl = ARAB.test(l); left -= wide[i];
+/** The painted sign: between the window and the plate, clear of both and of the lights. Nothing painted leaves it. */
+const SIGN = { x: 112, y: 414, w: 776, h: 418, pad: 60 };
+/** The same number of lines, but even ones: no word left alone on the last. */
+function even(g, text, font, w, h, most, tall) {
+  const r = fit(g, text, font, w, h, most, tall); if (r.lines.length < 2) return r;
+  for (let n = w * 0.45; n < w; n += w * 0.03) { const x = fit(g, text, () => font(r.size), n, h, r.size, tall); if (x.size === r.size && x.lines.length === r.lines.length) return x; }
+  return r;
+}
+/** t goes from 0 to 1: the letters appear from the first to the last. Returns where the brush is. */
+function painted(g, main, sub, t = 1) {
+  const w = SIGN.w - SIGN.pad * 2, big = (z) => `${z}px Lalezar, Cairo`, low = (z) => `800 ${z}px Plate`;
+  const M = even(g, main, big, w, sub ? 230 : 320, sub ? 142 : 116, 1.14), B = sub ? even(g, sub, low, w, 108, 54, 1.1) : null;
+  const hm = M.lines.length * M.size * 1.14, hs = B ? B.lines.length * B.size * 1.1 + 12 : 0, top = SIGN.y + (SIGN.h - hm - hs) / 2;
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.font = big(M.size);
+  const wide = M.lines.map((l) => g.measureText(l).width); let left = wide.reduce((x, y) => x + y, 0) * t, tip = null;
+  M.lines.forEach((l, i) => {
+    const now = Math.max(0, Math.min(wide[i], left)), y = top + (i + 0.5) * M.size * 1.14, rtl = ARAB.test(l), x0 = 500 - wide[i] / 2 - 12; left -= wide[i];
     if (now <= 0) return;
-    g.save(); g.direction = rtl ? 'rtl' : 'ltr';
-    g.beginPath(); const x0 = -wide[i] / 2 - 24; g.rect(rtl ? -x0 - now - 48 : x0, cy - step, now + 48, step * 2); g.clip();
-    const d = Math.max(4, size * 0.055);
-    g.lineWidth = d * 2.6; g.strokeStyle = INK; g.strokeText(l, d, cy + d); g.strokeText(l, 0, cy);
-    g.fillStyle = RED; g.fillText(l, d, cy + d); g.lineWidth = d * 0.8; g.strokeStyle = INK; g.strokeText(l, 0, cy); g.fillStyle = CREAM; g.fillText(l, 0, cy);
-    g.restore();
-    if (now < wide[i]) tip = { x: x + (rtl ? -x0 - now - 24 : x0 + now + 24), y: y + cy, size };
+    g.save(); g.direction = rtl ? 'rtl' : 'ltr'; g.beginPath(); g.rect(rtl ? 1000 - x0 - now - 24 : x0, y - M.size, now + 24, M.size * 2); g.clip(); g.fillText(l, 500, y); g.restore();
+    if (now < wide[i]) tip = { x: rtl ? 1000 - x0 - now - 12 : x0 + now + 12, y };
   });
+  if (B) { g.globalAlpha = Math.max(0, Math.min(1, (t - 0.85) / 0.15)); g.direction = 'ltr'; g.font = low(B.size); g.fillStyle = RED; B.lines.forEach((l, i) => g.fillText(l, 500, top + hm + 12 + (i + 0.5) * B.size * 1.1)); }
   g.restore();
   return tip;
 }
@@ -66,8 +72,13 @@ export function paint(g, { c, colour, line, ar = '', big = '', small = '', peopl
   round(g, 150, 188, 700, 196, 40); fill(g, '#2a3038', 14);
   path(g, 'M220 214h120l-90 142h-60z', 'rgba(255,255,255,.13)');
   const n = Math.max(1, Math.min(4, people)); for (let i = 0; i < n; i++) eyes(g, 500 + (i - (n - 1) / 2) * 190, 300, 1, i % 2 ? -0.7 : 0.7);
+  round(g, SIGN.x, SIGN.y, SIGN.w, SIGN.h, 34); fill(g, CREAM, 12);
+  round(g, SIGN.x + 17, SIGN.y + 17, SIGN.w - 34, SIGN.h - 34, 20); g.lineWidth = 6; g.strokeStyle = RED; g.stroke();
   let tip = null;
-  if (old && t <= 0) { painted(g, old, 500, ar ? 560 : 610, 780, 330, 210); if (wiped > 0) { g.lineWidth = 34; g.lineCap = 'round'; g.strokeStyle = shade(colour, 0.94); g.beginPath(); g.moveTo(130, 640); g.lineTo(130 + 740 * wiped, 640 - 60 * wiped); g.stroke(); g.lineWidth = 16; g.strokeStyle = CREAM; g.stroke(); tip = { x: 130 + 740 * wiped, y: 640 - 60 * wiped, size: 150 }; } } else if (ar) { tip = painted(g, ar, 500, 556, 800, 330, 210, t); const s = fit(g, line, (z) => `600 ${z}px Plate`, 780, 100, 58); g.font = `600 ${s.size}px Plate`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; s.lines.forEach((l, i) => g.fillText(l, 500, 772 + (i - (s.lines.length - 1) / 2) * s.size * 1.08)); } else tip = painted(g, line, 500, 612, 800, 390, 210, t);
+  if (old && t <= 0) {
+    painted(g, old, '');
+    if (wiped > 0) { const x = 190 + 620 * wiped, y = 650 - 54 * wiped; g.lineWidth = 26; g.strokeStyle = RED; g.beginPath(); g.moveTo(190, 650); g.lineTo(x, y); g.stroke(); tip = { x, y }; }
+  } else tip = ar ? painted(g, ar, line, t) : painted(g, line, '', t);
   for (const x of [92, 828]) { round(g, x, 872, 80, 60, 12); fill(g, '#ff4a3a', 11); round(g, x, 942, 80, 46, 12); fill(g, '#ffb52b', 11); }
   // The plate
   round(g, 212, 852, 576, 176, 22); fill(g, PLATE, 14);

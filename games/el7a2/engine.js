@@ -5,7 +5,7 @@
  */
 import { CARDS, LINES, PROMPTS, NUMBERS, VERSUS } from './data.js';
 import { PACKS, ROB, choose } from './packs.js';
-import { find, same, within } from './match.js';
+import { apart, arabic, find, same, sound, within } from './match.js';
 
 export const CLOCK = '#clock';
 /** Everybody plays for themselves, so there is a ride for each of them. Teams of two are possible, up to ten of them. */
@@ -69,10 +69,15 @@ const sooner = (s, now, ms) => { if (s.ends - now > ms) s.ends = now + ms; };
 /** Any free ride, so that the first one in is not in the same car every night. The second ten only when the first are gone. */
 const freeColour = (s) => { const taken = new Set(s.players.map((p) => p.t)), some = (a, b) => { const l = []; for (let c = a; c < b; c++) if (!taken.has(c)) l.push(c); return l; }, first = some(0, TEAMS), l = first.length ? first : s.mode === 'each' ? some(TEAMS, COLOURS) : []; return l.length ? l[Math.floor(rand(s) * l.length)] : -1; };
 /** How much the clock still adds. */
-const fast = (s, now, k = kind(s)) => Math.max(0, Math.ceil(FAST[k] * (1 - (now - s.q.from) / s.q.time)));
+const fast = (s, now, k = kind(s)) => Math.min(FAST[k], Math.max(0, Math.ceil(FAST[k] * (1 - (now - s.q.from) / s.q.time))));
 /** How many letters somebody typed, but never more than the longest way to write that answer. Arabic leaves its short vowels out, so there a letter counts for one and a half. */
 const letters = (t) => { const n = [...String(t).normalize('NFKC')].filter((c) => /[\p{L}\p{N}]/u.test(c)).length; return /[\u0600-\u06ff]/.test(t) ? Math.round(n * 1.5) : n; };
-const long = (text, names) => LETTER_PTS * Math.min(letters(text), Math.max(...names.map(letters)));
+/** Counted against the name closest to what was typed, so 'MSA the the the' is worth as much as 'MSA'. */
+const long = (text, names) => {
+  const ar = /[\u0600-\u06ff]/.test(text), key = ar ? arabic : sound, said = key(text);
+  const all = names.filter((n) => /[\u0600-\u06ff]/.test(n) === ar), far = all.map((n) => apart(said, key(n), 99)), near = Math.min(...far);
+  return LETTER_PTS * Math.min(letters(text), Math.max(...(all.length ? all.filter((_, i) => far[i] === near) : names).map(letters)));
+};
 const ZERO = { p: 0, was: 0, robbed: 0, lost: 0, same: 0, off: 0, late: 0, votes: 0, mid: 0 };
 /** Keep one team for every colour somebody sits in. Alone in a car is a team too. */
 function sync(s) {
@@ -445,7 +450,10 @@ export function step(state, key, m, now) {
       s.n += 1;
       return { state: s };
     }
-    if (m.t === 'shift') { if (s.ends) s.ends += m.ms; if (s.q.from) s.q.from += m.ms; return { state: s }; }
+    if (m.t === 'shift') {
+      // A stopped clock has nothing to move: starting it again counts all of that time.
+      if (s.paused) return { state };
+      if (s.ends) s.ends += m.ms; if (s.q.from) s.q.from += m.ms; return { state: s }; }
     tick(s, now);
     s.n += 1;
     return { state: s };
@@ -468,7 +476,7 @@ export function step(state, key, m, now) {
       s.players.push(p);
       if (s.host === null || key === s.maker) s.host = p.id;
       sync(s);
-      if (s.phase !== 'lobby') { const t = team(s, c); if (crew(s, c).length === 1) t.p = t.was = 0; }
+      if (s.phase !== 'lobby') { const t = team(s, c); if (crew(s, c).length === 1) t.p = t.was = 0; if (s.phase === 'end') t.line ??= { k: 'any', x: 0, i: s.road + c }; }
     }
     p.name = name;
     s.n += 1;
@@ -635,7 +643,7 @@ export function view(s, key) {
     if (show) Object.assign(v, { fell: q.fell, dead: !!q.dead, over: at !== 'show' || lastOver(s), off: q.off[me] ?? [], can: !q.dead && q.fell.includes(me) && mayClaim(s, me), missed: all.filter((a, i) => !a.x && !q.ban.includes(i) && !q.hits.some((h) => h.a === i)).slice(0, 8).map((a) => a.n[0]) });
   }
   if (at === 'rob' || at === 'robbed') v.rob = q.rob;
-  if (at === 'end') Object.assign(v, { paint: s.teams.map((t) => ({ c: t.c, k: t.line.k, x: t.line.x, had: t.had ? [t.had.k, t.had.i] : null })), top: Math.max(...s.gears), tape: s.solo ? `${s.plan.map((x, i) => LETTER[x] + s.gears[i]).join('')}.${s.used.map((x) => x.toString(36)).join('.')}` : '' });
+  if (at === 'end') Object.assign(v, { paint: s.teams.map((t) => ({ c: t.c, k: t.line?.k ?? 'any', x: t.line?.x ?? 0, had: t.had ? [t.had.k, t.had.i] : null })), top: Math.max(...s.gears), tape: s.solo ? `${s.plan.map((x, i) => LETTER[x] + s.gears[i]).join('')}.${s.used.map((x) => x.toString(36)).join('.')}` : '' });
   o.q = v;
   return o;
 }

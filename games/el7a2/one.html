@@ -99,6 +99,15 @@ form button{flex:none;width:92px;background:#fff}
 </head>
 <body>
 <main id="app"></main>
+<script>
+// Phones from before 2022 lack these three.
+Array.prototype.at || (Array.prototype.at = function (i) { return this[i < 0 ? this.length + i : i]; });
+window.structuredClone || (window.structuredClone = (x) => JSON.parse(JSON.stringify(x)));
+CanvasRenderingContext2D.prototype.roundRect || (CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+  const [a, b, c, d] = Array.isArray(r) ? r : [r, r, r, r];
+  this.moveTo(x + a, y); this.arcTo(x + w, y, x + w, y + h, b); this.arcTo(x + w, y + h, x, y + h, c); this.arcTo(x, y + h, x, y, d); this.arcTo(x, y, x + w, y, a); this.closePath();
+});
+</script>
 <script src="cards.js"></script>
 <script>
 {
@@ -171,7 +180,7 @@ const now = () => S.order[S.ans.length];
 const bare = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 const sound = (t) => {
   const words = bare(t).split(" ").map((w) => ({ manchester: "man", barca: "barcelona" })[w] ?? w), some = words.filter((w) => !/^(el|al|the|a|an|my|some|bank|bridge|kobry|club|fc|street|road|midan|square|river|lake)$/.test(w));
-  return (some.length ? some : words).map((w) => /^\d+$/.test(w) ? w : w.replace(/7/g, "h").replace(/5/g, "kh").replace(/8/g, "gh").replace(/9/g, "s").replace(/3(?=[aeiou])|(?<=[aeiou])3/g, "").replace(/3/g, "a").replace(/2/g, "")
+  return (some.length ? some : words).map((w) => /^\d+$/.test(w) ? w : w.replace(/7/g, "h").replace(/5/g, "kh").replace(/8/g, "gh").replace(/9/g, "s").replace(/3(?=[aeiou])/g, "").replace(/([aeiou])3/g, "$1").replace(/3/g, "a").replace(/2/g, "")
     .replace(/ph/g, "f").replace(/ck|q|c(?![hei])/g, "k").replace(/ee|ie|ea|y/g, "i").replace(/ou|oo|w(?=$)/g, "u").replace(/e/g, "i").replace(/o/g, "u").replace(/(.)\1+/g, "$1").replace(/(..)s$/, "$1")).join(" ");
 };
 const apart = (a, b) => {

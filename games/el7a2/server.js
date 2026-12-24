@@ -173,7 +173,8 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
   const tell = (r, now) => { r.tell = false; r.told = now; for (const [key, ws] of r.socks) send(ws, { t: 'view', now, view: engine.view(r.state, key) }); };
   function run() {
     const now = Date.now();
-    for (const r of rooms.values()) {
+    // One room in trouble must never take the others down with it.
+    for (const r of rooms.values()) try {
       if (!r.state || r.claiming) continue;
       for (const [key, ws] of r.socks) if (now - ws.heard > SILENT) { ws.terminate(); left(r, key, ws); }
       if (now - r.state.touched > IDLE) { for (const ws of r.socks.values()) ws.close(4000, 'idle'); r.socks.clear(); close(r); continue; }
@@ -202,7 +203,7 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
         }
       }
       if (r.tell && now - r.told > 70) tell(r, now);
-    }
+    } catch (e) { if (now - (r.cried ?? 0) > 5000) { r.cried = now; console.error('room', r.code, e.stack); } }
     if (!rooms.size) { clearInterval(loop); loop = 0; }
   }
   function left(r, key, ws) {
@@ -252,7 +253,7 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
       if (busy || r) return;
       if (typeof m.room !== 'string' || typeof m.key !== 'string' || !/^[A-Z]{4}$/.test(m.room) || !/^[a-z0-9]{16,40}$/.test(m.key)) return ws.close(1008, 'bad hello');
       // An old page from before an update: a refresh brings the new one.
-      if (m.v !== VERSION) return send(ws, { t: m.v ? 'old' : 'nogame' });
+      if (m.v !== VERSION) { if (!m.v) send(ws, { t: 'error', error: 'The game was updated. Refresh this page!' }); return send(ws, { t: m.v ? 'old' : 'nogame' }); }
       if (rooms.size >= ROOMS) return ws.close(1013, 'busy');
       busy = true;
       const got = await open(m.room, m.key, m.create === true);

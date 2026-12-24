@@ -48,7 +48,7 @@ export function connect({ code, create, key, on }) {
     };
     mine.onclose = (e) => {
       if (mine !== ws) return;
-      if (e.code === 4001) { stop(); return on.gone('This game is open in another tab.'); }
+      if (e.code === 4001) { stop(); return on.gone('This game is open in another tab.', 'tab'); }
       if (e.code === 4000) { stop(); return on.gone('Nobody played for a while, so the game was paused.', true); }
       lost();
     };

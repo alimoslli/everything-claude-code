@@ -14,6 +14,15 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 <script>
+// Phones from before 2022 lack these three.
+Array.prototype.at || (Array.prototype.at = function (i) { return this[i < 0 ? this.length + i : i]; });
+window.structuredClone || (window.structuredClone = (x) => JSON.parse(JSON.stringify(x)));
+CanvasRenderingContext2D.prototype.roundRect || (CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+  const [a, b, c, d] = Array.isArray(r) ? r : [r, r, r, r];
+  this.moveTo(x + a, y); this.arcTo(x + w, y, x + w, y + h, b); this.arcTo(x + w, y + h, x, y + h, c); this.arcTo(x, y + h, x, y, d); this.arcTo(x, y, x + w, y, a); this.closePath();
+});
+</script>
+<script>
 // Challenge links from the first version still open the first version.
 { const p = new URLSearchParams(location.search); if (p.has('s') && p.has('k')) location.replace('one.html' + location.search); }
 </script>
