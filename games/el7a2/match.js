@@ -97,6 +97,20 @@ export function find(typed, answers, { wrong, inside, whole } = {}) {
   return -1;
 }
 
+/**
+ * The missing word of a line. Somebody in a hurry may type the whole line, or the last few words
+ * of it, so words from the line in front of the answer are ignored. 0 is right, -3 is only a part of it.
+ */
+export function within(typed, line) {
+  const words = String(typed).trim().split(/\s+/), got = find(typed, [line.n], { whole: true });
+  if (got === 0 || words.length < 2) return got;
+  const norm = (w) => (ARABIC.test(w) ? arabic(w) : sound(w)), known = new Set(`${line.q} ${line.ar ?? ''}`.split(/[\s_]+/).filter(Boolean).map(norm));
+  for (let i = 1; i < words.length && known.has(norm(words[i - 1])); i++) if (find(words.slice(i).join(' '), [line.n], { whole: true }) === 0) return 0;
+  // The gap can be in the middle, with the rest of the line typed after it.
+  for (let i = words.length - 1; i > 0 && known.has(norm(words[i])); i--) for (let j = 0; j < i && (!j || known.has(norm(words[j - 1]))); j++) if (find(words.slice(j, i).join(' '), [line.n], { whole: true }) === 0) return 0;
+  return got;
+}
+
 /** Friends mix English, Franco and Arabic. These are one word each. */
 const ONE = `ac, a c, air con, aircon, air condition, air conditioner, air conditioning, takyeef, takeef, تكييف
 tv, television, telly, telefezyon, تلفزيون, تليفزيون

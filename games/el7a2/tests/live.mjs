@@ -11,7 +11,7 @@ function phone(port, room, i, create = false) {
   const p = { key: `phone${String(i).padStart(12, '0')}abc`, view: null, errs: [], got: [], port, open(at = p.port) {
     p.port = at; p.view = null;
     const ws = p.ws = new WebSocket(`ws://localhost:${at}/api/ws`);
-    ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', room, key: p.key, create })));
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', room, key: p.key, create, v: 4 })));
     ws.on('message', (d) => { const m = JSON.parse(d); if (m.t === 'view') p.view = m.view; else { p.got.push(m.t); if (m.error) p.errs.push(m.error); } });
     ws.on('close', (c) => { p.closed = c; }); ws.on('error', () => {});
   }, say: (m) => p.ws.send(JSON.stringify(m)) };

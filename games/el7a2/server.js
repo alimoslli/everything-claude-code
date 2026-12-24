@@ -16,11 +16,13 @@ import * as engine from './engine.js';
 const TTL = 2 * 3600, STALE = 2 * 3600e3, IDLE = 20 * 60e3;
 const DEAD = 6000, BEAT = 2000, GRACE = 5000, SILENT = 20000;
 const SLOTS = 4, SOCKETS = 24, ROOMS = 300, RATE = 15;
+/** A page and a server that play by different rules cannot share a game. */
+const VERSION = engine.create(0, 0, '').v;
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () => true, keep = (p) => p }) {
   const rooms = new Map();
-  const wss = new WebSocketServer({ server: http, maxPayload: 2048, verifyClient: ({ req }) => origin(req) });
+  const wss = new WebSocketServer({ server: http, maxPayload: 32768, verifyClient: ({ req }) => origin(req) });
   const put = (k, v) => cache.set(k, v, { ttl: TTL }).catch((e) => console.error('cache write', e.message));
   const get = (k) => cache.get(k).catch(() => null);
   const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
@@ -37,7 +39,7 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
       // The room may be a moment old and not here yet.
       for (let i = 0; !rec && !create && i < 4; i++) { await wait(180); rec = await get(`r:${code}`); }
       const now = Date.now();
-      if (rec && rec.state?.v !== engine.create(0, 0, '').v) rec = null;
+      if (rec && rec.state?.v !== VERSION) rec = null;
       if (create && rec && now - rec.state.touched < STALE && rec.state.maker !== key) { out = 'taken'; return; }
       if (!rec) {
         if (!create) { out = 'nogame'; return; }
@@ -249,6 +251,8 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
       }
       if (busy || r) return;
       if (typeof m.room !== 'string' || typeof m.key !== 'string' || !/^[A-Z]{4}$/.test(m.room) || !/^[a-z0-9]{16,40}$/.test(m.key)) return ws.close(1008, 'bad hello');
+      // An old page from before an update: a refresh brings the new one.
+      if (m.v !== VERSION) return send(ws, { t: m.v ? 'old' : 'nogame' });
       if (rooms.size >= ROOMS) return ws.close(1013, 'busy');
       busy = true;
       const got = await open(m.room, m.key, m.create === true);

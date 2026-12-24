@@ -14,6 +14,7 @@ const tag = createHash('sha256').update(solo).digest('hex').slice(0, 10);
 const bundled = (await build({ ...base, entryPoints: ['app.js'], plugins: [{ name: 'solo', setup: (b) => b.onResolve({ filter: /engine\.js$/ }, () => ({ path: `./solo.js?v=${tag}`, external: true })) }] })).outputFiles[0].text;
 // Some browsers remember a failed download for good, so the second try asks under a new name.
 const app = once(bundled, `import("./solo.js?v=${tag}")`, `import("./solo.js?v=${tag}").catch(()=>import("./solo.js?v=${tag}&t="+Date.now()))`);
+if (/(^|[;}])import[^(]{0,80}solo\.js/.test(app)) throw new Error('the first page waits for all the questions');
 if (/<\/script/i.test(app)) throw new Error('the page script is not right');
 
 let css = (await build({ ...base, entryPoints: ['style.css'], loader: { '.woff2': 'dataurl' } })).outputFiles[0].text;

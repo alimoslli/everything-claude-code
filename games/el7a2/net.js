@@ -1,5 +1,7 @@
 /** Two ways to run a game with the same shape: a live room, or this phone alone. */
 const LETTERS = 'BCDFGHJKLMNPRSTVWXZ';
+/** The same number as in engine.js. The server sends an older page away to refresh. */
+export const VERSION = 4;
 const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => LETTERS[n % LETTERS.length]).join('');
 
 /** A room on the server. Reconnects by itself for as long as you stay. */
@@ -16,7 +18,7 @@ export function connect({ code, create, key, on }) {
     retry = setTimeout(() => { if (mine === ws && mine.readyState === 0) lost(); }, 8000);
     mine.onopen = () => {
       heard = Date.now();
-      mine.send(JSON.stringify({ t: 'hello', room: code, key, create: making }));
+      mine.send(JSON.stringify({ t: 'hello', room: code, key, create: making, v: VERSION }));
       clearInterval(ping);
       ping = setInterval(() => {
         // A phone that changed network can hold a dead line for minutes.
@@ -32,6 +34,7 @@ export function connect({ code, create, key, on }) {
       if (e.data === '__pong') { const t = pings.shift(); if (up && t) sent = sent.filter((x) => x.at > t); return; }
       const m = JSON.parse(e.data);
       if (m.t === 'taken') { code = newCode(); return lost(true); }
+      if (m.t === 'old') { stop(); if (!fresher()) on.gone('The game was updated. Close this page and open the link again.'); return; }
       if (m.t === 'nogame') { stop(); return on.gone('There is no game with that code. Check it with your friends.'); }
       if (m.t === 'full') { stop(); return on.gone('That game is full.'); }
       if (m.t === 'error') return on.error(m.error);
@@ -65,11 +68,14 @@ export function connect({ code, create, key, on }) {
   // The host sometimes wants to check a busy Wi-Fi before it lets lines through. Only a fresh page can pass that.
   async function blocked() {
     try {
-      const last = Number(sessionStorage.getItem('checked') ?? 0);
-      if (Date.now() - last < 60e3 || (await fetch('/', { cache: 'no-store' })).status !== 403 || shut) return;
-      sessionStorage.setItem('checked', Date.now());
-      location.reload();
+      if ((await fetch('/', { cache: 'no-store' })).status === 403 && !shut) fresher();
     } catch { /* no signal at all: keep trying */ }
+  }
+  /** Load the page again, once a minute at most. */
+  function fresher() {
+    try { if (Date.now() - Number(sessionStorage.getItem('checked') ?? 0) < 60e3) return false; sessionStorage.setItem('checked', Date.now()); } catch { return false; }
+    location.reload();
+    return true;
   }
   function stop() {
     shut = true;
@@ -113,11 +119,11 @@ export function connect({ code, create, key, on }) {
 }
 
 /** Alone: the same rules, on this phone. */
-export async function local({ key, name, seed, picks, seen, on }) {
+export async function local({ key, name, tape, seen, gear, packs, on }) {
   let engine;
   try { engine = await import('./engine.js'); } catch { on.error('No signal. Check your internet and try again.'); return null; }
   let timer = 0, off = false;
-  let state = engine.create(seed ?? crypto.getRandomValues(new Uint32Array(1))[0], Date.now(), key, { solo: true });
+  let state = engine.create(crypto.getRandomValues(new Uint32Array(1))[0], Date.now(), key, { solo: true });
   const apply = (next) => {
     if (off) return;
     state = next;
@@ -136,6 +142,6 @@ export async function local({ key, name, seed, picks, seen, on }) {
   let last = Date.now();
   const watch = setInterval(() => { const now = Date.now(); if (now - last > 4000 && state.ends) apply(engine.step(state, engine.CLOCK, { t: 'shift', ms: now - last }, now).state); last = now; }, 1000);
   state = engine.step(state, key, { t: 'join', name }, Date.now()).state;
-  send({ t: 'start', seen, picks });
+  send({ t: 'start', seen, tape, gear, packs });
   return { send, stop() { off = true; clearTimeout(timer); clearInterval(watch); } };
 }

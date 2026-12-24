@@ -1,0 +1,81 @@
+/** Painted on the backs: [Arabic, Franco, what it means]. Things Egyptians really say, nothing made up here. cars: one list for each vehicle. */
+export const SAY = {
+  cars: [
+    [["زحمة يا دنيا زحمة","Za7ma ya donia za7ma","Traffic. The whole world is traffic"],["العداد عطلان","El 3addad 3atlan","The meter’s broken"]],
+    [["يا تهدي يا تعدي","Ya tehady ya te3ady","Slow down or overtake"],["يا ناس يا شر كفاية قر","Ya nas ya sharr, kefaya 2arr","People, please. Enough envy"]],
+    [["التقل صنعة","El to2l san3a","Playing it cool is an art"],["اتقل تاخد حاجة نضيفة","Et2al, takhod 7aga nedeefa","Wait. You’ll get something good"]],
+    [["طير إنت","Teer enta","Off you fly"],["أنا في السكة","Ana fel sekka","I’m on my way"]],
+    [["الحقني لو شاطر","El7a2ny law shater","Catch me if you’re any good"],["مفيش صاحب يتصاحب","Mafeesh sa7eb yetsa7eb","No friend is worth it"]],
+    [["عقبالكم","3o2balkom","You’re next"],["اتمخطري يا حلوة","Etmakhtary ya 7elwa","Take your time, beautiful"]],
+    [["حاسب السخن","7aseb el sokhn","Watch out, hot"],["على راسي من فوق","3ala rasy men foo2","On top of my head. With pleasure"]],
+    [["سيري يا نورماندي تو","Seery ya Normandy Two","Sail on, Normandy 2"],["البحر بيضحك ليه","El ba7r beyed7ak leeh","What’s the sea laughing at?"]],
+    [["اللي مالوش قديم مالوش جديد","Elly malosh adeem malosh gedeed","No old friends, no new ones"],["أي حاجة قديمة","Ay 7aga adeema","Any old thing"]],
+    [["بابا ما يعرفش","Baba maye3rafsh","Dad doesn’t know"],["مش بتاعتي","Mesh beta3ty","It’s not mine"]],
+  ],
+  win: [
+    ["إحنا اللي دهنا الهوا دوكو","E7na elly dahanna el hawa doko","We spray-painted the air"],
+    ["ليس لنا فروع أخرى","Laysa lana foroo3 okhra","We have no other branches"],
+    ["يا أرض اتهدي ما عليكي قدي","Ya ard ethaddy, ma 3aleiky addy","Shake, earth. Nobody’s like me"],
+    ["متعودة دايماً","Met3awweda, dayman","She’s used to it. Always"],
+    ["اللي تغلب به العب به","Elly teghleb beh el3ab beh","If it wins, keep playing it"],
+  ],
+  lose: [
+    ["خيرها في غيرها","Kheirha fe 8eirha","Better luck next time"],
+    ["ملحوقة","Mal7oo2a","There’s still time"],
+    ["الجايات أكتر من الرايحات","El gayyat aktar mel ray7at","More to come than what’s gone"],
+    ["آه لو لعبت يا زهر","Ah law le3ebt ya zahr","Ah, if the dice would just play"],
+    ["كل تأخيرة وفيها خيرة","Kol ta2kheera w feeha kheera","It’s good to be late. They say"],
+  ],
+  took: [
+    ["الشكك ممنوع والزعل مرفوع","El shokok mamnoo3 wel za3al marfoo3","No credit. No hard feelings"],
+    ["أحلى من الشرف مفيش","A7la mel sharaf mafeesh","Nothing beats honour"],
+    ["البضاعة المباعة لا ترد","El beda3a el moba3a la torad","Goods sold can’t be returned"],
+    ["اللي مش عاجبه يشرب من البحر","Elly mesh 3agbo yeshrab mel ba7r","Don’t like it? Go drink the sea"],
+  ],
+  robbed: [
+    ["الكويس بيتكيس","El kwayes beyetkayyes","Nice people get played"],
+    ["مش خسارة فيك","Mesh khosara feek","Keep it. You’re worth it"],
+    ["جت سليمة","Gat saleema","Could have been worse"],
+    ["الحلو ما يكملش","El 7elw mayekmalsh","Good things never last"],
+  ],
+  comeback: [
+    ["زي القطط بسبع أرواح","Zay el 2otat, besaba3 arwa7","Like cats. Seven lives"],
+    ["ياما تحت السواهي دواهي","Yama ta7t el sawahy dawahy","Watch the quiet ones"],
+    ["فينك من زمان","Feinak men zaman","Where have you been all this time?"],
+  ],
+  rare: [
+    ["جاب الديب من ديله","Gab el deeb men deelo","Caught the wolf by its tail"],
+    ["دماغ توزن بلد","Dema8 tewzen balad","A brain that weighs as much as a town"],
+    ["جبت التايهة","Gebt el tayha","You found the lost one"],
+  ],
+  vote: [
+    ["خدوهم بالصوت","Khodoohom bel sot","Be louder and you win"],
+    ["كلمتي لا يمكن تنزل الأرض","Kelmety la yomken tenzel el ard","My word never touches the ground"],
+    ["بياكل بعقلك حلاوة","Beyakol be 3a2lak 7alawa","Could sell you your own car"],
+  ],
+  match: [
+    ["فولة واتقسمت نصين","Foola w et2asamet nosein","One bean, two halves"],
+    ["القلوب عند بعضها","El 2oloob 3and ba3daha","Our hearts were in the same place"],
+  ],
+  slow: [
+    ["فات الميعاد","Fat el ma3ad","Too late now"],
+    ["لا تسرع يا بابا نحن في انتظارك","La tosre3 ya baba, na7no fe entezarak","Don’t speed, Daddy. We’re waiting"],
+    ["اللي سبق أكل النبق","Elly saba2 akal el nab2","First come, first fed"],
+  ],
+  wrong: [
+    ["العلم لا يكيل بالبتنجان","El 3elm la yokayyal bel betengan","Knowledge isn’t measured in eggplants"],
+    ["سمك لبن تمر هندي","Samak, laban, tamr hendy","Fish, milk, tamarind: a total mess"],
+    ["جه يكحلها عماها","Geh yeka77alha 3amaha","Tried to fix it. Made it worse"],
+  ],
+  any: [
+    ["ماشي جنب الحيط","Mashy gamb el 7eit","Staying close to the wall, out of trouble"],
+    ["كبر دماغك","Kabbar dema8ak","Let it go"],
+    ["كان فاضل تكة","Kan fadel takka","So close"],
+    ["زي الفل","Zay el foll","Everything’s great"],
+    ["الدنيا ريشة في هوا","El donia reesha fe hawa","Life’s a feather in the wind"],
+    ["وأنا مالي","Wana maly","What’s it got to do with me?"],
+    ["خليك في حالك","Khaleek fe 7alak","Mind your own business"],
+    ["بص قدامك","Boss oddamak","Eyes on the road"],
+    ["ماشية معايا حلاوة","Mashya ma3aya 7alawa","It’s all going my way"],
+  ],
+};
