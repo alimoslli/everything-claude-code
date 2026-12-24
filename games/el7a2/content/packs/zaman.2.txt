@@ -53,7 +53,7 @@ LINE2 Avatar: The Last Airbender | Everything changed when the Fire Nation ___ |
 LINE2 Ad, Melody Aflam | Aflam 3araby, omm el ___ | أفلام عربي، أم ___ | agnaby ; agnabi ; agnabee ; 2agnaby ; ajnabi ; foreign ; الأجنبي ; أجنبي
 LINE2 Choosing who starts | 7ady bady, seedy Mo7ammed el ___ | حادي بادي، سيدي محمد ___ | boghdady ; baghdady ; bo8dady ; ba8dady ; boghdadi ; البغدادي ; بغدادي
 LINE2 Exam paper | Ekhtar el egaba el sa7ee7a memma bein el ___ | اختر الإجابة الصحيحة مما بين ___ | 2awsein ; awsein ; qawsein ; 2osein ; qawsain ; 2aqwas ; a2was ; brackets ; القوسين ; قوسين ; الأقواس ; اقواس
-LINE2 Team Rocket, Pokemon | Prepare for trouble! And make it ___! | | double ; dubble
+LINE2 The bad guys in Pokemon | Prepare for trouble! And make it ___! | | double ; dubble
 LINE2 Powerpuff Girls | Sugar, ___, and everything nice | | spice ; spices
 LINE2 The red PS2 screen | Please insert a PlayStation or PlayStation 2 format ___ | | disc ; disk ; cd
 
