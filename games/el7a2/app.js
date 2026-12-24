@@ -67,7 +67,7 @@ let view = null, conn = null, offset = 0, wake = null;
 const now = () => Date.now() + offset;
 
 /* ---------- small pieces ---------- */
-const btn = (label, act, { cls = 'big', off = false, k = act, ...data } = {}) => `<button type="button" class="${cls}" data-k="${k}" data-act="${act}"${Object.entries(data).map(([a, b]) => ` data-${a}="${esc(b)}"`).join('')}${off ? ' disabled' : ''}>${label}</button>`;
+const btn = (label, act, { cls = 'big', off = false, k = act, ...data } = {}) => `<button type="button" class="${cls}" data-k="${esc(k)}" data-act="${act}"${Object.entries(data).map(([a, b]) => ` data-${a}="${esc(b)}"`).join('')}${off ? ' disabled' : ''}>${label}</button>`;
 const T = (c) => view.teams.find((t) => t.c === c);
 const names = (c) => { const t = T(c); return t ? t.who.map((w) => `<bdi${w.on ? '' : ' class="off"'}>${esc(w.name)}</bdi>`).join(' &amp; ') || 'Nobody' : 'Nobody'; };
 const tag = (c, extra = '', cls = '') => `<span class="tag ${cls}" style="--c:${COLOUR[c]}"><span>${names(c)}</span>${extra}</span>`;
@@ -117,7 +117,7 @@ const chosen = (a) => (!a.length ? 'Everything' : a.length < 3 ? a.map((i) => PA
 const picker = () => {
   const now_ = ui.packs;
   return `<h2>Pick your packs</h2>${btn('<span><b>Everything</b>A bit of every pack</span>', 'every', { cls: `pack all${now_.length ? '' : ' on'}` })}
-    ${GROUPS.map((g, n) => { const mine_ = PACKS.map((_, i) => i).filter((i) => PACKS[i].g === n), full = now_.length && mine_.every((i) => now_.includes(i)); return `<div class="row"><h3>${g}</h3>${btn(full ? 'None of these' : 'All of these', 'group', { cls: 'link', k: `g${n}`, n })}</div>
+    ${GROUPS.map((g, n) => { const mine_ = PACKS.map((_, i) => i).filter((i) => PACKS[i].g === n), full = now_.length && mine_.every((i) => now_.includes(i)); return `<div class="row"><h3>${g}</h3>${btn(full ? 'None of these' : 'All of these', 'group', { cls: 'link', k: `g${n}`, group: n })}</div>
     <div class="packs g${n}">${mine_.map((i) => btn(`<span><b>${PACKS[i].n}</b>${PACKS[i].s}</span>`, 'pack', { cls: `pack${now_.includes(i) ? ' on' : ''}`, k: `p${i}`, i })).join('')}</div>`; }).join('')}
     <div class="foot">${btn(`Done: ${chosen(now_)}`, 'picked')}</div>`.replace(/class="(pack[^"]*)"/g, (_, c) => `class="${c}" aria-pressed="${/ on$/.test(c)}"`);
 };
@@ -162,9 +162,9 @@ function lobby() {
     ${!pairs && me && empty.length ? `<div class="garage"><p><b>Change your car</b></p><div>${empty.map((c) => btn(car(c, 'sleep'), 'sit', { cls: 'spare', k: `e${c}`, c, 'aria-label': 0 }).replace(' data-aria-label="0"', ` aria-label="${NAMES[ride_(c)]}"`)).join('')}</div></div>` : ''}
     <ul class="seats bays">${view.teams.map((t) => { const us = t.c === me?.c; return `<li data-k="t${t.c}">${btn(`<span class="car" data-c="${t.c}">${car(t.c, t.who.some((w) => w.on) ? '' : 'sleep')}</span><span>${names(t.c)}<small>${pairs && t.who.length === 1 ? 'needs a partner' : us ? 'tap to honk' : NAMES[ride_(t.c)]}</small></span>`, us ? 'honk' : 'sit', { cls: `pick seat${us ? ' on' : ''}`, k: `s${t.c}`, c: t.c, off: !pairs && !us }).replace('class="', `style="--c:${COLOUR[t.c]}" class="`)}</li>`; }).join('')}
       ${free !== undefined && me && T(me.c)?.who.length > 1 ? `<li data-k="free">${btn(`<span class="car">${car(free, 'sleep')}</span><span>New team<small>${NAMES[ride_(free)]}</small></span>`, 'sit', { cls: 'pick seat free', k: 'sf', c: free }).replace('class="', `style="--c:${COLOUR[free]}" class="`)}</li>` : ''}</ul>
+    ${me?.boss ? all.filter((w) => !w.on).map((w) => btn(`${esc(w.name)} isn’t here. Remove them`, 'kick', { cls: 'link', k: `x${w.id}`, id: w.id })).join('') : ''}
     <div class="foot">${me?.boss ? `
       ${pairs && !ready && n > 1 ? '<p class="center">You need at least two teams.</p>' : alone.length && pairs && ready ? '<p class="center">Someone has no partner. They can tap a team to make a three.</p>' : ''}
-      ${all.filter((w) => !w.on).map((w) => btn(`${esc(w.name)} isn’t here. Remove them`, 'kick', { cls: 'link', k: `x${w.id}`, id: w.id })).join('')}
       <div class="two">${btn(`Packs: ${chosen(view.packs)}`, 'packs', { cls: 'big soft' })}${pairs ? btn('Mix the teams', 'mix', { cls: 'big soft', off: n < 3 }) : btn('Play in teams', 'mode', { cls: 'big soft', off: n < 4 })}</div>
       ${pairs ? btn('Back to everyone for themselves', 'mode', { cls: 'link' }) : ''}
       ${btn(ready ? 'Start' : 'Waiting for players', 'start', { off: !ready })}` : `<p class="lead center">Packs: <b>${chosen(view.packs)}</b></p><p class="lead center">${esc(view.host)} starts the game when everyone is in.</p>`}</div>`;
@@ -220,9 +220,9 @@ const play = {
       <div class="chips still">${q.got.map((g, j) => tag(g.t, `<b>+${g.pts}</b>`, g.t === mine() ? 'mine' : '')).join('')}</div>${i >= 0 ? `<p class="note yes"><span>${view.solo ? `Yes! +${q.got[i].pts}` : `You were ${ord(i + 1)}! +${q.got[i].pts}`}</span></p>` : note()}`;
   },
   brain() {
-    const q = view.q, us = T(mine())?.who ?? [];
+    const q = view.q, us = T(mine())?.who ?? [], here = view.teams.flatMap((t) => t.who).filter((w) => w.on);
     return `${clock()}<p class="row"><span><b>${us.length < 2 ? 'Match everyone' : 'Match your partner'}. No talking!</b></span><span>${q.i + 1} of ${q.count}</span></p><p class="q">${esc(q.q)}</p>
-      ${q.mine ? `<p class="lead">You said <b>${esc(q.mine)}</b></p>` : ''}<p>${us.length < 2 ? `${q.done.length} of ${view.teams.flatMap((t) => t.who).filter((w) => w.on).length} have answered.` : us.filter((w) => w.id !== view.me?.id).map((w) => `${esc(w.name)} ${q.done.includes(w.id) ? 'has answered.' : 'is thinking…'}`).join(' ')}</p>${note()}`;
+      ${q.mine ? `<p class="lead">You said <b>${esc(q.mine)}</b></p>` : ''}<p>${us.length < 2 ? `${here.filter((w) => q.done.includes(w.id)).length} of ${here.length} have answered.` : us.filter((w) => w.id !== view.me?.id).map((w) => `${esc(w.name)} ${q.done.includes(w.id) ? 'has answered.' : 'is thinking…'}`).join(' ')}</p>${note()}`;
   },
   near() {
     const q = view.q;
@@ -232,13 +232,13 @@ const play = {
   last() {
     const q = view.q, inside = q.in.includes(mine());
     return `${clock()}<p class="q">${esc(q.q)}</p>${banned(q)}
-      ${view.solo ? `<p class="lead"><b>${q.hits.length}</b> so far</p>` : view.teams.length > 6 ? `<p><b>${q.in.length} still in</b></p><div class="stand cars">${[...view.teams].sort((a, b) => q.in.includes(b.c) - q.in.includes(a.c)).map((t) => `<span class="car ${q.in.includes(t.c) ? (q.safe.includes(t.c) ? 'in' : '') : 'out'}" data-k="z${t.c}" title="${esc(t.who.map((w) => w.name).join(' & '))}">${car(t.c, q.in.includes(t.c) ? (q.safe.includes(t.c) ? 'happy' : 'scared') : 'dead')}</span>`).join('')}</div>` : `<div class="stand">${view.teams.map((t) => tag(t.c, q.safe.includes(t.c) ? '<b>safe</b>' : '', q.in.includes(t.c) ? (q.safe.includes(t.c) ? 'in' : '') : 'out')).join('')}</div>`}
+      ${view.solo ? `<p class="lead"><b>${q.hits.length}</b> so far</p>` : view.teams.length > (document.body.classList.contains('tight') ? 2 : 6) ? `<p><b>${q.in.length} still in</b></p><div class="stand cars">${[...view.teams].sort((a, b) => q.in.includes(b.c) - q.in.includes(a.c)).map((t) => `<span class="car ${q.in.includes(t.c) ? (q.safe.includes(t.c) ? 'in' : '') : 'out'}" data-k="z${t.c}" title="${esc(t.who.map((w) => w.name).join(' & '))}">${car(t.c, q.in.includes(t.c) ? (q.safe.includes(t.c) ? 'happy' : 'scared') : 'dead')}</span>`).join('')}</div>` : `<div class="stand">${view.teams.map((t) => tag(t.c, q.safe.includes(t.c) ? '<b>safe</b>' : '', q.in.includes(t.c) ? (q.safe.includes(t.c) ? 'in' : '') : 'out')).join('')}</div>`}
       ${!inside && view.me ? `<p>${q.blocked ? 'Wait for the next go.' : '<b>You’re out.</b> Now use up their answers: type one before they do.'}</p>` : ''}${chips(q.hits)}${note()}`;
   },
 };
 play.vs = () => {
   const q = view.q;
-  return `${clock()}<p class="row"><span><b>Which one?</b></span><span>${q.i + 1} of ${q.count}</span></p><p class="q">${esc(q.q)}</p>${sides(q)}<p class="note">${q.mine === null ? '' : view.solo || q.by === view.me?.id ? 'Locked in.' : `${person(q.by)} tapped for both of you.`}</p>`;
+  return `${clock()}<p class="row"><span><b>Which one?</b></span><span>${q.i + 1} of ${q.count}</span></p><p class="q">${esc(q.q)}</p>${sides(q)}<p class="note">${q.mine === null ? '' : view.solo || q.by === view.me?.id ? 'Locked in.' : `${person(q.by)} tapped for ${T(mine())?.who.length > 2 ? 'your team' : 'both of you'}.`}</p>`;
 };
 const sides = (q, done) => `<div class="vs" data-k="vs${view.r}.${q.i}">${q.two.map((x, i) => `${btn(`<span>${esc(x)}</span>${done ? `<span class="bets">${q.res.filter((b) => b.v === i).map((b) => `<span class="car">${car(b.t, b.ok ? 'happy' : 'sad')}</span>`).join('')}</span>` : ''}`, 'side', { cls: `side s${i}${q.mine === i ? ' on' : ''}${done ? (q.right === i ? ' right' : ' wrong') : ''}`, k: `s${i}`, i, off: done || q.mine !== null || !view.me })}`).join('<i class="or" lang="ar">ولّا</i>')}</div>`;
 play.grab = play.final = play.list;
@@ -304,9 +304,9 @@ function road(final) {
   return `<div class="road ${ui.driving ? 'driving' : ''} ${t.length > 12 ? 'crowd' : t.length > 8 ? 'nine' : t.length > 5 ? 'six' : t.length < 5 ? 'four' : ''}">${t.map((x, i) => `<div class="lane" data-k="l${x.c}"><p><span>${names(x.c)}</span><b>${!final && x.p !== x.was ? `<i>${x.p > x.was ? '+' : '−'}${Math.abs(x.p - x.was)}</i> ` : ''}${num_(go ? x.p : x.was, { ms: 1700, k: `n${x.c}` })}</b></p><div class="car${x.c === mine() ? ' me' : ''}" data-c="${x.c}"${x.c === mine() ? ' data-act="honk"' : ''} style="--x:${((go ? x.p : x.was) / max).toFixed(4)}">${car(x.c, go ? mood(x, i) : '')}</div></div>`).join('')}</div>`;
 }
 function score() {
-  const t = [...view.teams].sort((a, b) => b.p - a.p), i = t.findIndex((x) => x.c === mine()), next = view.r + 2 === view.of;
+  const t = [...view.teams].sort((a, b) => b.p - a.p), i = t.findIndex((x) => x.c === mine()), next = view.r + 2 === view.of, us = t[i], up = us && t.filter((x) => x.p > us.p), ahead = up?.at(-1), tied = us && t.filter((x) => x.p === us.p).length > 1;
   return `<div class="row"><h2>${esc(route().n)}</h2>${menu()}</div>${road()}
-    <p class="lead">${i < 0 ? '' : i === 0 ? (t[1]?.p === t[0].p ? 'It’s a draw for 1st place.' : `You’re in front by ${t[0].p - t[1].p}.`) : `You’re ${ord(i + 1)}, ${t[i - 1].p - t[i].p} behind ${names(t[i - 1].c)}.`}</p>
+    <p class="lead">${!us ? '' : !ahead ? (tied ? 'It’s a draw for 1st place.' : `You’re in front by ${us.p - (t[1]?.p ?? 0)}.`) : `You’re ${ord(up.length + 1)}, ${ahead.p - us.p} behind ${names(ahead.c)}.`}</p>
     <div class="foot"><p class="center">Next stop: <b>${esc(stop(view.r + 1)[0])}</b>${next ? '. The final, and everything is worth double.' : ''}</p>${view.me?.boss ? btn(next ? 'Start the final' : 'Next round', 'next') : `<p class="lead center">${esc(view.host)} starts the next round.</p>`}</div>`;
 }
 /** Why somebody got this saying on the back. */
@@ -329,7 +329,7 @@ function aloneEnd(p) {
 }
 const sheet = () => {
   const running = view?.ends > 0;
-  return `<div class="sheet" data-act="shut" data-k="sheet"><div>${btn(snd.isMuted() ? 'Turn sound on' : 'Turn sound off', 'mute')}${view?.me?.boss && running ? btn(view.paused ? 'Continue' : 'Pause', 'pause') : ''}${view?.me?.boss && !view.solo && !['lobby', 'end'].includes(view.phase) ? btn('Stop and change teams', 'lobby', { cls: 'big soft' }) : ''}${btn('Leave the game', 'leave', { cls: 'big soft' })}${btn('Close', 'shut', { cls: 'link' })}</div></div>`;
+  return `<div class="sheet" data-act="shut" data-k="sheet"><div>${btn(snd.isMuted() ? 'Turn sound on' : 'Turn sound off', 'mute')}${view?.me?.boss && running ? btn(view.paused ? 'Continue' : 'Pause', 'pause') : ''}${view?.me?.boss && !view.solo && !['lobby', 'end'].includes(view.phase) ? btn(view.mode === 'pairs' ? 'Stop and change teams' : 'Stop and go to the waiting room', 'lobby', { cls: 'big soft' }) : ''}${btn('Leave the game', 'leave', { cls: 'big soft' })}${btn('Close', 'shut', { cls: 'link' })}</div></div>`;
 };
 
 /* ---------- drawing ---------- */
@@ -404,6 +404,7 @@ function beatClock() {
   if (view.phase === 'play' && view.q.fast) { const e = document.querySelector('[data-quick]'), n = Math.ceil(view.q.fast * Math.min(1, l / view.len)) * (view.kind === 'final' ? 2 : 1); if (e) { e.textContent = `+${n}`; e.classList.toggle('back', l / view.len < 0.45); } }
   if (s === lastSec) return;
   lastSec = s;
+  if (view.paused) document.body.dataset.light = '';
   for (const e of document.querySelectorAll('[data-secs]')) e.textContent = s;
   const hot = s <= 5 && (['play', 'rob'].includes(view.phase) || (view.phase === 'vote' && !view.q.told));
   document.body.classList.toggle('hot', hot);
@@ -426,7 +427,9 @@ function news(old, v) {
   const turned = !old || old.phase !== v.phase || old.r !== v.r || old.q?.i !== v.q?.i;
   const n = v.me?.note, was = old?.me?.note, c = v.me?.c;
   if (v.q?.id) remember(v.q.id);
-  if (turned) { later.forEach(clearTimeout); later = []; if (v.phase === 'intro' || v.kind === 'last' || (v.phase === 'play' && !v.q.i)) ui.run = v.phase === 'play' && v.q.i ? ui.run : 0; }
+  // The drums stop with the clock, and come back with it.
+  if (!turned && !!old.paused !== !!v.paused) { lastSec = -1; if (v.paused) snd.stopBeat(); else if (v.phase === 'play' && (v.me?.name === v.host || v.solo)) snd.startBeat(Math.max(0, v.ends - now()), v.len); }
+  if (turned) { later.forEach(clearTimeout); later = []; ui.driving = false; if (v.phase === 'intro' || v.kind === 'last' || (v.phase === 'play' && !v.q.i)) ui.run = v.phase === 'play' && v.q.i ? ui.run : 0; }
   if (n && (n.n !== was?.n || n.k !== was?.k)) {
     if (n.k === 'yes') { sfx.hit(worth(n), ui.run); ui.run += 1; snd.buzz(30); }
     if (n.k === 'safe' || n.k === 'blocked') { sfx.safe(); snd.buzz(30); }
@@ -448,7 +451,7 @@ function news(old, v) {
   if (v.phase === 'robbed') { sfx.steal(); if (v.q.rob.from === c) { snd.buzz([200, 80, 200]); setTimeout(() => sfx.horn(ride_(v.q.rob.by)), 350); } }
   if (v.phase === 'end') { ui.moved = v.r; sfx.win(); }
   // One phone drums for the whole table.
-  if (v.phase === 'play' && (v.me?.name === v.host || v.solo)) snd.startBeat(Math.max(0, v.ends - now()), v.len); else snd.stopBeat();
+  if (v.phase === 'play' && !v.paused && (v.me?.name === v.host || v.solo)) snd.startBeat(Math.max(0, v.ends - now()), v.len); else snd.stopBeat();
   app.scrollTop = 0;
   if (v.phase === 'end' && v.solo) finished(v);
 }
@@ -469,7 +472,7 @@ function scene(old, v) {
     const t = worth(n), pts = $('pts');
     fx.fly(`+${n.pts}`, bar, pts, `t${t}`).then(() => { fx.hop(pts, 1.4); fx.burst(pts, { n: 4 + t * 4, power: 0.5 + t * 0.12, colours: ['#fff', '#ffd02b', '#16181c'] }); });
     if (t > 2) fx.burst(bar, { n: 10 + t * 5, up: 260, wide: 120, colours: ['#fff', '#ffd02b'] });
-    if (t === 4) { fx.flash('#ffd02b', 0.55); fx.burst(bar, { k: 'star', n: 9, up: 420, wide: 130, colours: ['#ffd02b', '#fff'] }); say_('rare', { answer: esc(n.text ?? '') }); }
+    if (t === 4) { fx.flash('#ffd02b', 0.55); fx.burst(bar, { k: 'star', n: 9, up: 420, wide: 130, colours: ['#ffd02b', '#fff'] }); ui.rare = n.text ?? ''; }
     fx.hop(el('.rider svg'), 1);
   } else if (n && ['safe', 'blocked'].includes(n.k) && n.n !== was?.n) { fx.burst(el('.note'), { n: 14 }); fx.hop(el('.rider svg'), 1); }
   // Somebody else in my team scored.
@@ -483,6 +486,9 @@ function scene(old, v) {
   if (v.phase === 'vote' && v.q.told && !old?.q?.told) { fx.jolt(app, 9); const won = v.q.claims.some((x) => x.i === v.q.i && x.ok); if (won) fx.burst(el('.stamp'), { k: 'paper', n: 40, up: 240, colours: ['#fff', '#ffd02b', '#16181c', '#7fd058'] }); }
   if (!turned) return;
   if (v.phase === 'intro') soon(230, () => { fx.jolt(app, 7); const p = fx.at(el('.plate')); if (p) for (const x of [p.x - p.w / 2, p.x + p.w / 2]) fx.burst({ x, y: p.y + p.h / 2 }, { k: 'smoke', n: 8, colours: ['#fff'], size: 2, power: 0.6 }); });
+  // Said afterwards, so it never covers the clock while people type.
+  if (v.phase === 'intro') ui.rare = '';
+  if (v.phase === 'show' && ui.rare) { const answer = esc(ui.rare); ui.rare = ''; soon(1600, () => say_('rare', { answer })); }
   if (v.phase === 'show') {
     const us = v.q.res?.find((x) => x.t === c);
     if (v.kind === 'vs' && us?.ok) fx.burst(el('.side.right'), { n: 26, power: 1.2, colours: ['#fff', '#ffd02b', mineColour] });
@@ -505,7 +511,9 @@ function tell(t, stay) { toast.textContent = t; toast.classList.add('on'); clear
 const forget = () => { ui.kept = null; save('in', null); };
 const on = {
   view(v, at, code, fresh) {
-    offset = at - Date.now();
+    // The quickest message knows the time best. A slow one must not turn the clock back, or it ticks twice.
+    const x = at - Date.now();
+    offset = fresh || v.solo || x < offset - 3000 ? x : Math.max(offset, x);
     // On a new line the name may never have arrived, and a new server may count from lower.
     if (fresh) ui.asked = false;
     if (ui.lost) toast.classList.remove('on');
@@ -530,7 +538,7 @@ const on = {
     quit('gone'); ui.why = why; ui.again = again; render(); },
 };
 async function awake() { if (wake || document.visibilityState !== 'visible') return; try { wake = await navigator.wakeLock?.request('screen'); wake?.addEventListener('release', () => { wake = null; }); } catch { /* not allowed */ } }
-function quit(to) { conn?.stop(); conn = null; view = null; ui.asked = false; ui.sheet = ''; ui.busy = false; ui.picking = false; ui.packs = choose(load('packs', [])); ui.moved = -1; snd.stopBeat(); if (to !== 'name') { ui.code = to === 'gone' ? ui.code : ''; history.replaceState(null, '', '/'); query.delete('g'); } ui.at = to; render(); }
+function quit(to) { conn?.stop(); conn = null; view = null; ui.asked = false; ui.sheet = ''; ui.busy = false; ui.picking = false; ui.packs = choose(load('packs', [])); ui.moved = -1; ui.driving = false; snd.stopBeat(); if (to !== 'name') { ui.code = to === 'gone' ? ui.code : ''; history.replaceState(null, '', '/'); query.delete('g'); } ui.at = to; render(); }
 
 /* ---------- alone ---------- */
 async function alone(o) {
@@ -586,11 +594,11 @@ const acts = {
   picked() { ui.picking = false; render(); app.scrollTop = 0; },
   every() { pick([]); },
   pack(d) { const i = Number(d.i), a = ui.packs; pick(a.includes(i) ? a.filter((x) => x !== i) : [...a, i]); },
-  group(d) { const g = PACKS.map((_, i) => i).filter((i) => PACKS[i].g === Number(d.n)), a = ui.packs; pick(a.length && g.every((i) => a.includes(i)) ? a.filter((i) => !g.includes(i)) : [...a, ...g]); },
+  group(d) { const g = PACKS.map((_, i) => i).filter((i) => PACKS[i].g === Number(d.group)), a = ui.packs; pick(a.length && g.every((i) => a.includes(i)) ? a.filter((i) => !g.includes(i)) : [...a, ...g]); },
   menu() { ui.sheet = 'menu'; render(); },
   shut() { ui.sheet = ''; render(); if (view?.phase === 'play') (num.hidden ? text : num).focus({ preventScroll: true }); },
   mute() { snd.setMuted(!snd.isMuted()); ui.sheet = ''; render(); },
-  pause() { conn.send({ t: 'pause' }); ui.sheet = ''; render(); if (!view.paused) snd.stopBeat(); },
+  pause() { conn.send({ t: 'pause' }); ui.sheet = ''; render(); },
   leave() { conn?.send({ t: 'leave' }); forget(); quit('home'); },
   sit(d) { conn.send({ t: 'sit', c: Number(d.c) }); },
   mode() { conn.send({ t: 'mode', mode: view.mode === 'pairs' ? 'each' : 'pairs' }); },

@@ -611,7 +611,7 @@ export function view(s, key) {
   const v = { i: q.i, fast: at === 'play' ? FAST[k] ?? 0 : 0, pack: q.pack, pts: q.pts, told: !!q.told, claims: at === 'vote' || show ? q.claims.map((c) => ({ t: c.t, i: c.i, text: c.text, pts: c.pts, v: Object.entries(c.v).map(([id, ok]) => ({ t: s.players.find((x) => x.id === +id)?.t, ok })), mine: p ? c.v[p.id] : undefined, done: c.done, ok: c.ok })) : [] };
   // Which question this is, so that this phone never gets it again.
   if (at !== 'intro' && k) v.id = [FROM[k], q.card ?? q.items[q.i]];
-  if (at === 'intro') { v.ready = q.ready.length; v.on = s.players.filter((x) => x.on).length; v.set = !!p && q.ready.includes(p.id); }
+  if (at === 'intro') { const here = s.players.filter((x) => x.on); v.ready = here.filter((x) => q.ready.includes(x.id)).length; v.on = here.length; v.set = !!p && q.ready.includes(p.id); }
   else if (list(k)) {
     const all = answers(s);
     v.q = CARDS[q.card].q;

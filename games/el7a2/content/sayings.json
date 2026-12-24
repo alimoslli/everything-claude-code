@@ -2,14 +2,9 @@
  "cars": [
   [
    [
-    "زحمة يا دنيا زحمة",
-    "Za7ma ya donia za7ma",
-    "Traffic. The whole world is traffic"
-   ],
-   [
-    "العداد عطلان",
-    "El 3addad 3atlan",
-    "The meter’s broken"
+    "اللي يسأل ما يتوهش",
+    "Elly yes2al maytoohsh",
+    "Ask, and you never get lost"
    ],
    [
     "الساعة بخمسة جنيه والحسابة بتحسب",
@@ -17,157 +12,127 @@
     "Five pounds an hour, and it’s counting"
    ],
    [
-    "اللي تدفعه يا أستاذ",
-    "Elly tedfa3o ya ostaz",
-    "Whatever you want to pay, sir"
-   ],
-   [
-    "ودنك منين يا جحا",
-    "Wednak menein ya Go7a",
-    "Where’s your ear, Goha?"
-   ],
-   [
     "خريج حقوق ومضطر أسوق",
     "Kherreeg 7o2oo2 w modtar asoo2",
     "Law graduate, forced to drive"
+   ],
+   [
+    "اللي يعيش ياما يشوف واللي يمشي يشوف أكتر",
+    "Elly ye3eesh yama yeshoof, welly yemshy yeshoof aktar",
+    "Live long, see a lot. Travel, see more"
+   ],
+   [
+    "صباح الخير يا جاري انت في حالك وأنا في حالي",
+    "Saba7 el kheir ya gary, enta f 7alak wana f 7aly",
+    "Good morning, neighbour. You mind yours, I mind mine"
+   ],
+   [
+    "ابعد عن الشر وغني له",
+    "Eb3ed 3an el sharr w ghannelo",
+    "Stay away from trouble, and sing to it"
    ]
   ],
   [
-   [
-    "يا تهدي يا تعدي",
-    "Ya tehady ya te3ady",
-    "Slow down or overtake"
-   ],
-   [
-    "يا ناس يا شر كفاية قر",
-    "Ya nas ya sharr, kefaya 2arr",
-    "People, please. Enough envy"
-   ],
-   [
-    "إحنا بتوع الأتوبيس",
-    "E7na betoo3 el otobees",
-    "We’re just the guys from the bus"
-   ],
    [
     "متبصليش بعين ردية بص للي اندفع فيا",
     "Matbosselish b 3ein radeyya, boss lelly endafa3 feyya",
     "Don’t look at me like that. Look what I cost"
    ],
    [
-    "خش رابع جنب أخوك",
-    "Khosh rabe3 gamb akhook",
-    "Squeeze in fourth, next to your brother"
-   ],
-   [
-    "فاضل نفر ونطلع",
-    "Fadel nafar w netla3",
-    "One more passenger and we go"
-   ],
-   [
-    "السواقة فن مش عن عن",
-    "El sewa2a fann mesh 3an 3an",
-    "Driving is an art, not vroom vroom"
-   ],
-   [
     "شرحة وبرحة وفاضية كراسي ورا",
     "Shar7a w bar7a w fadya karasy wara",
     "Nice and roomy, empty seats at the back"
+   ],
+   [
+    "في التأني السلامة وفي العجلة الندامة",
+    "Fel ta2anny el salama w fel 3agala el nadama",
+    "Go slow, arrive. Hurry, regret it"
+   ],
+   [
+    "الباب اللي يجيلك منه الريح سده واستريح",
+    "El bab elly yeegeelak menno el ree7, seddo westaree7",
+    "If a door lets the wind in, shut it and relax"
+   ],
+   [
+    "القفة اللي لها ودنين يشيلوها اتنين",
+    "El 2offa elly laha wedneen yesheeloha etnein",
+    "A basket with two handles takes two people"
+   ],
+   [
+    "من خرج من داره اتقل مقداره",
+    "Men kharag men daro et2all me2daro",
+    "Leave your home and nobody respects you"
    ]
   ],
   [
-   [
-    "التقل صنعة",
-    "El to2l san3a",
-    "Playing it cool is an art"
-   ],
-   [
-    "اتقل تاخد حاجة نضيفة",
-    "Et2al, takhod 7aga nedeefa",
-    "Wait. You’ll get something good"
-   ],
-   [
-    "احترس السيارة ترجع إلى الخلف",
-    "E7tares, el sayara targe3 ela el khalf",
-    "Caution, this vehicle is reversing"
-   ],
-   [
-    "حوش اللي وقع منك",
-    "7oush elly we2e3 mennak",
-    "Pick up what you just dropped"
-   ],
-   [
-    "نايم في العسل",
-    "Nayem fel 3asal",
-    "Fast asleep in the honey"
-   ],
-   [
-    "شغلتك على المدفع بروروم",
-    "Shoghletak 3al madfa3 bororom",
-    "Your job on the cannon? Bororom!"
-   ],
-   [
-    "من حق الكبير يدلع",
-    "Men 7a2 el kebeer yeddalla3",
-    "The big one deserves to be spoiled"
-   ],
    [
     "سولار في التنك ولا مليون في البنك",
     "Solar fel tank wala melyon fel bank",
     "A full tank beats a million in the bank"
+   ],
+   [
+    "امشي عدل يحتار عدوك فيك",
+    "Emshy 3adl ye7tar 3adowwak feek",
+    "Walk straight and confuse your enemies"
+   ],
+   [
+    "اللي يبص لفوق توجعه رقبته",
+    "Elly yeboss l foo2 tewga3o ra2abto",
+    "Keep looking up and your neck will hurt"
+   ],
+   [
+    "لا تسرع يا بابا نحن في انتظارك",
+    "La tosre3 ya baba, na7no fe entezarak",
+    "Don’t speed, Daddy. We’re waiting"
+   ],
+   [
+    "على قد لحافك مد رجليك",
+    "3ala add le7afak medd regleik",
+    "Stretch your legs only as far as your blanket"
+   ],
+   [
+    "إن كان لك عند الكلب حاجة قول له يا سيدي",
+    "En kan lak 3and el kalb 7aga, 2ollo ya seedy",
+    "If you need something from a dog, call him sir"
    ]
   ],
   [
    [
-    "طير إنت",
-    "Teer enta",
-    "Off you fly"
+    "امشي سنة ولا تخطي قنا",
+    "Emshy sana wala te3addy 2ana",
+    "Better to walk a year than jump one canal"
    ],
    [
-    "أنا في السكة",
-    "Ana fel sekka",
-    "I’m on my way"
+    "كلام الليل مدهون بزبدة يطلع عليه النهار يسيح",
+    "Kalam el leil madhoon b zebda, yetla3 3aleih el nahar yesee7",
+    "Night promises are made of butter. The sun melts them"
    ],
    [
-    "العلبة دي فيها إيه",
-    "El 3elba di feeha eh",
-    "What’s in this box?"
+    "عصفور في الإيد ولا عشرة على الشجرة",
+    "3asfoor fel eed wala 3ashara 3al shagara",
+    "One bird in your hand beats ten on the tree"
    ],
    [
-    "آسف على الإزعاج",
-    "Asef 3al ez3ag",
-    "Sorry to disturb you"
+    "الجعان يحلم بسوق العيش",
+    "El ga3an ye7lam b soo2 el 3eish",
+    "The hungry dream of the bread market"
    ],
    [
-    "خمس دقايق وأكون عندك",
-    "Khamas da2aye2 w akoon 3andak",
-    "Five minutes and I’m there"
+    "كتر السلام يقل المعرفة",
+    "Kotr el salam ye2ell el ma3refa",
+    "Too many hellos and people get bored of you"
    ],
    [
-    "فص ملح وداب",
-    "Fas mal7 w dab",
-    "A grain of salt, and it melted"
-   ],
-   [
-    "بص العصفورة",
-    "Boss el 3asfoora",
-    "Look, a birdie!"
-   ],
-   [
-    "لفها لفة جاتوه",
-    "Laffaha laffet gateau",
-    "Wrapped it up like a cake"
+    "دخول الحمام مش زي خروجه",
+    "Dokhool el 7ammam mesh zay khoroogo",
+    "Getting in is not like getting out"
    ]
   ],
   [
    [
-    "الحقني لو شاطر",
-    "El7a2ny law shater",
-    "Catch me if you’re any good"
-   ],
-   [
-    "مفيش صاحب يتصاحب",
-    "Mafeesh sa7eb yetsa7eb",
-    "No friend is worth it"
+    "متزعليش يا قطة بكرة هتبقي تويوتا",
+    "Matez3aleesh ya 2otta, bokra hateb2y Toyota",
+    "Cheer up, kitty. Soon you’ll be a Toyota"
    ],
    [
     "رضا الوالدين أهم من أبوك وأمك",
@@ -175,103 +140,73 @@
     "Your parents matter more than mum and dad"
    ],
    [
-    "متزعليش يا قطة بكرة هتبقي تويوتا",
-    "Matez3aleesh ya 2otta, bokra hateb2y Toyota",
-    "Cheer up, kitty. Soon you’ll be a Toyota"
+    "رميت همومي في البحر طلع السمك يلطم",
+    "Rameit homoomy fel ba7r, tele3 el samak yeltom",
+    "Threw my worries in the sea. The fish wailed"
    ],
    [
-    "الإمبراطور وصل",
-    "El emberator wesel",
-    "The Emperor has arrived"
+    "لو كان فيه خير ما كان رماه الطير",
+    "Law kan feeh kheir makan ramah el teir",
+    "If it was any good, the bird wouldn’t have dropped it"
    ],
    [
-    "مسا مسا ع الناس الكويسة",
-    "Masa masa 3al nas el kwayesa",
-    "Evening, evening, to all the good people"
+    "محدش ياخد ميدو ابني ويديني مروحة؟",
+    "Ma7addesh yakhod Mido ebny w yeddeeny marwa7a?",
+    "Won’t anyone take my son and give me a fan?"
    ],
    [
-    "صيعني يا عاطف",
-    "Sayya3ny ya 3atef",
-    "Teach me to be bad, Atef"
-   ],
-   [
-    "مربوط بأستك",
-    "Marboot b astek",
-    "Held together with a rubber band"
+    "الحلوة من حلوان وصاحبها غلبان",
+    "El 7elwa men 7elwan w sa7ebha ghalban",
+    "She’s from Helwan and her owner is broke"
    ]
   ],
   [
-   [
-    "عقبالكم",
-    "3o2balkom",
-    "You’re next"
-   ],
-   [
-    "اتمخطري يا حلوة",
-    "Etmakhtary ya 7elwa",
-    "Take your time, beautiful"
-   ],
-   [
-    "الجوازة باظت",
-    "El gawaza bazet",
-    "The wedding’s off!"
-   ],
-   [
-    "لقد وقعنا في الفخ",
-    "Laqad waqa3na fel fakh",
-    "We have fallen into the trap"
-   ],
-   [
-    "أنا مدوباهم اتنين",
-    "Ana medawwebahom etnein",
-    "I’ve already worn out two husbands"
-   ],
    [
     "متقولش دي بكام دي جاية بدهب المدام",
     "Mat2olsh di b kam, di gaya b dahab el madam",
     "Don’t ask how much. My wife’s gold paid"
    ],
    [
-    "انفخ البلالين يا نجاتي",
-    "Enfokh el balaleen ya Nagaty",
-    "Blow up the balloons, Nagaty"
+    "امشي في جنازة ولا تمشي في جوازة",
+    "Emshy f ganaza wala temshy f gawaza",
+    "Walk in a funeral before you arrange a marriage"
    ],
    [
-    "إيه ياد الحلاوة دي",
-    "Eh yad el 7alawa di",
-    "Boy, what is all this beauty?"
+    "يا مأمنة للرجال يا مأمنة للمية في الغربال",
+    "Ya me2amna lel regal, ya me2amna lel mayya fel ghorbal",
+    "Trusting men is like carrying water in a sieve"
    ],
    [
-    "اركب الحنطور",
-    "Erkab el 7antoor",
-    "Hop on the carriage"
+    "من لقى أحبابه نسي أصحابه",
+    "Men la2a a7babo nesy as7abo",
+    "He found love and forgot his friends"
+   ],
+   [
+    "إن كان حبيبك عسل ما تلحسوش كله",
+    "En kan 7abeebak 3asal matel7asoosh kollo",
+    "If your love is honey, don’t lick it all up"
+   ],
+   [
+    "الجواز زي البطيخ يا أحمر يا أقرع",
+    "El gawaz zay el batteekh, ya a7mar ya a2ra3",
+    "Marriage is a watermelon: sweet and red, or not"
    ]
   ],
   [
-   [
-    "حاسب السخن",
-    "7aseb el sokhn",
-    "Watch out, hot"
-   ],
-   [
-    "على راسي من فوق",
-    "3ala rasy men foo2",
-    "On top of my head. With pleasure"
-   ],
    [
     "لقمة هنية تكفي مية",
     "Lo2ma haneyya tekaffy meyya",
     "One happy bite is enough for a hundred"
    ],
    [
-    "حماتك بتحبك",
-    "7amatak bet7ebbak",
-    "Your mother-in-law loves you"
+    "إن خلص الفول أنا مش مسئول",
+    "En kheles el fool ana mesh mas2ool",
+    "If the beans run out, don’t blame me"
    ],
    [
-    "اخدم نفسك بنفسك",
-    "Ekhdem nafsak b nafsak",
-    "Self service"
+    "ادي العيش لخبازه ولو أكل نصه",
+    "Eddy el 3eish l khabbazo, w law akal nosso",
+    "Give your bread to the baker, even if he eats half"
    ],
    [
     "مش شغلتنا بس أحسن من قعدتنا",
@@ -279,46 +214,46 @@
     "Not our job, but it beats sitting at home"
    ],
    [
-    "إن خلص الفول أنا مش مسئول",
-    "En kheles el fool ana mesh mas2ool",
-    "If the beans run out, don’t blame me"
+    "عض قلبي ولا تعض رغيفي",
+    "3odd 2alby wala te3odd regheefy",
+    "Bite my heart, but not my bread"
+   ],
+   [
+    "اطعم الفم تستحي العين",
+    "At3em el fomm teste7y el 3ein",
+    "Feed the mouth and the eyes go shy"
    ]
   ],
   [
-   [
-    "سيري يا نورماندي تو",
-    "Seery ya Normandy Two",
-    "Sail on, Normandy 2"
-   ],
-   [
-    "البحر بيضحك ليه",
-    "El ba7r beyed7ak leeh",
-    "What’s the sea laughing at?"
-   ],
    [
     "اللي مش عاجبه يشرب من البحر",
     "Elly mesh 3agbo yeshrab mel ba7r",
     "Don’t like it? Go drink the sea"
    ],
    [
-    "اوعى الجمبري يعضك",
-    "Ew3a el gambary ye3oddak",
-    "Careful, the shrimp will bite you"
+    "اديني عمر وارميني البحر",
+    "Eddeeny 3omr wermeeny el ba7r",
+    "Give me a long life and throw me in the sea"
    ],
    [
-    "عايم في بحر الغدر",
-    "3ayem f ba7r el ghadr",
-    "Swimming in the sea of betrayal"
+    "المركب اللي ليها ريسين تغرق",
+    "El markeb elly leeha rayyesein teghra2",
+    "A boat with two captains sinks"
    ],
    [
-    "ست سنية سايبة المية",
-    "Set Saneyya sayba el mayya",
-    "Mrs Saneyya left the tap running"
+    "اللي ينزل البحر يستحمل الموج",
+    "Elly yenzel el ba7r yesta7mel el moog",
+    "If you go in the sea, put up with the waves"
    ],
    [
-    "رميت همومي في البحر طلع السمك يلطم",
-    "Rameit homoomy fel ba7r, tele3 el samak yeltom",
-    "Threw my worries in the sea. The fish wailed"
+    "اعمل الخير وارميه البحر",
+    "E3mel el kheir wermeeh el ba7r",
+    "Do something good, then throw it in the sea"
+   ],
+   [
+    "الدنيا ريشة في هوا طايرة من غير جناحين",
+    "El donia reesha fe hawa, tayra men gheir gena7ein",
+    "Life’s a feather in the wind, flying with no wings"
    ]
   ],
   [
@@ -328,36 +263,36 @@
     "No old friends, no new ones"
    ],
    [
-    "أي حاجة قديمة",
-    "Ay 7aga adeema",
-    "Any old thing"
+    "السلف تلف والرد خسارة",
+    "El salaf talaf wel radd khosara",
+    "Lending ruins it. Giving it back is a waste"
    ],
    [
-    "في المشمش",
-    "Fel meshmesh",
-    "When the apricots come"
+    "لولا اختلاف الأذواق لبارت السلع",
+    "Lola ekhtelaf el azwa2 labarat el sela3",
+    "If we all had the same taste, nothing would sell"
    ],
    [
-    "روبابيكيا",
-    "Robabekya",
-    "Any old junk!"
+    "البضاعة المباعة لا ترد ولا تستبدل",
+    "El beda3a el moba3a la toradd wala tostabdal",
+    "Goods sold: no returns, no exchanges"
    ],
    [
-    "بحبك يا حمار",
-    "Ba7ebbak ya 7omar",
-    "I love you, donkey"
+    "اللي معاه قرش محيره يجيب حمام ويطيره",
+    "Elly ma3ah ersh m7ayyaro yegeeb 7amam w yetayyaro",
+    "Too much money? Buy pigeons and let them fly"
+   ],
+   [
+    "يدي الحلق للي بلا ودان",
+    "Yeddy el 7ala2 lelly bala wedan",
+    "Earrings always go to the one with no ears"
    ]
   ],
   [
    [
-    "بابا ما يعرفش",
-    "Baba maye3rafsh",
-    "Dad doesn’t know"
-   ],
-   [
-    "مش بتاعتي",
-    "Mesh beta3ty",
-    "It’s not mine"
+    "ما تبصش كده يا عبيط دي بالتقسيط",
+    "Matbossesh keda ya 3abeet, di bel ta2seet",
+    "Stop staring, silly. It’s on installments"
    ],
    [
     "أعلى ما في خيلك اركبه",
@@ -365,42 +300,32 @@
     "Go get your tallest horse and ride it"
    ],
    [
-    "ما تبصش كده يا عبيط دي بالتقسيط",
-    "Matbossesh keda ya 3abeet, di bel ta2seet",
-    "Stop staring, silly. It’s on installments"
+    "احسدوني لما أسدد ديوني",
+    "E7sedoony lamma asadded deyoony",
+    "Envy me when I’ve paid my debts"
    ],
    [
-    "قوم اقف وانت بتكلمني",
-    "2oom o2af wenta betkallemny",
-    "Stand up when you talk to me"
+    "العين بصيرة والإيد قصيرة",
+    "El 3ein baseera wel eed 2aseera",
+    "The eye can see it. The hand can’t reach it"
    ],
    [
-    "الغزالة رايقة",
-    "El ghazala ray2a",
-    "The gazelle’s in a great mood"
+    "اللي بيته من إزاز ما يحدفش الناس بالطوب",
+    "Elly beito men ezaz may7defsh el nas bel toob",
+    "If your house is glass, don’t throw bricks"
    ],
    [
-    "خلصانة بشياكة",
-    "Khalsana b sheyaka",
-    "Done, and with style"
-   ],
-   [
-    "أنا أصلا جامد",
-    "Ana aslan gamed",
-    "I’m awesome anyway"
+    "هين قرشك ولا تهين نفسك",
+    "Heen 2ershak wala teheen nafsak",
+    "Be hard on your money, not on yourself"
    ]
   ]
  ],
  "win": [
   [
-   "انتهى الدرس يا غبي",
-   "Entaha el dars ya ghaby",
-   "Class is over, stupid"
-  ],
-  [
-   "ليس لنا فروع أخرى",
-   "Laysa lana foroo3 okhra",
-   "We have no other branches"
+   "قيراط حظ ولا فدان شطارة",
+   "2erat 7azz wala faddan shatara",
+   "An inch of luck beats an acre of brains"
   ],
   [
    "يا أرض اتهدي ما عليكي قدي",
@@ -408,19 +333,9 @@
    "Crumble, earth. Nobody on you is like me"
   ],
   [
-   "شكلك بقى وحش",
-   "Shaklak ba2a we7esh",
-   "This is getting embarrassing for you"
-  ],
-  [
-   "المصري معروف بجبروته",
-   "El masry ma3roof b gabarooto",
-   "Egyptians are known for their might"
-  ],
-  [
-   "الاستلواح سر النجاح",
-   "El estelwa7 serr el naga7",
-   "Playing dumb is the secret of success"
+   "الشاطرة تغزل برجل حمار",
+   "El shatra teghzel b regl 7omar",
+   "A clever girl can knit with a donkey’s leg"
   ],
   [
    "اللي تغلب بيه العب بيه",
@@ -428,111 +343,36 @@
    "Whatever wins, play it"
   ],
   [
-   "الكورة أجوان",
-   "El koora egwan",
-   "Football is goals"
+   "اللي ما يشوفش من الغربال يبقى أعمى",
+   "Elly mayshoofsh mel ghorbal yeb2a a3ma",
+   "If you can’t see through a sieve, you’re blind"
   ],
   [
-   "إيه اليوم الحلو ده",
-   "Eh el yom el 7elw da",
-   "What a lovely day!"
-  ],
-  [
-   "العب يلا",
-   "El3ab yala",
-   "Play, kid!"
-  ],
-  [
-   "دي جت بطلوع الروح",
-   "Di gat b tloo3 el roo7",
-   "Getting this one nearly killed me"
-  ],
-  [
-   "مش هتقدر تغمض عينيك",
-   "Mesh hate2dar teghammad 3eneik",
-   "You won’t be able to close your eyes"
-  ],
-  [
-   "إحنا اللي دهنا الهوا دوكو",
-   "E7na elly dahanna el hawa doko",
-   "We spray-painted the air"
-  ],
-  [
-   "متعودة دايماً",
-   "Met3awweda, dayman",
-   "She’s used to it. Always"
+   "قالوا لفرعون مين فرعنك قال ما لقيتش حد يردني",
+   "2aloo l far3oon meen far3annak, 2al mal2eetsh 7add yeroddeny",
+   "Who made you a Pharaoh? Nobody stopped me"
   ]
  ],
  "lose": [
   [
-   "الدراع بايظ",
-   "El dera3 bayez",
-   "The controller’s broken"
+   "المنحوس منحوس ولو علقوا على راسه فانوس",
+   "El man7oos man7oos, w law 3alla2oo 3ala raso fanoos",
+   "Unlucky stays unlucky, even with a lamp on his head"
   ],
   [
-   "تمثيل مشرف",
-   "Tamseel mosharref",
-   "An honourable participation"
+   "قليل البخت يلاقي العضم في الكرشة",
+   "2aleel el bakht yela2y el 3adm fel kersha",
+   "If you have no luck, you find bones in soft meat"
   ],
   [
-   "ابن خالتك جاب كام؟",
-   "Ebn khaltak gab kam?",
-   "And what did your cousin get?"
+   "رضينا بالهم والهم مش راضي بينا",
+   "Redeena bel hamm wel hamm mesh rady beena",
+   "We settled for misery. Misery said no"
   ],
   [
-   "التحكيم ظلمنا",
-   "El ta7keem zalamna",
-   "The referee robbed us"
-  ],
-  [
-   "معلش إحنا بنتبهدل",
-   "Ma3lesh e7na benetbahdel",
-   "Sorry, we’re being wrecked here"
-  ],
-  [
-   "اعمل نفسك ميت",
-   "E3mel nafsak mayyet",
-   "Just play dead"
-  ],
-  [
-   "آه لو لعبت يا زهر",
-   "Ah law le3ebt ya zahr",
-   "Oh dice, if only you’d roll right"
-  ],
-  [
-   "أنا بضيع يا وديع",
-   "Ana badee3 ya Wadee3",
-   "I’m losing it, Wadee!"
-  ],
-  [
-   "ما يقع إلا الشاطر",
-   "Ma yo2a3 ella el shater",
-   "Only the clever ones fall"
-  ],
-  [
-   "المركب اللي ليها ريسين تغرق",
-   "El markeb elly leeha rayyesein teghra2",
-   "A boat with two captains sinks"
-  ],
-  [
-   "جت الحزينة تفرح ما لقتلهاش مطرح",
-   "Gat el 7azeena tefra7 mal2etlhash matra7",
-   "Sad girl came to party, no room left"
-  ],
-  [
-   "محدش ياخد ميدو ابني ويديني مروحة؟",
-   "Ma7addesh yakhod Mido ebny w yeddeeny marwa7a?",
-   "Won’t anyone take my son and give me a fan?"
-  ],
-  [
-   "حتى هدف حياتي طلع تسلل",
-   "7atta hadaf 7ayaty tele3 tasallol",
-   "Even my life goal was offside"
-  ],
-  [
-   "وداع يا دنيا وداع",
-   "Wada3 ya donya wada3",
-   "Goodbye world, goodbye"
+   "خيبة الأمل راكبة جمل",
+   "Kheibet el amal rakba gamal",
+   "Here comes disappointment, riding a camel"
   ],
   [
    "من جد وجد ومن تخرج قعد",
@@ -540,56 +380,51 @@
    "Work hard, succeed. Graduate, sit at home"
   ],
   [
-   "يوم مالوش لازمة",
-   "Yom maloosh lazma",
-   "A completely pointless day"
+   "جت الحزينة تفرح ما لقتلهاش مطرح",
+   "Gat el 7azeena tefra7 mal2etlhash matra7",
+   "Sad girl came to party, no room left"
   ],
   [
-   "خيرها في غيرها",
-   "Kheirha f gheirha",
-   "Better luck next time"
+   "كلمة يا ريت عمرها ما تعمر بيت",
+   "Kelmet ya reit 3omraha mat3ammar beit",
+   "“If only” never built a house"
   ],
   [
-   "أنا انطفيت",
-   "Ana entafeit",
-   "My light went out"
+   "نام وارتاح يأتيك النجاح",
+   "Nam wertaa7 ya2teek el naga7",
+   "Sleep, relax, success will come to you"
   ],
   [
-   "ملحوقة",
-   "Mal7oo2a",
-   "There’s still time"
+   "حتى هدف حياتي طلع تسلل",
+   "7atta hadaf 7ayaty tele3 tasallol",
+   "Even my life goal was offside"
   ],
   [
    "الجايات أكتر من الرايحات",
    "El gayyat aktar mel ray7at",
    "More to come than what’s gone"
-  ],
-  [
-   "كل تأخيرة وفيها خيرة",
-   "Kol ta2kheera w feeha kheera",
-   "It’s good to be late. They say"
   ]
  ],
  "took": [
   [
-   "تعيش وتاخد غيرها",
-   "Te3eesh w takhod gheirha",
-   "Long life to you, and another one like it"
+   "إن سرقت اسرق جمل وإن عشقت اعشق قمر",
+   "En sara2t esra2 gamal, w en 3esh2t e3sha2 2amar",
+   "If you steal, steal a camel. If you love, love a moon"
   ],
   [
-   "ناس طيبين أوي يا خال",
-   "Nas tayyebeen awy ya khal",
-   "Such kind people, uncle"
+   "اتغدى بيه قبل ما يتعشى بيك",
+   "Etghadda beeh 2abl may et3ashsha beek",
+   "Have him for lunch before he has you for dinner"
   ],
   [
-   "سلام يا صاحبي",
-   "Salam ya sa7by",
-   "Bye bye, my friend"
+   "أنا غنية وأحب الهدية",
+   "Ana ghaneyya w a7ebb el hedeyya",
+   "I’m rich, and I still love a present"
   ],
   [
-   "كل سنة وانت طيب يا باشا",
-   "Kol sana wenta tayyeb ya basha",
-   "Happy whatever-day-it-is, boss"
+   "ما شافوهمش وهما بيسرقوا شافوهم وهما بيتحاسبوا",
+   "Mashafoohomsh w homma beyesra2o, shafoohom w homma beyet7asbo",
+   "Nobody saw them steal. Everybody saw them share it"
   ],
   [
    "المال السايب يعلم السرقة",
@@ -597,64 +432,9 @@
    "Leave money lying around, you make a thief"
   ],
   [
-   "الجري نص الجدعنة",
-   "El gary nos el gad3ana",
-   "Running away is half of being brave"
-  ],
-  [
-   "سلفني شكرا",
-   "Sallefny shokran",
-   "Lend me some, thanks"
-  ],
-  [
-   "أحلى من الشرف مفيش",
-   "A7la mel sharaf mafeesh",
-   "Nothing beats honour"
-  ],
-  [
-   "البضاعة المباعة لا ترد ولا تستبدل",
-   "El beda3a el moba3a la toradd wala tostabdal",
-   "Goods sold: no returns, no exchanges"
-  ],
-  [
-   "ضربني وبكى وسبقني واشتكى",
-   "Darabny w baka w saba2ny weshtaka",
-   "He hit me, cried, and complained first"
-  ],
-  [
-   "سكتنا له دخل بحماره",
-   "Seketnalo dakhal b 7omaro",
-   "We kept quiet, so he rode in on his donkey"
-  ],
-  [
-   "وسع وسع",
-   "Wassa3 wassa3",
-   "Move, move!"
-  ],
-  [
-   "باندا ما يتقاللهاش لأ",
-   "Panda mayet2allhash la2",
-   "You don’t say no to Panda"
-  ],
-  [
-   "أديك تقول ما خدتش",
-   "Adeek te2ool ma khadtesh",
-   "Now say you never got any!"
-  ],
-  [
-   "مش أنا عيد ميلادي النهاردة",
-   "Mesh ana 3eed milady el naharda",
-   "But isn’t it my birthday today?"
-  ],
-  [
-   "الشكك ممنوع والزعل مرفوع",
-   "El shokok mamnoo3 wel za3al marfoo3",
-   "No credit, and no getting upset"
-  ],
-  [
-   "حرامية في كي جي 2",
-   "7arameyya f KG 2",
-   "Thieves in kindergarten"
+   "غاب القط العب يا فار",
+   "Ghab el 2ott el3ab ya far",
+   "The cat is gone. Play, mouse"
   ],
   [
    "يقتل القتيل ويمشي في جنازته",
@@ -662,123 +442,63 @@
    "Kills the man, then walks in his funeral"
   ],
   [
-   "سيب وأنا أسيب",
-   "Seeb wana aseeb",
-   "You let go and I’ll let go"
-  ],
-  [
-   "حاميها حراميها",
-   "7ameeha 7arameeha",
-   "The guard is the thief"
+   "سكتنا له دخل بحماره",
+   "Seketnalo dakhal b 7omaro",
+   "We kept quiet, so he rode in on his donkey"
   ],
   [
    "افتكرناهم رخاص طلعوا مجانا",
    "Eftakarnahom rokhas, tel3o maggana",
    "We thought they were cheap. They were free"
+  ],
+  [
+   "خد من التل يختل",
+   "Khod mel tall yekhtall",
+   "Keep taking from the hill and it falls"
   ]
  ],
  "robbed": [
   [
-   "أين أشيائي",
-   "Ayna ashya2y",
-   "Where are my things?"
+   "يا واكل قوتي يا ناوي على موتي",
+   "Ya wakel 2ooty ya nawy 3ala mooty",
+   "Eat my food and you’re planning my funeral"
   ],
   [
-   "هو كله ضرب ضرب مفيش شتيمة",
-   "Howa kollo darb darb mafeesh sheteema",
-   "Is it all hitting? No insults?"
+   "ضربني وبكى وسبقني واشتكى",
+   "Darabny w baka w saba2ny weshtaka",
+   "He hit me, cried, and complained first"
   ],
   [
-   "طب يا سيدي شكرا",
-   "Tab ya seedy shokran",
-   "Alright sir, thank you"
-  ],
-  [
-   "عفوا لقد نفد رصيدكم",
-   "3afwan, laqad nafada raseedokom",
-   "Sorry, you have run out of credit"
-  ],
-  [
-   "عض قلبي ولا تعض رغيفي",
-   "3odd 2alby wala te3odd regheefy",
-   "Bite my heart, but not my bread"
-  ],
-  [
-   "أنا عايزة ورد يا إبراهيم",
-   "Ana 3ayza ward ya Ebraheem",
-   "I want flowers, Ibrahim!"
-  ],
-  [
-   "ماما زمانها جاية",
-   "Mama zamanha gayya",
-   "Mummy’s on her way"
-  ],
-  [
-   "أمال مين اللي هينضرب",
-   "Ommal meen elly hayendereb",
-   "So who’s going to get beaten up?"
-  ],
-  [
-   "ملطشة القلوب",
-   "Maltashet el 2oloob",
-   "Every heart’s punching bag"
-  ],
-  [
-   "كوز المحبة اتخرم",
-   "Kooz el ma7abba etkharam",
-   "The mug of love has a hole in it"
-  ],
-  [
-   "احسدوني لما أسدد ديوني",
-   "E7sedoony lamma asadded deyoony",
-   "Envy me when I’ve paid my debts"
-  ],
-  [
-   "الواد قلبه بيوجعه",
-   "El wad 2albo beyewga3o",
-   "The boy’s heart is hurting"
-  ],
-  [
-   "عايز حقي",
-   "3ayez 7a22y",
-   "I want what’s mine"
-  ],
-  [
-   "الكويس بيتكيس",
-   "El kwayes beyetkayyes",
-   "Nice people get played"
-  ],
-  [
-   "مش خسارة فيك",
-   "Mesh khosara feek",
-   "Keep it. You’re worth it"
-  ],
-  [
-   "جت سليمة",
-   "Gat saleema",
-   "Could have been worse"
-  ],
-  [
-   "الحلو ما يكملش",
-   "El 7elw mayekmalsh",
-   "Good things never last"
+   "يا بخت من بات مظلوم ولا باتش ظالم",
+   "Ya bakht men bat mazloom wala batsh zalem",
+   "Better to sleep robbed than to sleep a robber"
   ],
   [
    "إيش ياخد الريح من البلاط",
    "Eish yakhod el ree7 mel balat",
    "What can the wind steal from bare tiles?"
+  ],
+  [
+   "آخرة خدمة الغز علقة",
+   "Akhret khedmet el ghozz 3al2a",
+   "Be nice to everyone, get beaten up"
+  ],
+  [
+   "حبيبك يبلع لك الزلط وعدوك يتمنى لك الغلط",
+   "7abeebak yebla3lak el zalat, w 3adowwak yetmannalak el ghalat",
+   "A friend swallows stones for you. An enemy waits for a mistake"
+  ],
+  [
+   "اللي ياكل لوحده يزور",
+   "Elly yakol l wa7do yezwar",
+   "Eat alone and you’ll choke"
   ]
  ],
  "comeback": [
   [
-   "القاضية ممكن",
-   "El 2adya momken",
-   "A knockout? Possible!"
-  ],
-  [
-   "آخر جون يكسب",
-   "Akher goon yeksab",
-   "Last goal wins it all"
+   "الدنيا يوم ليك ويوم عليك",
+   "El donia yom leek w yom 3aleik",
+   "One day life is with you, one day against you"
   ],
   [
    "اتمسكن لحد ما تتمكن",
@@ -801,83 +521,68 @@
    "The piper dies with his fingers still going"
   ],
   [
-   "الجون بييجي في ثانية",
-   "El goon beyeegy f sanya",
-   "A goal comes in one second"
-  ],
-  [
-   "ساعة تروح وساعة تيجي",
-   "Sa3a teroo7 w sa3a teegy",
-   "Sometimes it goes, sometimes it comes"
-  ],
-  [
-   "زي القطط بسبع أرواح",
-   "Zay el 2otat, besaba3 arwa7",
-   "Like cats. Seven lives"
-  ],
-  [
    "ياما تحت السواهي دواهي",
    "Yama ta7t el sawahy dawahy",
    "Watch the quiet ones"
   ],
   [
-   "فينك من زمان",
-   "Feinak men zaman",
-   "Where have you been all this time?"
+   "اللي تخاف منه ما يجيش أحسن منه",
+   "Elly tekhaf menno mayeegeesh a7san menno",
+   "The thing you fear turns out the best"
+  ],
+  [
+   "اللي فات مات واحنا ولاد النهارده",
+   "Elly fat mat, we7na welad el naharda",
+   "The past is dead. We were born today"
   ]
  ],
  "rare": [
   [
-   "محدش يتوقعني",
-   "Ma7addesh yetwaqqa3ny",
-   "Nobody can predict me"
+   "اسأل مجرب ولا تسأل طبيب",
+   "Es2al megarrab wala tes2al tabeeb",
+   "Ask someone who tried it, not a doctor"
   ],
   [
-   "جاب الديب من ديله",
-   "Gab el deeb men deilo",
-   "Brought the wolf in by its tail"
+   "العلم في الراس مش في الكراس",
+   "El 3elm fel ras mesh fel korras",
+   "Knowledge lives in the head, not the notebook"
   ],
   [
-   "بتيجي مع الهبل دوبل",
-   "Beteegy ma3 el hobl double",
-   "Fools always roll doubles"
+   "ادي العيش لخبازه ولو أكل نصه",
+   "Eddy el 3eish l khabbazo, w law akal nosso",
+   "Give your bread to the baker, even if he eats half"
   ],
   [
-   "يا ابن اللعيبة",
-   "Ya ebn el la3eeba",
-   "You son of a pro!"
+   "الشاطرة تغزل برجل حمار",
+   "El shatra teghzel b regl 7omar",
+   "A clever girl can knit with a donkey’s leg"
   ],
   [
-   "دماغ توزن بلد",
-   "Demagh tewzen balad",
-   "A brain that weighs as much as a town"
+   "قيراط حظ ولا فدان شطارة",
+   "2erat 7azz wala faddan shatara",
+   "An inch of luck beats an acre of brains"
   ],
   [
-   "جبت التايهة",
-   "Gebt el tayha",
-   "You found the lost one"
+   "يا خبر بفلوس بكرة يبقى ببلاش",
+   "Ya khabar b floos, bokra yeb2a b balash",
+   "News costs money today. Tomorrow it’s free"
   ]
  ],
  "vote": [
   [
-   "شاهد ماشافش حاجة",
-   "Shahed mashafsh 7aga",
-   "A witness who saw nothing"
+   "قالوا الجمل طلع النخلة آدي الجمل وآدي النخلة",
+   "2aloo el gamal tele3 el nakhla, ady el gamal wady el nakhla",
+   "The camel climbed the tree? Here’s the camel, here’s the tree"
   ],
   [
-   "وأنا مالي يا لمبي",
-   "Wana maly ya Limby",
-   "What’s it got to do with me, Limby?"
+   "امشي ورا الكداب لحد باب الدار",
+   "Emshy wara el kaddab le7ad bab el dar",
+   "Follow a liar all the way to his door"
   ],
   [
-   "صح بس هنكر",
-   "Sa7 bas hankar",
-   "True, but I’ll deny it"
-  ],
-  [
-   "جواب نهائي؟",
-   "Gawab neha2y?",
-   "Final answer?"
+   "لسانك حصانك إن صنته صانك",
+   "Lesanak 7osanak, en sonto sanak",
+   "Your tongue is a horse. Look after it"
   ],
   [
    "الزن على الودان أمر من السحر",
@@ -885,160 +590,90 @@
    "Nagging in the ear works better than magic"
   ],
   [
-   "قديمة العب غيرها",
-   "2adeema el3ab gheirha",
-   "That trick is old, try another one"
+   "اسمع كلامك أصدقك أشوف أمورك أستعجب",
+   "Asma3 kalamak asadda2ak, ashoof omoorak asta3geb",
+   "I hear you and believe you. Then I watch you"
   ],
   [
-   "ياكل بعقلك حلاوة",
-   "Yakol b 3a2lak 7alawa",
-   "He’ll eat halawa with your brain"
+   "يعمل من الحبة قبة",
+   "Ye3mel mel 7abba 2obba",
+   "Starts with a seed, ends with a palace"
   ],
   [
-   "ده انت كداب كدب الإبل",
-   "Da enta kaddab kedb el ebl",
-   "You lie like a herd of camels"
-  ],
-  [
-   "فتشني فتش",
-   "Fattesny fattesh",
-   "Go on, search me!"
-  ],
-  [
-   "خدوهم بالصوت",
-   "Khodoohom bel sot",
-   "Be louder and you win"
-  ],
-  [
-   "كلمتي لا يمكن تنزل الأرض",
-   "Kelmety la yomken tenzel el ard",
-   "My word never touches the ground"
+   "اللي على راسه بطحة يحسس عليها",
+   "Elly 3ala raso bat7a ye7asses 3aleiha",
+   "The guilty one is always touching the bump on his head"
   ]
  ],
  "match": [
-  [
-   "ده احنا دافنينه سوا",
-   "Da e7na dafneeno sawa",
-   "Come on, we buried it together"
-  ],
   [
    "اتلم المتعوس على خايب الرجا",
    "Etlam el mat3oos 3ala khayeb el raga",
    "The unlucky one has found the hopeless one"
   ],
   [
-   "فولة واتقسمت نصين",
-   "Foola w et2asamet nossein",
-   "One bean, split in two"
+   "اكفي القدرة على فمها تطلع البنت لأمها",
+   "Ekfy el 2edra 3ala fommaha, tetla3 el bent l ommaha",
+   "Turn it any way you like, the girl is her mother"
   ],
   [
-   "حلة ولقت غطاها",
-   "7alla w la2et ghataha",
-   "The pot has found its lid"
+   "القفة اللي لها ودنين يشيلوها اتنين",
+   "El 2offa elly laha wedneen yesheeloha etnein",
+   "A basket with two handles takes two people"
   ],
   [
-   "أخاصمك آه أسيبك لأ",
-   "Akhasmak ah aseebak la2",
-   "I’ll sulk, yes. Leave you, no"
+   "جبتك يا عبد المعين تعيني لقيتك تتعان",
+   "Gebtak ya 3abd el Mo3een te3eeny, la2eitak tet3an",
+   "I called you to help me. You need more help than me"
   ],
   [
-   "القلوب عند بعضها",
-   "El 2oloob 3and ba3daha",
-   "Our hearts were in the same place"
+   "الطيور على أشكالها تقع",
+   "El toyoor 3ala ashkalha taqa3",
+   "Birds only land next to their own kind"
+  ],
+  [
+   "أنا وأخويا على ابن عمي وأنا وابن عمي على الغريب",
+   "Ana w akhooya 3ala ebn 3ammy, wana webn 3ammy 3al ghareeb",
+   "Me and my brother against my cousin. All of us against you"
   ]
  ],
  "slow": [
-  [
-   "الدائري واقف",
-   "El da2ery wa2ef",
-   "The Ring Road isn’t moving"
-  ],
-  [
-   "السيستم واقع",
-   "El system wa2e3",
-   "The system is down"
-  ],
-  [
-   "الحلزونة ياما الحلزونة",
-   "El 7alazona yamma el 7alazona",
-   "The snail, mama, the snail!"
-  ],
-  [
-   "فات الميعاد",
-   "Fat el me3ad",
-   "Too late"
-  ],
-  [
-   "فوت علينا بكرة",
-   "Foot 3aleina bokra",
-   "Come back tomorrow"
-  ],
-  [
-   "موت يا حمار",
-   "Moot ya 7omar",
-   "Wait till the donkey drops dead"
-  ],
-  [
-   "بعد خراب مالطة",
-   "Ba3d kharab Malta",
-   "After Malta was already in ruins"
-  ],
-  [
-   "14 سنة خدمة في ثانوي",
-   "14 sana khedma f sanawy",
-   "14 years of service in high school"
-  ],
   [
    "لا تسرع يا بابا نحن في انتظارك",
    "La tosre3 ya baba, na7no fe entezarak",
    "Don’t speed, Daddy. We’re waiting"
   ],
   [
+   "كل تأخيرة وفيها خيرة",
+   "Kol ta2kheera w feeha kheera",
+   "It’s good to be late. They say"
+  ],
+  [
    "اللي سبق أكل النبق",
    "Elly saba2 akal el nab2",
    "First come, first fed"
+  ],
+  [
+   "كلمة يا ريت عمرها ما تعمر بيت",
+   "Kelmet ya reit 3omraha mat3ammar beit",
+   "“If only” never built a house"
+  ],
+  [
+   "كنتي فين يا لأ لما قلت آه",
+   "Kenty fein ya la2 lamma 2olt ah",
+   "Where were you, “no”, when I said “yes”?"
+  ],
+  [
+   "نام وارتاح يأتيك النجاح",
+   "Nam wertaa7 ya2teek el naga7",
+   "Sleep, relax, success will come to you"
   ]
  ],
  "wrong": [
   [
-   "صييييفر",
-   "Seeeefr",
-   "Zzzzero!"
-  ],
-  [
-   "نشنت يا فالح",
-   "Nashent ya fale7",
-   "Nice shot, genius"
-  ],
-  [
-   "العلم لا يكيل بالبتنجان",
-   "El 3elm la yokayyal bel betengan",
-   "Science isn’t measured in eggplants"
-  ],
-  [
-   "انتي جاية اشتغلي إيه",
-   "Enty gaya eshtaghaly eh",
-   "You come here to work what?"
-  ],
-  [
-   "غبي منه فيه",
-   "Ghaby menno feeh",
-   "Stupid all by himself, no help needed"
-  ],
-  [
    "اللي ما يعرفش يقول عدس",
    "Elly maye3rafsh ye2ool 3ads",
    "If you don’t know, say lentils"
-  ],
-  [
-   "بلد بتاعة شهادات صحيح",
-   "Balad beta3et shahadat sa7ee7",
-   "This country only cares about diplomas!"
-  ],
-  [
-   "اختياراتي مدمرة حياتي",
-   "Ekhteyaraty medammara 7ayaty",
-   "My choices are wrecking my life"
   ],
   [
    "نقول تور يقول احلبوه",
@@ -1046,46 +681,36 @@
    "We say it’s a bull, he says milk it"
   ],
   [
-   "كله عند العرب صابون",
-   "Kollo 3and el 3arab saboon",
-   "It’s all soap to him"
-  ],
-  [
-   "سمك لبن تمر هندي",
-   "Samak, laban, tamr hendy",
-   "Fish, milk, tamarind: a total mess"
-  ],
-  [
    "جه يكحلها عماها",
    "Geh yeka77alha 3amaha",
    "Tried to fix it. Made it worse"
+  ],
+  [
+   "اللي يتلسع من الشوربة ينفخ في الزبادي",
+   "Elly yetlese3 mel shorba yenfokh fel zabady",
+   "Burned by soup, now he blows on yoghurt"
+  ],
+  [
+   "يا داخل بين البصلة وقشرتها ما ينوبك إلا ريحتها",
+   "Ya dakhel bein el basala w 2esheretha, maynoobak ella ree7etha",
+   "Get between an onion and its skin, you only get the smell"
+  ],
+  [
+   "اللي ما يطولش العنب يقول عليه حصرم",
+   "Elly mayetoolsh el 3enab ye2ool 3aleih 7osrom",
+   "Can’t reach the grapes? Say they’re sour"
+  ],
+  [
+   "مش كل مرة تسلم الجرة",
+   "Mesh kol marra teslam el garra",
+   "One day that jar is going to break"
   ]
  ],
  "any": [
   [
-   "هي دي مصر يا عبلة",
-   "Heya di Masr ya 3abla",
-   "This is Egypt, Abla"
-  ],
-  [
-   "محدش فاهم حاجة",
-   "Ma7addesh fahem 7aga",
-   "Nobody understands anything"
-  ],
-  [
-   "هي الحداية بتحدف كتاكيت",
-   "Heya el 7eddaya bete7def katakeet",
-   "Since when do hawks give away chicks?"
-  ],
-  [
-   "بلدي أوي يا حسين",
-   "Balady awy ya 7essein",
-   "So tacky, Hussein"
-  ],
-  [
-   "للبيع لأسباب عاطفية",
-   "Lel bee3 l asbab 3atefeyya",
-   "For sale, for emotional reasons"
+   "القرد في عين أمه غزال",
+   "El 2erd f 3ein ommo ghazal",
+   "To his mum, the monkey is a gazelle"
   ],
   [
    "رزق الهبل على المجانين",
@@ -1093,74 +718,44 @@
    "Idiots make their living off crazy people"
   ],
   [
-   "انسى يا عمرو",
-   "Ensa ya 3amr",
-   "Forget it, Amr"
+   "اللي مالوش قديم مالوش جديد",
+   "Elly malosh adeem malosh gedeed",
+   "No old friends, no new ones"
   ],
   [
-   "القرد في عين أمه غزال",
-   "El 2erd f 3ein ommo ghazal",
-   "To his mum, the monkey is a gazelle"
+   "هم يضحك وهم يبكي",
+   "Hamm yeda77ak w hamm yebakky",
+   "Some troubles make you laugh, some make you cry"
   ],
   [
-   "أنا مش عارفني",
-   "Ana mesh 3arefny",
-   "I don’t even know who I am"
+   "زي اللي رقصت على السلم لا اللي فوق شافوها ولا اللي تحت سمعوها",
+   "Zay elly ra2aset 3al sellem, la elly foo2 shafooha wala elly ta7t sem3ooha",
+   "She danced on the stairs. Nobody up or down saw her"
   ],
   [
-   "كلمني شكرا",
-   "Kallemny shokran",
-   "Call me, thanks"
+   "اللي يشوف بلاوي الناس تهون عليه بلوته",
+   "Elly yeshoof balawy el nas tehoon 3aleih balweto",
+   "See other people’s problems and yours look small"
   ],
   [
-   "الحلوة من حلوان وصاحبها غلبان",
-   "El 7elwa men 7elwan w sa7ebha ghalban",
-   "She’s from Helwan and her owner is broke"
+   "اللي أوله شرط آخره نور",
+   "Elly awwelo shart akhro noor",
+   "Agree at the start, no fights at the end"
   ],
   [
-   "ماشي جنب الحيط",
-   "Mashy gamb el 7eit",
-   "Staying close to the wall, out of trouble"
+   "البعيد عن العين بعيد عن القلب",
+   "El be3eed 3an el 3ein be3eed 3an el 2alb",
+   "Far from the eye, far from the heart"
   ],
   [
-   "كبر دماغك",
-   "Kabbar demaghak",
-   "Let it go"
+   "الدنيا زي الغازية ترقص لكل واحد شوية",
+   "El donia zay el ghazeyya, tor2os l kol wa7ed shwayya",
+   "Life is a dancer. Everyone gets one little dance"
   ],
   [
-   "كان فاضل تكة",
-   "Kan fadel takka",
-   "So close"
-  ],
-  [
-   "زي الفل",
-   "Zay el foll",
-   "Everything’s great"
-  ],
-  [
-   "الدنيا ريشة في هوا",
-   "El donia reesha fe hawa",
-   "Life’s a feather in the wind"
-  ],
-  [
-   "وأنا مالي",
-   "Wana maly",
-   "What’s it got to do with me?"
-  ],
-  [
-   "خليك في حالك",
-   "Khaleek fe 7alak",
-   "Mind your own business"
-  ],
-  [
-   "بص قدامك",
-   "Boss oddamak",
-   "Eyes on the road"
-  ],
-  [
-   "ماشية معايا حلاوة",
-   "Mashya ma3aya 7alawa",
-   "It’s all going my way"
+   "كلام الليل مدهون بزبدة يطلع عليه النهار يسيح",
+   "Kalam el leil madhoon b zebda, yetla3 3aleih el nahar yesee7",
+   "Night promises are made of butter. The sun melts them"
   ]
  ]
 }

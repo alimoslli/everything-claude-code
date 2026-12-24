@@ -13,7 +13,7 @@ function patch(a, b) {
   }
   // Same drawing, or a node that looks after itself: leave it alone.
   const keep = b.getAttribute('data-keep');
-  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && name !== 'data-live') a.removeAttribute(name);
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && name !== 'data-live' && !(a.nodeName === 'CANVAS' && /^(width|height)$/.test(name))) a.removeAttribute(name);
   const same = keep !== null && a.getAttribute('data-keep') === keep;
   for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
   if (same) return;

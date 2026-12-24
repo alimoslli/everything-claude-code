@@ -253,7 +253,7 @@ export function serve(http, { cache, id = randomUUID().slice(0, 8), origin = () 
       if (busy || r) return;
       if (typeof m.room !== 'string' || typeof m.key !== 'string' || !/^[A-Z]{4}$/.test(m.room) || !/^[a-z0-9]{16,40}$/.test(m.key)) return ws.close(1008, 'bad hello');
       // An old page from before an update: a refresh brings the new one.
-      if (m.v !== VERSION) { if (!m.v) send(ws, { t: 'error', error: 'The game was updated. Refresh this page!' }); return send(ws, { t: m.v ? 'old' : 'nogame' }); }
+      if (m.v !== VERSION) { if (m.v) return send(ws, { t: 'old' }); send(ws, { t: 'error', error: 'The game was updated. Refresh this page!' }); return ws.close(1008, 'old page'); }
       if (rooms.size >= ROOMS) return ws.close(1013, 'busy');
       busy = true;
       const got = await open(m.room, m.key, m.create === true);

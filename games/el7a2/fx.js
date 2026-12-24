@@ -117,7 +117,7 @@ export function run(root, each) {
     if (from === to || calm.matches) { put(to); continue; }
     const t0 = performance.now(), ms = Number(e.dataset.ms ?? 500);
     let step = 0;
-    const go = (t) => { const u = Math.min(1, (t - t0) / ms), n = Math.round(from + (to - from) * (1 - (1 - u) ** 2)); put(n); if (each && u < 1 && t - t0 > step * 70) each(step++); if (u < 1) s.id = requestAnimationFrame(go); };
+    const go = (t) => { if (!e.isConnected) return; const u = Math.min(1, (t - t0) / ms), n = Math.round(from + (to - from) * (1 - (1 - u) ** 2)); put(n); if (each && u < 1 && t - t0 > step * 70) each(step++); if (u < 1) s.id = requestAnimationFrame(go); };
     put(from); s.id = requestAnimationFrame(go);
   }
 }

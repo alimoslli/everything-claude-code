@@ -229,7 +229,7 @@ const missed = () => {
 
 const views = {
   home: () => `<div class="mid"><div class="plate"><small dir="ltr"><span>EGYPT</span><span>مصر</span></small><div><span>١٠٠</span><span dir="rtl">ا ل ح ق</span></div></div>
-    <h1>El7a2!</h1><p class="lead">${S.vs ? `Your friend got ${S.vs.s} points. You get the same seven questions.` : `One question, ${SECONDS} seconds, one answer. The rarer it is, the more points.`}</p></div>
+    <h1>El7a2!</h1><p class="lead">${S.vs ? `Your friend got ${S.vs.s} points. You get the same seven questions.` : gone ? "That challenge is from the old questions. Start a new game and send it back!" : `One question, ${SECONDS} seconds, one answer. The rarer it is, the more points.`}</p></div>
     <div class="modes">${S.vs ? `<button class="big" data-do="alone"><span>Beat ${S.vs.s}</span></button><button class="link" data-do="drop_vs">Play something else</button>`
     : `<button class="big" data-do="teams"><span>Teams</span><small>4 to 20 people, in pairs</small></button>
     <button class="big" data-do="each"><span>Solo vs friends</span><small>2 to 10 people</small></button>
@@ -416,10 +416,12 @@ app.addEventListener("submit", (e) => {
 
 app.addEventListener("input", (e) => { if (e.target.id === "typed") { S.typed = e.target.value; save(); } });
 
+let gone = false;
 const start = (kept) => {
   try { kept = kept?.view ? kept : JSON.parse(localStorage.getItem(KEY)); } catch { kept = null; }
   if (kept?.view) Object.assign(S, kept);
   const vs = invited();
+  gone = !vs && /[?&]q=/.test(location.search); if (gone) { S.view = "home"; S.vs = null; }
   if (vs) { S.vs = vs; S.view = "home"; try { history.replaceState(null, "", location.pathname); } catch {} }
   draw();
 };
