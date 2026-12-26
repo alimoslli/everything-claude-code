@@ -14,9 +14,9 @@ const VAGUE = new Set('city name north south west east port kafr great black whi
 export const sound = cache((t) => {
   const words = bare(t).split(' ').map((w) => WORDS[w] ?? w.replace(/^(el|al)(?=.{3})/, ''));
   const some = words.filter((w) => !FILLER.test(w));
-  return (some.length ? some : words).map((w) => (/^\d+$/.test(w) ? w : w.replace(/7/g, 'h').replace(/5/g, 'kh').replace(/8/g, 'gh').replace(/9/g, 's')
+  return (some.length ? some : words).map((w) => (/^\d+$/.test(w) ? w : w.replace(/([aeiou])h$/, '$1').replace(/[ae][iy]/g, 'i').replace(/c(?=[eiy])/g, 's').replace(/7/g, 'h').replace(/5/g, 'kh').replace(/8/g, 'gh').replace(/9/g, 's')
     .replace(/3(?=[aeiou])/g, '').replace(/([aeiou])3/g, '$1').replace(/3/g, 'a').replace(/2/g, '')
-    .replace(/ph/g, 'f').replace(/ck|q|c(?![hei])/g, 'k').replace(/ee|ie|ea|y/g, 'i').replace(/ou|oo|w(?=$)/g, 'u').replace(/e/g, 'i').replace(/o/g, 'u')
+    .replace(/ph/g, 'f').replace(/ck|q|c(?![hei])/g, 'k').replace(/ee|ie|y/g, 'i').replace(/ou|oo|w(?=$)/g, 'u').replace(/e/g, 'i').replace(/o/g, 'u')
     .replace(/(.)\1+/g, '$1').replace(/(..)s$/, '$1'))).join(' ');
 });
 const flat = (t) => sound(t).replace(/ /g, '');
@@ -51,21 +51,44 @@ const bone = (w) => {
 const parts = (t) => (ARABIC.test(t) ? arabic(t) : String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u2019`]/g, '').replace(/[^a-z0-9$']+/g, ' ').trim()).split(' ').filter(Boolean);
 export const bones = cache((t) => { const all = parts(t), some = all.filter((w) => !FILLER.test(w)), x = (some.length ? some : all).map(bone).join(''); return [...new Set([x.replace(/Q/g, 'k'), x.replace(/Q/g, '')])].map((y) => y.replace(/(\D)\1+/g, '$1')); });
 const skinny = (t) => flat(t).replace(/(.)\1+/g, '$1').replace(/(..)h$/, '$1').replace(/[ae]$/, 'e');
-/** The same bones. Very short words have too few of them to be sure, so those must look alike as well. */
-const boned = (a, b) => bones(a).some((x) => x.length > 1 && bones(b).includes(x) && (x.length > 2 || ARABIC.test(a) !== ARABIC.test(b) || (sound(a)[0] === sound(b)[0] && apart(skinny(a), skinny(b)) <= 1)));
-const nearlyBoned = (a, b) => bones(a).some((x) => x.length > 4 && bones(b).some((y) => y.length > 4 && nums(x) === nums(y) && apart(x, y, 1) <= 1));
+/** An Arabic word as a pattern for every way to write it in Franco: كعب is ka3b, ka3eb and kaab, but never kibbeh.
+ * Long vowels are written, short ones may be, and nothing hangs on at the end. */
+const FRANCO = { ا: "[ae2']+", و: '[ouw]+', ي: '(?:[iy]|e(?!h))+', ب: '[bp]+', پ: '[bp]+', ت: 't+', ث: '(?:th|s+|t+)', ج: '(?:[gj]+|zh|dj)', چ: '(?:ch|tch|j|g)', گ: '[gk]+', ح: '[7h]+', خ: "(?:kh|7'|5+|k)", د: 'd+', ذ: '(?:dh|th|z+|d+)', ر: 'r+', ز: 'z+', س: '(?:s+|c)', ش: '(?:sh|ch|\\$)+',
+  ص: "(?:9|s)+", ض: "(?:9'|dh|d)+", ط: '(?:6|t)+', ظ: "(?:6'|dh|th|z|d)+", ع: "(?:3|'|[ae])+", غ: "(?:gh|8|3'|g)+", ف: '(?:ph|f|v)+', ڤ: '[vf]+', ق: "[2qkg']*", ك: '(?:ck|k|c|q)+', ل: 'l+', م: 'm+', ن: 'n+', ه: 'h+', ء: "[2']?" };
+const franco = cache((t) => new RegExp(`^${arabic(t).split(' ').map((w, i) => {
+  let x = i || /^ال...?/.test(w) ? '(?:[aeiu]?l|[aeiu][sntdrzh]h?)?' : '(?:[ae]l)?';
+  const c = [...w.replace(/^ال(?=...)/, '')];
+  c.forEach((l, n) => { const end = n === c.length - 1; x += end && l === 'ه' ? (c[n - 1] === 'ي' ? '(?:[aei]+h?|h)?' : '(?:[aei]+h?|h)') : !n && l === 'ا' ? "[aeiou2']+" : end && l === 'ا' ? "[aeo]+h?" : FRANCO[l] ?? l; if (!end) x += '[aeiou]{0,2}'; });
+  return x;
+}).join('')}$`));
+const latin = cache((t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019`]/g, "'").replace(/[^a-z0-9$']+/g, '').replace(/^el(?=.{3})/, ''));
+/** The same word in the two alphabets. */
+const across = (ar, la) => { const x = latin(la); return x.length > 1 && arabic(ar).replace(/ /g, '').length > 1 && franco(ar).test(x); };
+const starts_ = (t) => { const c = skinny(t)[0]; return 'aeiou'.includes(c) ? 'a' : c; };
+/** Only two kinds of vowels, front and back: Franco swaps a, e and i all the time, but rarely one of them for an o. */
+const rough = cache((t) => skinny(t).replace(/[aei]+/g, 'a').replace(/[ou]+/g, 'o'));
+/** A qaf is a k or nothing at all. */
+const said = (t) => [rough(t), rough(String(t).replace(/q/gi, '2'))];
+/** The same bones, and vowels that are not too far off. The fewer bones, the closer the rest has to be. */
+const boned = (a, b) => {
+  const x = ARABIC.test(a), y = ARABIC.test(b);
+  if (x !== y) return x ? across(a, b) : across(b, a);
+  if (x) return bones(a).some((k) => k.length > 2 && bones(b).includes(k)) && apart(arabic(a), arabic(b), 1) <= 1;
+  return starts_(a) === starts_(b) && bones(a).some((k) => k.length > 1 && bones(b).includes(k) && (k.length > 2 ? apart(rough(a), rough(b), 1) <= (k.length > 3 ? 1 : 0) : /[235789]/.test(a + b) ? said(a).some((x) => said(b).includes(x)) : flat(a) === flat(b)));
+};
+
 
 /** Every way to write one answer: the name, what is in brackets, both sides of a slash, other names. */
 const ways = cache((names) => names.split('\n').flatMap((a) => [a, a.replace(/\(.*?\)/g, ''), ...(a.match(/\(([^)]*)\)/)?.slice(1) ?? []), ...(a.includes('/') ? a.split('/') : [])]).filter((x) => x.trim()));
 /** Words that say nothing about which answer it is. */
 const STOP = new Set('i im ive id my me we our us the a an to of in on at with your you he she his her they them their is are it its and or for do does did dont doesnt cant wont not no be been was am have has had get got getting go going someone somebody something people person too much so very all always just that this from by up out off when what who how el al fi fel b bel w wel 3al 3ala ma mou mesh mish really some any more under over behind inside near next'.split(' '));
-const content = cache((t) => (ARABIC.test(t) ? arabic(t).split(' ').filter((w) => w.length > 2) : bare(t).split(' ').filter((w) => !STOP.has(w)).map((w) => sound(stem(w)))).join(' '));
+const content = cache((t) => (ARABIC.test(t) ? arabic(t).split(' ').filter((w) => w.length > 2) : bare(t).split(' ').filter((w) => !STOP.has(w)).map((w) => (/[235789]/.test(w) ? sound(w) : w.replace(/^(.{3,})ing$/, '$1').replace(/(..[^s])s$/, '$1')))).join(' '));
 
 /**
  * Which answer does this mean? answers is a list of lists of names. Returns the index, or -1 when it is none of them.
  * It starts strict and gets kinder. When it could be several, it is one that nobody has yet (taken: a Set).
  */
-export function find(typed, answers, { taken } = {}) {
+export function find(typed, answers, { taken, open } = {}) {
   typed = digits(typed).trim();
   const ar = ARABIC.test(typed), b = ar ? arabic(typed) : bare(typed);
   if (!b) return -1;
@@ -87,21 +110,15 @@ export function find(typed, answers, { taken } = {}) {
     let best = 0, at = -1;
     all.forEach((w, i) => { for (const x of w) if (alike_(x)) {
       const X = content(x).split(' ').filter(Boolean), both = X.filter((y) => T.includes(y));
-      if (!both.length || (both.length < X.length && both.length < T.length)) continue;
+      if (!both.length || (open ? both.length < X.length || both.length < T.length : both.length < X.length && both.length < T.length)) continue;
       const long = both.join('').length; if (long < 3 || (both.length === 1 && VAGUE.has(both[0]))) continue;
       const score = long + (both.length === X.length ? 0.5 : 0) + (X.length === T.length ? 0.2 : 0) + (taken?.has(i) ? 0 : 0.1);
       if (score > best) { best = score; at = i; }
     } });
     if (at >= 0) return at;
   }
-  const i = f.length > 4 ? pick((x) => { if (!alike_(x)) return false; const y = flat_(x); return y.length > 4 && nums(y) === nums(f) && apart(y, f) <= (y[0] === f[0] ? slack(y, f) : 1); }) : -1;
-  if (i >= 0) return i;
-  const k = pick((x) => nearlyBoned(x, typed)); if (k >= 0) return k;
-  // One wrong letter in a short word, when there is only one answer it can be.
-  const g = b.replace(/ /g, '');
-  if (g.length !== 4) return -1;
-  const close = all.map((w, j) => [w.some((x) => { if (!alike_(x)) return false; const y = plain_(x).replace(/ /g, ''); return y.length > 3 && y.length < 6 && y[0] === g[0] && nums(y) === nums(g) && apart(y, g, 1) <= 1; }), j]).filter(([ok]) => ok);
-  return close.length === 1 ? close[0][1] : -1;
+  // A real typo is nobody's answer: it stands as its own, and the friends decide.
+  return -1;
 }
 
 /** Friends mix English, Franco and Arabic. These are one word each. */
@@ -205,6 +222,7 @@ export function same(a, b) {
   [a, b] = [digits(a), digits(b)];
   const n = (t) => t.match(/[\p{L}\d]+/gu)?.filter((w) => /^\d+$/.test(w)).join(' ') ?? '', rest = (t) => t.replace(/[\p{L}\d]+/gu, (w) => (/^\d+$/.test(w) ? ' ' : w)).trim();
   if (n(a) || n(b)) return n(a) === n(b) && (!rest(a) || !rest(b) || same(rest(a), rest(b))) && (rest(a) + rest(b)).split(/\s+/).length < 5;
+  if (boned(a, b)) return true;
   [a, b] = [mean(a), mean(b)];
   const starts = (l, x) => l.startsWith(`${x} `) && LINK.has(l.slice(x.length + 1).split(' ')[0]);
   if (a === b || boned(a, b)) return true;
@@ -218,5 +236,5 @@ export function same(a, b) {
   // A list of everything you can think of is not an answer.
   if (long.split(' ').length > short.split(' ').length + 2) return false;
   if (short.replace(/ /g, '').length > 2 && !few.has(short) && (ARABIC.test(a) ? has(long, short) : long.endsWith(` ${short}`) || starts(a, b) || starts(b, a))) return true;
-  return Math.min(fx.length, fy.length) > 4 && fx[0] === fy[0] && near(fx, fy);
+  return false;
 }

@@ -9,7 +9,9 @@ One tap on Start, and four short rounds go by themselves in about five minutes. 
 - **Same brain** Type what you think everyone else is typing.
 - **The final** The first round again, for double points.
 
-Rare answers are worth more, quick answers get up to 30 on top, and every letter adds 2. The winner of a round takes 200 points from somebody. An answer that is not on the list counts too, unless most of the others say no.
+Most questions have no right answers. Every answer is worth the same there, it stays in the words of whoever typed it, and when the game does not know it the others can throw it out. The lists in `content` are only used to notice that two people said the same thing, in any spelling. A few questions have real answers, like cities or singers (`REAL` in `content/build.mjs`): only those show what nobody said, and pay more for a rare one. Quick answers get up to 30 on top, and longer ones up to 20. The winner of a round takes 200 points from somebody.
+
+Any Franco spelling of a word is that word (`ka3b`, `kaab` and `ka3eb` are كعب), and heels are the same thing. A typo is not: it stands as its own answer, and the friends decide.
 
 The questions are one mix: Aleppo, the rest of Syria, a bit of life in Egypt, and things everybody knows. Every group game has at least one list about Halabis. Questions, answers and buttons are in English or Franco, never in Arabic script; only the sayings on the backs of the cars are. Every phone remembers what it was shown, so nothing comes back until the list has run out.
 

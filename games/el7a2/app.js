@@ -22,7 +22,7 @@ const ride_ = (c) => (c < 10 ? c : (c + 5) % 10);
 /** What a round is called, what to do in one sentence, and what that looks like. */
 const eg = (q, a) => `<div class="eg"><p>${q}</p><div class="chips still">${a.map(([x, c, b]) => `<span class="tag" style="--c:${COLOUR[c]}"><span>${x}</span>${b ? `<b>${b}</b>` : ''}</span>`).join('')}</div></div>`;
 const ROUND = {
-  grab: { name: 'El7a2!', say: '<b>Type as many answers as you can.</b> The first person to type one keeps it.', solo: '<b>Type as many answers as you can.</b> Rare ones are worth more.', eg: eg('Name a fruit', [['Mango', 3, ''], ['Batti5', 1, ''], ['Kiwi', 0, '']]) },
+  grab: { name: 'El7a2!', say: '<b>Type as many answers as you can.</b> The first person to type one keeps it.', solo: '<b>Type as many answers as you can.</b> Any answer that makes sense is fine.', eg: eg('Name a fruit', [['Mango', 3, ''], ['Battikh', 1, ''], ['Kiwi', 0, '']]) },
   vs: { name: 'This or that', say: '<b>Tap the right one.</b> Faster is more points.', eg: '' },
   brain: { name: 'Same brain', say: '<b>Type what you think everyone else is typing.</b> No talking!', team: '<b>Type the same thing as your partner.</b> No talking!', eg: eg('A pizza topping', [['Cheese', 0, ''], ['Cheese', 3, ''], ['Olives', 1, '']]) },
   final: { name: 'The final', say: '<b>Type as many answers as you can.</b> This time everything is worth double.', eg: '' },
@@ -157,15 +157,22 @@ function note() {
   const t = n.text ? `“${esc(n.text)}”` : '', by = n.t !== undefined && n.t !== mine() ? tag(n.t) : '';
   const say = {
     yes: `<span>${esc(n.text ?? '')} <b>+${n.pts}</b></span>${ui.run > 2 ? `<span class="run">${ui.run} in a row!</span>` : `<small>${view.kind === 'final' ? 'double ' : ''}${n.base}${n.fast ? ` + ${n.fast} fast` : ''} + ${n.long} long</small>`}`,
-    extra: `<span>${esc(n.text ?? '')} <b>+${n.pts}</b></span><small>${view.solo ? 'Not on my list, but I trust you' : 'Not on the list. Your friends decide after'}</small>`,
+    extra: `<span>${esc(n.text ?? '')} <b>+${n.pts}</b></span><small>${view.solo ? 'I trust you' : 'Your friends decide after'}</small>`,
     taken: `${esc(n.text ?? '')}: too late ${by}`, have: `You already have ${esc(n.text ?? '')}`,
-    short: 'Type a bit more', full: `${t} isn’t on the list, and you’ve used your ${n.max} extra answers`, sent: 'Sent. You can still change it',
+    short: 'Type a bit more', full: `I don’t know ${t}, and you’ve used your ${n.max} wild answers`, sent: 'Sent. You can still change it',
   }[n.k];
   return `<p class="note ${['yes', 'extra'].includes(n.k) ? 'yes' : ''}" data-k="n${n.n}">${say}</p>`;
 }
 const chip = (h, k) => `<span class="tag ${h.t === mine() ? 'mine' : ''}${h.out ? ' thrown' : ''}" data-k="${esc(k ?? h.a)}" style="--c:${COLOUR[h.t]}"><span>${esc(h.a)}</span>${h.p && !h.out ? `<b>${h.p}</b>` : ''}</span>`;
 const chips = (hits, cls = '') => `<div class="chips ${cls}">${[...hits].reverse().map((h) => chip(h)).join('')}</div>`;
 const missed = (a) => (a.length ? `<p><b>${view.solo ? 'You missed' : 'Nobody said'}</b></p><div class="chips still">${a.map((m, i) => `<span class="tag plain" style="--i:${i}"><span>${esc(m.a)}</span><b>${m.p}</b></span>`).join('')}</div>` : '');
+/** What everybody came up with, in their own words: the best part to read out loud. Everybody gets some of theirs in. */
+const said_ = (all) => {
+  const most = view.teams.length > 14 ? 9 : 14;
+  const by = new Map(); for (const h of all) if (!h.out) by.set(h.t, [...(by.get(h.t) ?? []), h]);
+  const out = []; for (let i = 0; out.length < most && [...by.values()].some((l) => l[i]); i++) for (const l of by.values()) if (l[i] && out.length < most) out.push(l[i]);
+  return out.length ? `<p><b>You said</b></p><div class="chips still">${out.map((h, i) => `<span class="tag" data-k="y${i}" style="--i:${i};--c:${COLOUR[h.t]}"><span>${esc(h.a)}</span></span>`).join('')}</div>` : '';
+};
 /** Teams and what they made this round, best first. */
 const made = (pts) => {
   const t = [...view.teams].map((x) => ({ c: x.c, n: pts[x.c] ?? 0 })).sort((a, b) => b.n - a.n), top = t[0]?.n;
@@ -192,10 +199,10 @@ const play = {
 const sides = (q, done) => `<div class="vs" data-k="vs${view.r}.${q.i}">${q.two.map((x, i) => `${btn(`<span>${esc(x)}</span>${done ? `<span class="bets">${q.res.filter((b) => b.v === i).map((b) => `<span class="car">${car(b.t, b.ok ? 'happy' : 'sad')}</span>`).join('')}</span>` : ''}`, 'side', { cls: `side s${i}${q.mine === i ? ' on' : ''}${done ? (q.right === i ? ' right' : ' wrong') : ''}`, k: `s${i}`, i, off: done || q.mine !== null || !view.me })}`).join('<i class="or">or</i>')}</div>`;
 play.grab = play.final = play.list;
 
-/** The answers that are not on the list. They count, unless most of the others say no. */
+/** The answers the game does not know. They count, unless most of the others say no. */
 function check() {
   const q = view.q, some = q.extra.some((x) => x.mine), open_ = q.extra.some((x) => x.t !== mine());
-  return `${clock()}${BAS()}<h2>Do these count?</h2><p>They weren’t on the list. <b>Tap No on the bad ones.</b> They need most of you to say no.</p>
+  return `${clock()}${BAS()}<h2>Do these count?</h2><p><b>Tap No on the bad ones.</b> If most of you say no, it’s out.</p>
     <ul class="rows judge">${q.extra.map((x, i) => `<li data-k="x${i}" class="${x.out ? 'gone' : ''}"><span class="words">${esc(x.a)}</span>${tag(x.t)}${x.t === mine() || !view.me ? `<b>${x.no ? `${x.no} no` : 'yours'}</b>` : btn(x.no ? `No <i>${x.no}</i>` : 'No', 'no', { cls: `no${x.mine ? ' on' : ''}`, k: `no${i}`, i, on: x.mine ? '' : 1 }).replace('class="', `aria-pressed="${!!x.mine}" class="`)}</li>`).join('')}</ul>
     <div class="foot">${view.me && !q.fine ? btn(!open_ ? 'OK' : some ? 'Done' : 'All good', 'fine') : `<p class="lead center">${q.done} of ${q.on} are done</p>`}</div>`;
 }
@@ -203,7 +210,7 @@ const show = {
   list() {
     const q = view.q, own = [...q.hits, ...q.extra].filter((x) => x.t === mine());
     return `${clock()}${view.solo || !q.extra.length ? BAS() : ''}<p class="q small">${esc(q.q)}</p>${view.solo ? `<h2>+${q.pts[mine()] ?? 0}</h2>${chips(own, 'still')}` : made(q.pts)}
-      ${missed(q.missed)}${view.solo ? `<div class="foot">${btn('Next', 'skip')}</div>` : ''}`;
+      ${!view.solo && !q.missed.length ? said_([...q.hits, ...q.extra]) : missed(q.missed)}${view.solo ? `<div class="foot">${btn('Next', 'skip')}</div>` : ''}`;
   },
   brain() {
     const q = view.q, res = [...q.res].sort((a, b) => (b.t === mine()) - (a.t === mine()) || b.pts - a.pts);

@@ -20,7 +20,7 @@ const ITEMS = { vs: 5, brain: 3 };
 export const ROB = 200;
 const VS_PTS = 50, BRAIN_PTS = 100;
 /** Good answers that are not on the list count, until the others say no. */
-export const EXTRA_PTS = 25, SOLO_EXTRA = 10;
+export const EXTRA_PTS = 30, SOLO_EXTRA = 10;
 /** Quicker is worth more: this much at the start of the clock, nothing at the end of it. */
 export const FAST = { grab: 30, final: 30, vs: 50 };
 /** Longer is worth more: this much for every letter of an answer from a list. */
@@ -108,6 +108,8 @@ function draw(s, k) {
     let left = deck.map((_, j) => j).filter((j) => !seen.has(j));
     // Used up: take the ones from longest ago.
     if (!left.length) left = s.seen[k].slice(0, deck.length >> 1);
+    // Alone there are no friends to decide about home and habits, so the lists are the ones for everybody and the real ones.
+    if (k === 'c' && s.solo) { const l = left.filter((j) => deck[j].f || deck[j].g === 'w'); if (l.length) left = l; }
     const kin = left.filter((j) => deck[j].g === g);
     if (kin.length) left = kin;
     // A big group needs a long list.
@@ -157,6 +159,8 @@ function play(s, now) {
   s.q.from = now; s.q.time = ms;
 }
 const answers = (s) => CARDS[s.q.card].a;
+/** Most lists have no right answers, only what people say. There every answer is worth the same, it stays in the words of whoever typed it, and what the list knows is only used to notice two people saying one thing. */
+const free = (s) => !CARDS[s.q.card].f;
 const open = (s) => answers(s).length - s.q.hits.length;
 
 /** Time is up, or everybody is done. */
@@ -280,7 +284,7 @@ function say(s, p, m, now) {
     if (s.players.every((x) => !x.on || q.said[x.id])) sooner(s, now, 1.5 * S);
     return;
   }
-  const all = answers(s), i = find(text, all.map((a) => a.n), { taken: new Set(q.hits.map((h) => h.a)) }), quick = fast(s, now);
+  const all = answers(s), i = find(text, all.map((a) => a.n), { taken: new Set(q.hits.map((h) => h.a)), open: free(s) }), quick = fast(s, now);
   if (i < 0) {
     const x = q.extra.find((y) => same(y.text, text));
     if (x) { if (x.t !== p.t) team(s, p.t).late += 1; return note(s, p, x.t === p.t ? 'have' : 'taken', { text: x.text, t: x.t }); }
@@ -293,14 +297,14 @@ function say(s, p, m, now) {
     return note(s, p, 'extra', { pts, text });
   }
   const h = q.hits.find((x) => x.a === i);
-  if (h) { if (h.t !== p.t) team(s, p.t).late += 1; return note(s, p, h.t === p.t ? 'have' : 'taken', { text: all[i].n[0], t: h.t }); }
-  const base = all[i].p, size = long(text, all[i].n), pts = (base + quick + size) * mult(s);
-  q.hits.push({ a: i, t: p.t, by: p.id, p: pts });
+  if (h) { if (h.t !== p.t) team(s, p.t).late += 1; return note(s, p, h.t === p.t ? 'have' : 'taken', { text: h.text, t: h.t }); }
+  const own = free(s), name = own ? text : all[i].n[0], base = own ? EXTRA_PTS : all[i].p, size = own ? Math.min(20, long(text, all[i].n)) : long(text, all[i].n), pts = (base + quick + size) * mult(s);
+  q.hits.push({ a: i, text: name, t: p.t, by: p.id, p: pts });
   if (open(s) < 1) sooner(s, now, 1.2 * S);
   p.hits += 1;
-  if (!p.best || base > p.best.p) p.best = { a: all[i].n[0], p: base };
+  if (!own && (!p.best || base > p.best.p)) p.best = { a: name, p: base };
   pay(s, p.t, pts);
-  note(s, p, 'yes', { pts, text: all[i].n[0], base, fast: quick, long: size });
+  note(s, p, 'yes', { pts, text: name, base, fast: quick, long: size });
 }
 
 /* ---------- messages ---------- */
@@ -476,12 +480,12 @@ export function view(s, key) {
   else if (list(k)) {
     const all = answers(s);
     v.q = CARDS[q.card].q;
-    v.hits = q.hits.map((h) => ({ a: all[h.a].n[0], t: h.t, p: h.p, by: h.by }));
+    v.hits = q.hits.map((h) => ({ a: h.text, t: h.t, p: h.p, by: h.by }));
     v.extra = q.extra.map((x) => ({ a: x.text, t: x.t, by: x.by, p: x.p, no: x.no.length, mine: !!p && x.no.includes(p.id), out: x.out || (at === 'check' && thrown(s, x) ? 1 : 0) }));
     const left = all.filter((a, i) => !a.x && !q.hits.some((h) => h.a === i));
     v.left = left.length;
     if (at === 'check') { v.fine = !!p && q.fine.includes(p.id); v.done = s.players.filter((x) => x.on && q.fine.includes(x.id)).length; v.on = s.players.filter((x) => x.on).length; }
-    if (shown) v.missed = left.sort((a, b) => a.p - b.p).slice(0, s.solo ? 24 : 12).map((a) => ({ a: a.n[0], p: a.p * mult(s) }));
+    if (shown) v.missed = free(s) ? [] : left.sort((a, b) => a.p - b.p).slice(0, s.solo ? 24 : 12).map((a) => ({ a: a.n[0], p: a.p * mult(s) }));
   } else if (k === 'vs') {
     const x = VERSUS[q.items[q.i]], two = [x.y, x.x], flip = q.flip[q.i];
     Object.assign(v, { count: q.items.length, q: x.q, two: flip ? two.reverse() : two, done: Object.keys(q.said).map(Number), mine: q.said[me]?.v ?? null, by: q.said[me]?.by ?? null });

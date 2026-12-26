@@ -13,6 +13,9 @@ rows('v5/lists.txt', (l, g) => {
 });
 rows('v5/same.txt', (q, g) => prompts.push({ q, g }));
 rows('v5/vs.txt', (l, g) => { const f = l.split('|').map((x) => x.trim()); if (f.length !== 4) return bad.push(l); versus.push({ q: f[0], y: f[1], x: f[2], t: f[3], g }); });
+/** Lists with real answers. Only these are ever shown or pay more for a rare one. In all the others people's own words are the answers. */
+const REAL = ['Name an American restaurant or fast food chain', 'Name a luxury brand', 'Name a Syrian city or town', 'Name a place in or near Damascus', 'Name an Arab capital city', 'Name an Arab singer everyone knows', 'Name a place in Aleppo'];
+for (const q of REAL) { const c = lists.find((x) => x.q === q); if (c) c.f = 1; else bad.push(`no such list: ${q}`); }
 const seen = new Set();
 for (const c of [...lists, ...prompts, ...versus]) { if (seen.has(c.q + (c.y ?? ''))) bad.push(`twice: ${c.q}`); seen.add(c.q + (c.y ?? '')); if (ARABIC.test([c.q, c.y, c.x, c.t].join(''))) bad.push(`Arabic script on the screen: ${c.q}`); }
 for (const c of lists) {
