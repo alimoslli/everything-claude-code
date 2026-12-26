@@ -33,82 +33,75 @@ export function apart(a, b, most = 2) {
   }
   return row.at(-1);
 }
-const has = (long, short) => ` ${long} `.includes(` ${short} `);
 const slack = (x, y) => (Math.min(x.length, y.length) > 8 ? 2 : 1);
 const nums = (x) => x.replace(/\D+/g, ' ').trim();
 /** Nearly the same letters. Numbers must be right: 90 Street is not Road 9. */
 const near = (x, y) => nums(x) === nums(y) && apart(x, y) <= slack(x, y);
 
+/** Only the bones of a word: what is left when the vowels are gone and every way to write one sound is one letter.
+ * mlou5iye, mlokhiye, molokheya and ملوخية are all "mlh". The letter qaf is said as k, or not at all, so there can be two. */
+const LETTER = { ب: 'b', پ: 'b', ت: 't', ط: 't', ث: 't', ج: 'j', چ: 'S', گ: 'j', ح: 'H', خ: 'H', ه: 'H', د: 'd', ذ: 'd', ض: 'd', ر: 'r', ز: 'z', ظ: 'z', س: 's', ص: 's', ش: 'S', غ: 'j', ف: 'f', ڤ: 'f', ق: 'Q', ك: 'k', ل: 'l', م: 'm', ن: 'n' };
+const bone = (w) => {
+  if (/^\d+$/.test(w) && w.length > 1) return w;
+  const x = ARABIC.test(w) ? [...w.replace(/^ال(?=..)/, '').replace(/[هة]$/, '')].map((c) => LETTER[c] ?? '').join('')
+    : w.replace(/^(el|al)(?=.{3})/, '').replace(/tch|sch|sh|ch|\$/g, 'S').replace(/7'|kh|5|7/g, 'H').replace(/gh|8|3'/g, 'j').replace(/9'?/g, 's').replace(/6'?/g, 't').replace(/th/g, 't').replace(/dh/g, 'd').replace(/ph/g, 'f').replace(/[23]/g, '')
+      .replace(/ck/g, 'k').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/q/g, 'Q').replace(/x/g, 'ks').replace(/p/g, 'b').replace(/v/g, 'f').replace(/g/g, 'j').replace(/h$/, '').replace(/h/g, 'H').replace(/[aeiouyw]/g, '');
+  return x.replace(/(.)\1+/g, '$1');
+};
+const parts = (t) => (ARABIC.test(t) ? arabic(t) : String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u2019`]/g, '').replace(/[^a-z0-9$']+/g, ' ').trim()).split(' ').filter(Boolean);
+export const bones = cache((t) => { const all = parts(t), some = all.filter((w) => !FILLER.test(w)), x = (some.length ? some : all).map(bone).join(''); return [...new Set([x.replace(/Q/g, 'k'), x.replace(/Q/g, '')])].map((y) => y.replace(/(\D)\1+/g, '$1')); });
+const skinny = (t) => flat(t).replace(/(.)\1+/g, '$1').replace(/(..)h$/, '$1').replace(/[ae]$/, 'e');
+/** The same bones. Very short words have too few of them to be sure, so those must look alike as well. */
+const boned = (a, b) => bones(a).some((x) => x.length > 1 && bones(b).includes(x) && (x.length > 2 || ARABIC.test(a) !== ARABIC.test(b) || (sound(a)[0] === sound(b)[0] && apart(skinny(a), skinny(b)) <= 1)));
+const nearlyBoned = (a, b) => bones(a).some((x) => x.length > 4 && bones(b).some((y) => y.length > 4 && nums(x) === nums(y) && apart(x, y, 1) <= 1));
+
 /** Every way to write one answer: the name, what is in brackets, both sides of a slash, other names. */
-const ways = cache((names) => names.split('\n').flatMap((a) => [a, a.replace(/\(.*?\)/g, ''), ...(a.match(/\(([^)]*)\)/)?.slice(1) ?? []), ...(a.includes('/') ? a.split('/') : [])]));
+const ways = cache((names) => names.split('\n').flatMap((a) => [a, a.replace(/\(.*?\)/g, ''), ...(a.match(/\(([^)]*)\)/)?.slice(1) ?? []), ...(a.includes('/') ? a.split('/') : [])]).filter((x) => x.trim()));
+/** Words that say nothing about which answer it is. */
+const STOP = new Set('i im ive id my me we our us the a an to of in on at with your you he she his her they them their is are it its and or for do does did dont doesnt cant wont not no be been was am have has had get got getting go going someone somebody something people person too much so very all always just that this from by up out off when what who how el al fi fel b bel w wel 3al 3ala ma mou mesh mish really some any more under over behind inside near next'.split(' '));
+const content = cache((t) => (ARABIC.test(t) ? arabic(t).split(' ').filter((w) => w.length > 2) : bare(t).split(' ').filter((w) => !STOP.has(w)).map((w) => sound(stem(w)))).join(' '));
 
 /**
- * Which answer does this mean? answers is a list of lists of names.
- * Returns the index, -1 when it is none of them, -2 when it could be several,
- * -3 when it is only a part of one (with whole: true, where a part is not enough).
- * wrong: things people type that look like an answer and are not one.
- * inside: "tv remote" is fine for "remote".
+ * Which answer does this mean? answers is a list of lists of names. Returns the index, or -1 when it is none of them.
+ * It starts strict and gets kinder. When it could be several, it is one that nobody has yet (taken: a Set).
  */
-export function find(typed, answers, { wrong, inside, whole } = {}) {
-  typed = digits(typed);
-  const all = answers.map((names) => ways(names.join('\n')));
-  let many = false;
-  const only = (test) => {
-    let hit = -1;
-    for (let i = 0; i < all.length; i++) if (all[i].some(test)) { if (hit >= 0) { many = true; return -1; } hit = i; }
-    return hit;
-  };
-  const tries = [];
-  if (ARABIC.test(typed)) {
-    const t = arabic(typed), f = t.replace(/ /g, '');
-    if (!f) return -1;
-    const isAr = (x) => ARABIC.test(x);
-    const exact = [(x) => isAr(x) && arabic(x) === t, (x) => isAr(x) && arabic(x).replace(/ /g, '') === f];
-    for (const test of exact) { const i = only(test); if (i >= 0) return i; if (many) return -2; }
-    if (wrong?.some((x) => isAr(x) && arabic(x) === t)) return -1;
-    const part = (x) => isAr(x) && has(arabic(x), t);
-    if (f.length > 4) tries.push((x) => { if (!isAr(x)) return false; const y = arabic(x).replace(/ /g, ''); return y.length > 3 && near(y, f); });
-    if (f.length > 2) { if (whole) { for (const test of tries) { const i = only(test); if (i >= 0) return i; } return all.some((w) => w.some(part)) ? -3 : -1; } tries.unshift(part); }
-    if (inside) tries.push((x) => isAr(x) && arabic(x).length > 2 && has(t, arabic(x)));
-  } else {
-    const b = bare(typed), t = sound(typed), f = flat(typed);
-    if (!b) return -1;
-    const first = all.findIndex((w) => bare(w[0]) === b);
-    if (first >= 0) return first;
-    const same = only((x) => bare(x) === b);
-    if (same >= 0) return same;
-    if (many) return -2;
-    if (wrong?.some((x) => !ARABIC.test(x) && bare(x) === b)) return -1;
-    // Its main name beats another answer's nickname.
-    const main = all.map((w, i) => (flat(w[0]) === f ? i : -1)).filter((i) => i >= 0);
-    if (main.length === 1) return main[0];
-    const part = (x) => has(sound(x), t), typo = (x) => { const y = flat(x); return y[0] === f[0] && y.length > 4 && near(y, f); };
-    tries.push((x) => flat(x) !== '' && flat(x) === f);
-    if (whole) {
-      if (f.length > 4) tries.push(typo);
-      for (const test of tries) { const i = only(test); if (i >= 0) return i; }
-      return b.length > 2 && all.some((w) => w.some(part)) ? -3 : -1;
-    }
-    if (b.length > 3 && !VAGUE.has(b)) tries.push(part);
-    if (f.length > 4) tries.push(typo);
-    if (inside) tries.push((x) => { const y = sound(x); return y.length > 2 && has(t, y); });
+export function find(typed, answers, { taken } = {}) {
+  typed = digits(typed).trim();
+  const ar = ARABIC.test(typed), b = ar ? arabic(typed) : bare(typed);
+  if (!b) return -1;
+  const all = answers.map((names) => ways(names.join('\n'))), alike_ = (x) => ARABIC.test(x) === ar;
+  const pick = (test) => { let first = -1; for (let i = 0; i < all.length; i++) if (all[i].some(test)) { if (!taken?.has(i)) return i; if (first < 0) first = i; } return first; };
+  const f = ar ? b.replace(/ /g, '') : flat(typed), m = mean(typed), plain_ = (x) => (ar ? arabic(x) : bare(x)), flat_ = (x) => (ar ? arabic(x).replace(/ /g, '') : flat(x));
+  // The name itself comes before another answer's nickname.
+  const main = all.findIndex((w) => plain_(w[0]) === b); if (main >= 0) return main;
+  const tests = [
+    (x) => alike_(x) && plain_(x) === b,
+    (x) => alike_(x) && flat_(x) !== '' && flat_(x) === f,
+    (x) => mean(x) === m,
+    (x) => boned(x, typed),
+  ];
+  for (const t of tests) { const i = pick(t); if (i >= 0) return i; }
+  // "my phone charger" is a charger, and "stuck in traffic" is traffic. The most words in common wins.
+  const T = content(typed).split(' ').filter(Boolean), one = b.split(' ').length === 1;
+  if (T.length && !(one && (b.length < 4 || VAGUE.has(b)))) {
+    let best = 0, at = -1;
+    all.forEach((w, i) => { for (const x of w) if (alike_(x)) {
+      const X = content(x).split(' ').filter(Boolean), both = X.filter((y) => T.includes(y));
+      if (!both.length || (both.length < X.length && both.length < T.length)) continue;
+      const long = both.join('').length; if (long < 3 || (both.length === 1 && VAGUE.has(both[0]))) continue;
+      const score = long + (both.length === X.length ? 0.5 : 0) + (X.length === T.length ? 0.2 : 0) + (taken?.has(i) ? 0 : 0.1);
+      if (score > best) { best = score; at = i; }
+    } });
+    if (at >= 0) return at;
   }
-  for (const test of tries) { const i = only(test); if (i >= 0) return i; if (many) return -2; }
-  return -1;
-}
-
-/**
- * The missing word of a line. Somebody in a hurry may type the whole line, or the last few words
- * of it, so words from the line in front of the answer are ignored. 0 is right, -3 is only a part of it.
- */
-export function within(typed, line) {
-  const words = String(typed).trim().split(/\s+/), got = find(typed, [line.n], { whole: true });
-  if (got === 0 || words.length < 2) return got;
-  const norm = (w) => (ARABIC.test(w) ? arabic(w) : sound(w)), known = new Set(`${line.q} ${line.ar ?? ''}`.split(/[\s_]+/).filter(Boolean).map(norm));
-  for (let i = 1; i < words.length && known.has(norm(words[i - 1])); i++) if (find(words.slice(i).join(' '), [line.n], { whole: true }) === 0) return 0;
-  // The gap can be in the middle, with the rest of the line typed after it.
-  for (let i = words.length - 1; i > 0 && known.has(norm(words[i])); i--) for (let j = 0; j < i && (!j || known.has(norm(words[j - 1]))); j++) if (find(words.slice(j, i).join(' '), [line.n], { whole: true }) === 0) return 0;
-  return got;
+  const i = f.length > 4 ? pick((x) => { if (!alike_(x)) return false; const y = flat_(x); return y.length > 4 && nums(y) === nums(f) && apart(y, f) <= (y[0] === f[0] ? slack(y, f) : 1); }) : -1;
+  if (i >= 0) return i;
+  const k = pick((x) => nearlyBoned(x, typed)); if (k >= 0) return k;
+  // One wrong letter in a short word, when there is only one answer it can be.
+  const g = b.replace(/ /g, '');
+  if (g.length !== 4) return -1;
+  const close = all.map((w, j) => [w.some((x) => { if (!alike_(x)) return false; const y = plain_(x).replace(/ /g, ''); return y.length > 3 && y.length < 6 && y[0] === g[0] && nums(y) === nums(g) && apart(y, g, 1) <= 1; }), j]).filter(([ok]) => ok);
+  return close.length === 1 ? close[0][1] : -1;
 }
 
 /** Friends mix English, Franco and Arabic. These are one word each. */
@@ -140,7 +133,60 @@ dog, kalb, كلب
 cat, otta, قطه
 home, house, beit, بيت
 work, shoghl, شغل
-cigarettes, cigarette, sagayer, سجاير`.split('\n').map((l) => l.split(', '));
+cigarettes, cigarette, sagayer, dokhan, smoking, سجاير, دخان
+bread, khobez, 5ebez, 5obz, 3eish, 3aish, خبز, عيش
+chicken, djej, jej, fera5, farrouj, دجاج, فراخ, فروج
+tomato, tomatoes, banadoura, bandora, 2ota, tamatem, بندورة, طماطم, قوطة
+potato, potatoes, batata, batates, بطاطا
+yogurt, laban, zabady, لبن, زبادي
+milk, 7alib, 7aleeb, حليب
+meat, la7me, la7ma, لحمة
+rice, riz, رز
+egg, eggs, beid, بيض
+cheese, jebne, jibne, gebna, جبنة
+garlic, toum, tom, ثوم
+sweets, sweet, 7elo, candy, dessert, حلو
+shisha, argile, arguile, nargile, hookah, اركيلة, شيشة
+mate, matte, متة
+grandma, teta, tete, nana, sitto, تيتا, ستي
+grandpa, jeddo, geddo, جدو
+uncle, 3ammo, ammo, khalo, 5alo, عمو, خالو
+aunt, tante, khalto, 3ammo, خالتو, عمتو
+brother, akhi, 5ayi, bro, اخي
+sister, ekhti, 5ti, sis, اختي
+friend, friends, rfi2, sadi2, صديق, رفيق
+wedding, 3ers, 3eres, fara7, عرس, فرح
+bride, 3arous, 3aroosa, عروس
+groom, 3aris, 3arees, عريس
+music, aghani, songs, song, اغاني
+slipper, slippers, sha7ata, shi7ata, shebsheb, شحاطة, شبشب
+sea, beach, ba7r, bahr, بحر
+fight, khena2a, khnaka, argue, arguing, argument, خناقة
+gold, dahab, دهب, ذهب
+school, madrase, madrasa, مدرسة
+university, uni, jam3a, gam3a, جامعة
+exam, exams, test, emte7an, fa7es, امتحان, فحص
+teacher, ostaz, estez, miss, استاذ
+doctor, daktor, 7akim, دكتور
+hungry, jou3an, ga3an, جوعان, جعان
+tired, ta3ban, ta3bane, تعبان
+sick, ill, mared, مريض
+late, me2akher, met2akher, متاخر
+yes, eh, aywa, aiwa, اي, ايوه
+no, la2, la2a, لا, لأ
+damascus, sham, el sham, dimash2, دمشق, الشام
+aleppo, 7alab, حلب
+homs, 7oms, حمص
+turkey, tarkiya, tukiya, تركيا
+egypt, masr, مصر
+syria, soria, souria, سوريا
+football, soccer, tabe, kora, كورة, طابة
+picture, pictures, photo, photos, selfie, sowar, صور
+gift, present, hdiye, hedeya, هدية
+clothes, teyab, hdoum, lebs, تياب, هدوم
+barbecue, bbq, shawi, mashawi, grill, شوي, مشاوي
+juice, 3aseer, 3asir, عصير
+nuts, moukassarat, مكسرات`.split('\n').map((l) => l.split(', '));
 /** sleeping is sleep, driving is drive. */
 const stem = (w) => { const m = /^(.*[aeiou].*)ing$/.exec(w); if (m) w = m[1].length > 3 ? m[1].replace(/([^aeiouls])\1$/, '$1') : m[1]; return w.length > 3 ? w.replace(/([^aeiou])e$/, '$1') : w; };
 const plain = (t) => (ARABIC.test(t) ? arabic(t) : bare(t).split(' ').map(stem).join(' '));
@@ -153,6 +199,7 @@ const LITTLE = new Set('get got not you for his her your one all out off too how
 const LINK = new Set('in on at to for with from of my your the a an all and w el fel fi fe early late more again up out off over under near next'.split(' '));
 const few = new Set([...VAGUE, ...LITTLE].map(sound));
 
+const has = (long, short) => ` ${long} `.includes(` ${short} `);
 /** Did two people type the same thing? A bit kinder: "phone charger" is "charger", and "5 minutes" is 5. */
 export function same(a, b) {
   [a, b] = [digits(a), digits(b)];
@@ -160,11 +207,14 @@ export function same(a, b) {
   if (n(a) || n(b)) return n(a) === n(b) && (!rest(a) || !rest(b) || same(rest(a), rest(b))) && (rest(a) + rest(b)).split(/\s+/).length < 5;
   [a, b] = [mean(a), mean(b)];
   const starts = (l, x) => l.startsWith(`${x} `) && LINK.has(l.slice(x.length + 1).split(' ')[0]);
+  if (a === b || boned(a, b)) return true;
   if (ARABIC.test(a) !== ARABIC.test(b)) return false;
   const [x, y] = ARABIC.test(a) ? [arabic(a), arabic(b)] : [sound(a), sound(b)], [fx, fy] = [x.replace(/ /g, ''), y.replace(/ /g, '')];
   if (!fx || !fy) return false;
   if (fx === fy || x.split(' ').sort().join() === y.split(' ').sort().join()) return true;
   const [short, long] = fx.length < fy.length ? [x, y] : [y, x];
+  const [p, q] = [content(a), content(b)];
+  if (p && p === q && p.length > 2 && !few.has(p)) return true;
   // A list of everything you can think of is not an answer.
   if (long.split(' ').length > short.split(' ').length + 2) return false;
   if (short.replace(/ /g, '').length > 2 && !few.has(short) && (ARABIC.test(a) ? has(long, short) : long.endsWith(` ${short}`) || starts(a, b) || starts(b, a))) return true;

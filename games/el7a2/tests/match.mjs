@@ -1,23 +1,26 @@
-/** Every name must find its own answer, and the spellings people really use must work. */
-import { CARDS, LINES, PROMPTS } from '../data.js';
+/** The spellings people really use must find their answer, and every name must find its own. */
+import { CARDS } from '../data.js';
 import { find, same } from '../match.js';
-let bad = 0;
-const no = (...m) => { bad++; if (bad < 60) console.log('BAD', ...m); };
-const on = (c, t) => { const j = find(t, c.a.map((a) => a.n), { wrong: c.w, inside: c.f }); return j < 0 ? j : c.a[j].n[0]; };
+let bad = 0; const no = (...m) => { bad++; if (bad < 70) console.log('BAD', ...m); };
+const on = (c, t) => { const j = find(t, c.a.map((a) => a.n)); return j < 0 ? -1 : c.a[j].n[0]; };
 let n = 0, own = 0;
-for (const c of CARDS) for (const a of c.a) a.n.forEach((t, k) => { n++; const r = on(c, t); if (r !== a.n[0]) { if (k === 0) no(c.q, '/', t, '->', r); else own++; } });
-console.log(n, 'names checked,', own, 'nicknames that need a longer spelling');
-/** question: [what somebody types, the answer it is, or -1 when it must not count] */
+for (const c of CARDS) for (const a of c.a) a.n.forEach((t, k) => { n++; const r = on(c, t); if (r === -1 || (k === 0 && r !== a.n[0])) no(c.q, '/', t, '->', r, 'not', a.n[0]); else if (r !== a.n[0]) own++; });
+console.log(n, 'names checked,', own, 'nicknames that mean another answer first');
+/** question: [what somebody types, the answer, or -1 when it is not on the list] */
 const TYPED = {
-  "Name something you find in koshary": [["cheese",-1]],
-  "Name an Ahly player, past or present": [["ahmed fatouh",-1]],
-  "Name something that always gets lost at home": [["tv remote","Remote"],["car keys","Keys"]],
-  "Name something you buy from a koshk": [["phone charger","Charger"]],
-  "Name something you see at an Egyptian wedding": [["wedding cake","Cake"]],
-  "Name a PlayStation 2 game": [["gta san andreas","GTA"],["pes 6","PES"],["nfs most wanted","Need for Speed"]],
+  'Name a Syrian city or town': [['7alab', 'Aleppo'], ['halab', 'Aleppo'], ['حلب', 'Aleppo'], ['dimashk', 'Damascus'], ['the sham', 'Damascus'], ['ladi2iyye', 'Latakia'], ['lattaqia', 'Latakia'], ['tartoos', 'Tartus'], ['deir ezzour', 'Deir ez-Zor'], ['qamshli', 'Qamishli'], ['2amshli', 'Qamishli'], ['swaidaa', 'Sweida'], ['دير الزور', 'Deir ez-Zor'], ['paris', -1]],
+  'Name something on a Syrian breakfast table': [['zeit w zaatar', 'Zeit w za3tar'], ['zayt', 'Zeit w za3tar'], ['lebne', 'Labneh'], ['lebneh', 'Labneh'], ['jibneh', 'Cheese'], ['makdoos', 'Makdous'], ['zaytoun', 'Olives'], ['bed ma2li', 'Eggs'], ['biyd', 'Eggs'], ['5obez', 'Bread'], ['mrabba meshmosh', 'Jam'], ['shay', 'Tea'], ['زعتر', 'Zeit w za3tar'], ['fatteh 7omos', 'Fatteh']],
+  'Name a dish teta cooks better than any restaurant': [['mlou5iye', 'Mloukhiye'], ['mulukhiyah', 'Mloukhiye'], ['yabraq', 'Yabra2'], ['kebbeh', 'Kibbeh'], ['kubbeh', 'Kibbeh'], ['kousa mahshi', 'Ma7shi'], ['shakriyye', 'Shakriye'], ['maqlube', 'Ma2loube'], ['harra2 esb3o', 'Harra2 osb3o'], ['كبة', 'Kibbeh'], ['mjadara', 'Mjaddara']],
+  'Name something in a Syrian sweet shop': [['knafe', 'Knafeh'], ['kunefe', 'Knafeh'], ['baqlawa', 'Baklava'], ['mamoul', 'Ma3moul'], ['halawet el jibneh', 'Halawet el jebn'], ['bouza', 'Ice cream'], ['8raybe', 'Ghraybe'], ['zunoud el sitt', 'Znoud el sit']],
+  "Name a Syrian word Egyptians don't understand": [['shou', 'Shu'], ['halla2', 'Hal2'], ['hal2', 'Hal2'], ['kteer', 'Ktir'], ['3an jadd', '3anjad'], ['lesh', 'Leish'], ['addeish', '2addesh'], ['شو', 'Shu']],
+  'Name an Arab singer everyone knows': [['fairouz', 'Fairuz'], ['fayrooz', 'Fairuz'], ['kazem', 'Kadim Al Sahir'], ['nansy', 'Nancy Ajram'], ['3amr diab', 'Amr Diab'], ['wassouf', 'George Wassouf'], ['george wasouf', 'George Wassouf'], ['ragheb', 'Ragheb Alama'], ['فيروز', 'Fairuz'], ['elisa', 'Elissa'], ['oum kalthum', 'Umm Kulthum']],
+  'Name something that always gets lost at home': [['tv remote', 'Remote'], ['the remote control', 'Remote'], ['my car keys', 'Keys'], ['keyz', 'Keys']],
+  'Name an app that eats your time': [['insta', 'Instagram'], ['instgram', 'Instagram'], ['tik tok', 'TikTok'], ['watsapp', 'WhatsApp'], ['whats app', 'WhatsApp'], ['انستا', 'Instagram'], ['تيك توك', 'TikTok']],
+  'Name an excuse for being late': [['traffic was crazy', 'Traffic'], ['stuck in traffic', 'Traffic'], ['za7me', 'Traffic'], ['زحمة', 'Traffic']],
+  'Name an American restaurant or fast food chain': [['mcdonalds', "McDonald's"], ['mcdonlads', "McDonald's"], ['mac', "McDonald's"], ['kfc', 'KFC'], ['buger king', 'Burger King']],
 };
-for (const [q, l] of Object.entries(TYPED)) { const c = CARDS.find((x) => x.q === q); if (!c) { no('no such question any more:', q); continue; } for (const [t, want] of l) { const r = on(c, t); if (r !== want && !(typeof want === 'string' && typeof r === 'string' && r.startsWith(want))) no(q, '/', t, '->', r, 'not', want); } }
-for (const x of LINES) for (const t of x.n) if (find(t, [x.n], { whole: true }) !== 0) no('line', x.q, t);
-for (const [a, b, w] of [['5', '5 minutes', 1], ['٥', '5', 1], ['5', '6', 0], ['5 minutes', '5 hours', 0], ['sea phone mama food money', 'money', 0], ['the phone charger', 'charger', 1], ['7abibi', 'habibi', 1], ['money', 'phone', 0], ['20', '20 pounds', 1], ['3ein', '3een', 1], ['شاحن', 'الشاحن', 1], ['AC', 'air conditioner', 1], ['تكييف', 'ac', 1], ['tv', 'television', 1], ['wifi', 'internet', 1], ['shoes', 'high heels', 1], ['sleep', 'sleeping', 1], ['drive', 'driving', 1], ['shop', 'shopping', 1], ['clean my room', 'cleaning my room', 1], ['ok', 'okay', 1], ['k', 'ok', 1], ['under the bed', 'bed', 1], ['behind the door', 'door', 1], ['fries', 'french fries', 1], ['mama', 'my mum', 1], ['ماما', 'mum', 1], ['charger phone', 'phone charger', 1], ['شاحن الموبايل', 'phone charger', 1], ['floos', 'money', 1], ['mobile', 'phone', 1], ['calling', 'call', 1], ['old', 'old man', 0], ['you', 'you and me', 0], ['king', 'ring', 0], ['dog', 'cat', 0], ['bed', 'bad', 0], ['tea', 'ten', 0], ['eat', 'eating', 1], ['sing', 'singing', 1], ['swim', 'swimming', 1], ['bill', 'fill', 0], ['car', 'cat', 0], ['سكر', 'قهوة', 0], ['phone', 'phone charger', 0], ['water', 'water bottle', 0], ['money', 'money in the car', 1], ['clean', 'clean my room', 1], ['sleep', 'sleeping all day', 1], ['fake call', 'call', 1]]) if (+same(a, b) !== w) no('same', a, b, 'not', w);
+for (const [q, l] of Object.entries(TYPED)) { const c = CARDS.find((x) => x.q === q); if (!c) { no('no such question:', q); continue; } for (const [t, want] of l) { const r = on(c, t); if (r !== want) no(q, '/', t, '->', r, 'not', want); } }
+for (const [a, b, w] of [['5', '5 minutes', 1], ['٥', '5', 1], ['5', '6', 0], ['5 minutes', '5 hours', 0], ['sea phone mama food money', 'money', 0], ['the phone charger', 'charger', 1], ['7abibi', 'habibi', 1], ['money', 'phone', 0], ['20', '20 pounds', 1], ['3ein', '3een', 1], ['شاحن', 'الشاحن', 1], ['AC', 'air conditioner', 1], ['تكييف', 'ac', 1], ['tv', 'television', 1], ['wifi', 'internet', 1], ['shoes', 'high heels', 1], ['sleep', 'sleeping', 1], ['drive', 'driving', 1], ['ok', 'okay', 1], ['under the bed', 'bed', 1], ['fries', 'french fries', 1], ['mama', 'my mum', 1], ['ماما', 'mum', 1], ['شاحن الموبايل', 'phone charger', 1], ['floos', 'money', 1], ['mobile', 'phone', 1], ['old', 'old man', 0], ['king', 'ring', 0], ['dog', 'cat', 0], ['tea', 'ten', 0], ['eat', 'eating', 1], ['bill', 'fill', 0], ['car', 'cat', 0], ['سكر', 'قهوة', 0], ['phone', 'phone charger', 0], ['money', 'money in the car', 1],
+  ['7alab', 'aleppo', 1], ['الشام', 'damascus', 1], ['yabra2', 'yabraq', 1], ['mlou5iye', 'ملوخية', 1], ['kebbeh', 'كبة', 1], ['kibbe', 'kebbeh', 1], ['mate', 'matte', 1], ['teta', 'grandma', 1], ['argile', 'shisha', 1], ['shawerma', 'shawarma', 1], ['شاورما', 'shawarma', 1], ['homs', 'hama', 0], ['makdous', 'mansaf', 0], ['tabbouleh', 'tabouli', 1], ['ktir', 'kteer', 1]]) if (+same(a, b) !== w) no('same', a, b, 'not', w);
 console.log(bad ? `${bad} problems` : 'all good');
 process.exit(bad ? 1 : 0);

@@ -12,7 +12,7 @@ function stage() {
   }
   if (W !== innerWidth || H !== innerHeight) {
     W = innerWidth; H = innerHeight;
-    const d = Math.min(2, devicePixelRatio || 1);
+    const d = Math.min(1.5, devicePixelRatio || 1);
     canvas.width = W * d; canvas.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
   }
 }
@@ -49,7 +49,8 @@ function loop(t) {
     return true;
   });
   frame = parts.length ? requestAnimationFrame(loop) : 0;
-  if (!frame) g.clearRect(0, 0, W, H);
+  // Nothing left to draw: give the memory back.
+  if (!frame) { canvas.remove(); canvas.width = canvas.height = 1; canvas = null; W = H = 0; }
 }
 function add(list) {
   // An old phone with a wedding on its screen is a slow phone.
@@ -69,7 +70,7 @@ export function burst(e, { k = 'spark', n = 14, colours = ['#fff', '#ffd02b'], p
 export function rain(colours, secs = 3) {
   if (calm.matches) return;
   stage();
-  add(Array.from({ length: 170 }, () => ({ k: 'paper', x: rnd(0, W), y: -20, vx: rnd(-90, 90), vy: rnd(60, 260), a: rnd(0, 6), spin: rnd(-8, 8), s: rnd(5, 10), c: any(colours), life: 5, of: 5, wait: rnd(0, secs) })));
+  add(Array.from({ length: 120 }, () => ({ k: 'paper', x: rnd(0, W), y: -20, vx: rnd(-90, 90), vy: rnd(60, 260), a: rnd(0, 6), spin: rnd(-8, 8), s: rnd(5, 10), c: any(colours), life: 5, of: 5, wait: rnd(0, secs) })));
 }
 /** Coins pour out of one thing into another. done runs once for every coin that lands. */
 export function pour(from, to, n, done) {

@@ -1,7 +1,7 @@
 /** Two ways to run a game with the same shape: a live room, or this phone alone. */
 const LETTERS = 'BCDFGHJKLMNPRSTVWXZ';
 /** The same number as in engine.js. The server sends an older page away to refresh. */
-export const VERSION = 4;
+export const VERSION = 5;
 const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => LETTERS[n % LETTERS.length]).join('');
 
 /** A room on the server. Reconnects by itself for as long as you stay. */
@@ -119,7 +119,7 @@ export function connect({ code, create, key, on }) {
 }
 
 /** Alone: the same rules, on this phone. */
-export async function local({ key, name, tape, seen, gear, packs, on }) {
+export async function local({ key, name, tape, seen, on }) {
   let engine;
   try { engine = await import('./engine.js'); } catch { on.error('No signal. Check your internet and try again.'); return null; }
   let timer = 0, off = false;
@@ -142,6 +142,6 @@ export async function local({ key, name, tape, seen, gear, packs, on }) {
   let last = Date.now();
   const watch = setInterval(() => { const now = Date.now(); if (now - last > 4000 && state.ends) apply(engine.step(state, engine.CLOCK, { t: 'shift', ms: now - last }, now).state); last = now; }, 1000);
   state = engine.step(state, key, { t: 'join', name }, Date.now()).state;
-  send({ t: 'start', seen, tape, gear, packs });
+  send({ t: 'start', seen, tape });
   return { send, stop() { off = true; clearTimeout(timer); clearInterval(watch); } };
 }

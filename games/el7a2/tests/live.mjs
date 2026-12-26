@@ -11,7 +11,7 @@ function phone(port, room, i, create = false) {
   const p = { key: `phone${String(i).padStart(12, '0')}abc`, view: null, errs: [], got: [], port, open(at = p.port) {
     p.port = at; p.view = null;
     const ws = p.ws = new WebSocket(`ws://localhost:${at}/api/ws`);
-    ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', room, key: p.key, create, v: 4 })));
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', room, key: p.key, create, v: 5 })));
     ws.on('message', (d) => { const m = JSON.parse(d); if (m.t === 'view') p.view = m.view; else { p.got.push(m.t); if (m.error) p.errs.push(m.error); } });
     ws.on('close', (c) => { p.closed = c; }); ws.on('error', () => {});
   }, say: (m) => p.ws.send(JSON.stringify(m)) };
@@ -30,8 +30,8 @@ async function table(ports, room, n) {
 async function toPlay(P) {
   P[0].say({ t: 'start' });
   await until(() => P.every((p) => p.view.phase === 'intro'));
-  P.forEach((p) => p.say({ t: 'ready' }));
-  return until(() => P.every((p) => p.view.phase === 'play'));
+  // The first round waits ten seconds, so that everybody can read what to do.
+  return until(() => P.every((p) => p.view.phase === 'play'), 13000);
 }
 const parts = {
   async one() {
@@ -48,7 +48,7 @@ const parts = {
     P[5].open(); ok(await until(() => P[5].view?.me) >= 0 && P[5].view.me.name === 'P5', 'a phone comes back as the same player');
     P[6].ws.close(); ok(await until(() => P[0].view.teams.flatMap((t) => t.who).some((w) => !w.on), 8000) >= 0, 'a phone that stays away is shown as gone');
     for (let i = 0; i < 60; i++) P[1].say({ t: 'say', text: `zzz${i}` }); await wait(300); ok(P[1].ws.readyState === 1 && P[0].view.phase === 'play', 'flooding is ignored');
-    P[2].ws.send('{bad'); P[2].ws.send('[]'); P[2].ws.send('null'); P[2].say({ t: 'say', text: { a: 1 } }); P[2].say({ t: 'vote', i: '__proto__' }); P[2].say({ t: 'sit', c: 'x' }); await wait(200); ok(P[2].ws.readyState === 1, 'nonsense does no harm');
+    P[2].ws.send('{bad'); P[2].ws.send('[]'); P[2].ws.send('null'); P[2].say({ t: 'say', text: { a: 1 } }); P[2].say({ t: 'no', i: '__proto__' }); P[2].say({ t: 'sit', c: 'x' }); await wait(200); ok(P[2].ws.readyState === 1, 'nonsense does no harm');
     P.forEach((p) => p.ws.close());
   },
   async split() {
@@ -95,7 +95,7 @@ const parts = {
   async repair() {
     const c = pretendCache(), S = await Promise.all(['a', 'b'].map((x) => start(c, x))), P = await table(S.map((s) => s.port), 'RPRS', 4);
     const odd = phone(S[0].port, 'RPRS', 60); await until(() => odd.view);
-    for (const m of [{ t: 'join', name: { toString: null } }, { t: 'say', text: { toString: null } }, { t: 'vote', i: 'length' }, { t: { toString: null } }, { t: 'start', seen: { c: [{ toString: null }] } }]) odd.say(m);
+    for (const m of [{ t: 'join', name: { toString: null } }, { t: 'say', text: { toString: null } }, { t: 'no', i: 'length' }, { t: { toString: null } }, { t: 'start', seen: { c: [{ toString: null }] } }]) odd.say(m);
     const raw = new WebSocket(`ws://localhost:${S[0].port}/api/ws`); await new Promise((r) => { raw.on('open', r); });
     raw.send('{"t":"hello","room":{"toString":null}}'); raw.send('{"t":"hello","room":["RPRS"],"key":["phone000000000000abc"]}'); await wait(200);
     ok(S[0].live.rooms.size === 1 && P[0].ws.readyState === 1, 'odd messages do not stop the server'); raw.close(); odd.ws.close();

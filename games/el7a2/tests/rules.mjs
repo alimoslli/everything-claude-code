@@ -1,57 +1,65 @@
-// Plays whole games with random players against the engine, with its own bookkeeping.
+/** Whole games with random people who type, tap, join late, leave and come back. node tests/rules.mjs [from] [to] */
 import * as E from '../engine.js';
-import { CARDS, LINES, NUMBERS, VERSUS } from '../data.js';
-const [from = 0, to = 60] = process.argv.slice(2).map(Number); let fasts = [], paints = {}; let bad = 0, games = 0, mins = [], phases = {}, waves = [], robs = 0, saves = 0, final = [], kinds = {}, tops = {}, bans = 0;
-const ok = (c, m) => { if (!c) { bad++; if (bad < 15) console.log('BAD', m); } };
+import { CARDS, PROMPTS, VERSUS } from '../data.js';
+const [from, to] = [Number(process.argv[2] ?? 0), Number(process.argv[3] ?? 60)];
+let bad = 0; const no = (m) => { bad++; if (bad < 25) console.log('BAD', m); };
+const K = (i) => `phone${String(i).padStart(12, '0')}abc`, secs = { each: [], pairs: [], solo: [] }, kinds = new Set(), paint = new Set(); let robs = 0, thrown = 0, extras = 0, late = 0, halabi = 0, games = 0;
 for (let g = from; g < to; g++) {
   let R = g * 7919 + 13; const rnd = () => (R = (R * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff, pick = (a) => a[Math.floor(rnd() * a.length)];
-  const solo = g % 7 === 0, n = solo ? 1 : 2 + Math.floor(rnd() * 19); let now = 1e12; const t0 = now;
-  let s = E.create(g, now, 'k0', { solo }); const keys = Array.from({ length: n }, (_, i) => 'k' + i); const skill = keys.map(() => .2 + rnd() * .7);
-  const go = (k, m) => { const r = E.step(s, k, m, now); s = r.state; return r.error; };
-  keys.forEach((k, i) => ok(!go(k, { t: 'join', name: 'P' + i }), 'join'));
-  go(E.CLOCK, { t: 'presence', keys });
-  const seats = () => { ok(new Set(s.players.map((p) => p.t)).size === n, 'two people in one ride'); ok(s.teams.length === n, 'rides'); };
-  if (!solo) { seats(); for (let i = 0; i < 6; i++) go(pick(keys), { t: 'sit', c: Math.floor(rnd() * 21) }); seats(); }
-  if (!solo && n > 3 && rnd() < .3) { ok(!go('k0', { t: 'mode', mode: 'pairs' }), 'pairs'); if (rnd() < .5) go('k0', { t: 'mix' }); ok(s.teams.length === Math.floor(n / 2) || s.teams.length === Math.ceil(n / 2), `${n} people, ${s.teams.length} teams`); if (rnd() < .3) { go('k0', { t: 'mode', mode: 'each' }); seats(); } }
-  const err = go('k0', { t: 'start' }); ok(!err, 'start ' + n + err); if (err) continue;
-  let off = null, last = '', guard = 0;
-  while (s.phase !== 'end' && guard++ < 20000) {
-    phases[s.phase] = (phases[s.phase] ?? 0) + 1;
-    const sum = s.teams.reduce((a, t) => a + t.p, 0);
-    const k = s.plan[s.r], q = s.q;
-    if (last !== s.phase && s.phase === 'intro') { kinds[k] = (kinds[k] ?? 0) + 1; ok(Math.abs(s.gear - s.was) <= 2 && s.gear >= 1 && s.gear <= E.GEARS, `gear ${s.was} to ${s.gear}`); }
-    if (q.ban?.length) { ok(s.gear >= 3, 'banned too early'); ok(!s.q.hits.some((h) => q.ban.includes(h.a)), 'a banned answer was given'); bans++; }
-    const key = pick(keys), me = s.players.find((p) => p.key === key), i = keys.indexOf(key);
-    if (s.phase === 'score') { ok(sum === off?.sum || true, ''); go('k0', { t: 'next' }); continue; }
-    if (s.phase === 'intro') { go(key, { t: 'ready' }); }
-    if (s.phase === 'play' && rnd() < .5) {
-      let text = 'zzqx' + Math.floor(rnd() * 9);
-      if (rnd() < skill[i]) { if (q.card !== undefined) text = pick(pick(CARDS[q.card].a).n); else if (k === 'line') text = pick(LINES[q.items[q.i]].n); else if (k === 'vs') text = String(rnd() < .5 ? 0 : 1); else if (k === 'near') text = String(Math.round(NUMBERS[q.items[q.i]].a * (rnd() < .1 ? 1 : .5 + rnd()))); else text = pick(['sea', 'phone', 'Mama']); }
-      const before = Object.fromEntries(s.teams.map((t) => [t.c, t.p])), hits = q.hits?.length; go(key, { t: 'say', text });
-      const gain = s.teams.filter((t) => t.p !== before[t.c]); ok(gain.length <= 1 && gain.every((t) => t.c === me.t && t.p > before[t.c]), 'say paid someone else'); if (q.hits) ok(new Set(s.q.hits.map((h) => h.a)).size === s.q.hits.length, 'answer taken twice');
-      if (E.FAST[k] && k !== 'last' && gain.length) { const N = s.notes[me.id], x = k === 'final' ? 2 : 1, won = gain[0].p - before[me.t]; if (k === 'line') ok(won >= 50 && won <= 100, 'line points ' + won); else { const A = CARDS[q.card].a[s.q.hits.at(-1).a]; ok(won === N.pts && N.pts === x * (A.p + N.fast + N.long) && N.base === A.p, 'wrong points'); ok(N.fast >= 0 && N.fast <= 30 && N.long >= 0 && N.long <= 2 * 1.5 * 60, `bonus ${N.fast} ${N.long}`); fasts.push([(now - s.q.from) / s.q.time, N.fast]); } }
+  const mode = g % 5 === 4 ? 'solo' : g % 5 === 3 ? 'pairs' : 'each', n = mode === 'solo' ? 1 : mode === 'pairs' ? 4 + (g * 3) % 15 : 2 + (g * 5) % 17, tag = `game ${g} (${mode} ${n})`;
+  let now = 1e12, s = E.create(g, now, K(0), { solo: mode === 'solo' });
+  const go = (k, m, may) => { const was = JSON.stringify(s), r = E.step(s, k, m, now); if (JSON.stringify(s) !== was) no(`${tag}: a step changed the old state`); if (r.error && !may) no(`${tag}: ${m.t}: ${r.error}`); s = r.state; return r.error; };
+  for (let i = 0; i < n; i++) go(K(i), { t: 'join', name: `P${i}` });
+  if (mode === 'pairs') { go(K(0), { t: 'mode', mode: 'pairs' }); if (rnd() < .5) go(K(0), { t: 'mix' }); }
+  // Anybody can start.
+  go(K(n - 1), { t: 'start' }); let t0 = now, people = n, done = 0, last = '', stuck = 0, second = false;
+  for (let i = 0; i < 20000; i++) {
+    const at = `${s.phase}.${s.r}.${s.q.i}`; if (at === last) stuck++; else { stuck = 0; last = at; } if (stuck > 900) { no(`${tag}: stuck in ${at}`); break; }
+    const k = s.plan[s.r]; kinds.add(k);
+    // What a phone may know.
+    const v = E.view(s, K(0)), text = JSON.stringify(v);
+    if (/undefined|NaN/.test(text)) no(`${tag}: a hole in the screen at ${at}`);
+    if (s.phase === 'intro' && v.q.id) no(`${tag}: the question is out too early`);
+    if (s.phase === 'play') {
+      if (v.q.missed || v.q.right !== undefined || v.q.res) no(`${tag}: the answer is on the phone while the clock runs (${k})`);
+      if (k === 'brain' && s.players.some((p) => p.key !== K(0) && s.q.said[p.id] && text.includes(`~${p.id}~`))) no(`${tag}: somebody else's word shows`);
+      const p = pick(s.players);
+      if (k === 'vs') { if (rnd() < .3) go(p.key, { t: 'say', text: String(rnd() < .7 ? (s.q.flip[s.q.i] ? 1 : 0) : 2 * rnd() | 0), at: `${s.r}.${s.q.i}` }); }
+      else if (k === 'brain') { if (rnd() < .3) go(p.key, { t: 'say', text: `${pick(['tea', 'coffee', 'mate'])}${rnd() < .2 ? ` ~${p.id}~` : ''}`, at: `${s.r}.${s.q.i}` }); }
+      else if (rnd() < .5) go(p.key, { t: 'say', text: rnd() < .15 ? pick(['purple monkey', 'zebra crossing', 'spaceship', 'my uncle samir', 'qqqq wwww']) + (rnd() < .5 ? ' two' : '') : pick(pick(CARDS[s.q.card].a).n), at: `${s.r}.${s.q.i}` });
+      // An answer to the last question that arrives late does nothing.
+      if (rnd() < .05) { const b = JSON.stringify(s.q); go(p.key, { t: 'say', text: 'late', at: '9.9' }); if (JSON.stringify(s.q) !== b) no(`${tag}: an old answer counted`); }
     }
-    if (s.phase === 'show' && !solo) { const o = q.off?.[me.t]; if (rnd() < .3) go(key, { t: 'claim', text: o && pick(o) }); }
-    if (s.phase === 'vote') { const b = E.step(s, key, { t: 'vote', i: Math.floor(rnd() * q.claims.length), ok: rnd() < .5 }, now); s = b.state; }
-    if (s.phase === 'rob' && rnd() < .2) { const before = s.teams.reduce((a, t) => a + t.p, 0); go(s.players.find((p) => p.t === q.rob.by).key, { t: 'rob', c: pick(s.teams).c }); ok(before === s.teams.reduce((a, t) => a + t.p, 0), 'rob changed the total'); }
-    if (s.phase === 'robbed' && last !== 'robbed') robs++; last = s.phase;
-    const views = JSON.stringify(E.view(s, key)); ok(views.length < 16000, 'view ' + views.length); ok(!views.includes('"k' + i + '"') , 'key leaked');
-    if (s.phase === 'play' && q.card !== undefined) { const hidden = CARDS[q.card].a.filter((a, j) => a.p === 100 && !s.q.hits.some((h) => h.a === j)); ok(!hidden.some((a) => views.includes(`"a":"${a.n[0]}"`)), 'answer leaked'); }
-    if (s.phase === 'play' && k === 'vs') { const x = E.view(s, key).q; ok(!('right' in x) && !('note' in x) && !('res' in x), 'this-or-that leaked'); }
-    if (s.phase === 'play' && k === 'line') ok(!views.includes(LINES[q.items[q.i]].note ?? '\u0000'), 'line leaked');
-    if (rnd() < .02 && !solo) { const drop = keys.filter(() => rnd() < .9); if (!drop.includes('k0')) drop.push('k0'); go(E.CLOCK, { t: 'presence', keys: drop }); }
-    now += 100 + Math.floor(rnd() * (s.phase === 'play' ? 2500 / n : 900));
-    const w = E.nextWake(s); if (w !== null && w <= now) go(E.CLOCK, { t: 'tick' });
-    s.teams.forEach((t) => ok(Number.isFinite(t.p) && t.p >= 0, 'points ' + t.p));
-    if (k === 'last') { waves[g] = s.q.i + 1; saves += s.q.saved ? 1 : 0; }
+    if (s.phase === 'check') { if (mode === 'solo') no(`${tag}: a check alone`); const p = pick(s.players); if (rnd() < .5) go(p.key, { t: 'no', i: Math.floor(rnd() * s.q.extra.length), on: rnd() < .85 }); else if (rnd() < .3) go(p.key, { t: 'fine' }); }
+    if (s.phase === 'show' && !stuck && s.q.extra) { extras += s.q.extra.length ? 1 : 0; thrown += s.q.extra.some((x) => x.out) ? 1 : 0; for (const x of s.q.extra) { const v2 = s.players.filter((p) => p.on && p.t !== x.t).length; if (x.out && !(x.no.length * 2 > v2)) no(`${tag}: thrown out by too few`); } }
+    if (s.phase === 'rob' && rnd() < .2) { const c = pick(s.teams.filter((t) => t.c !== s.q.rob.by && t.p > 0)).c, sum = s.teams.reduce((a, t) => a + t.p, 0); go(s.players.find((p) => p.t === s.q.rob.by).key, { t: 'rob', c }); robs++; if (s.teams.reduce((a, t) => a + t.p, 0) !== sum) no(`${tag}: points appeared while taking`); if (s.q.rob.n > E.ROB) no(`${tag}: took too much`); }
+    if (mode === 'solo' && ['intro', 'show'].includes(s.phase) && rnd() < .2) go(K(0), { t: 'skip' });
+    // Somebody new in the middle, somebody who goes, somebody who is back.
+    if (mode !== 'solo' && rnd() < .004 && people < 20 && s.phase !== 'end') {
+      const others = s.teams.filter((t) => s.players.some((p) => p.on && p.t === t.c)).map((t) => t.p), i2 = people++; const e = go(K(i2), { t: 'join', name: `P${i2}` }, true); if (e && !/No seats/.test(e)) no(`${tag}: ${e}`);
+      const me = s.players.find((p) => p.key === K(i2)); if (me) { late++; if (s.players.filter((p) => p.t === me.t).length === 1 && s.teams.find((t) => t.c === me.t).p !== Math.min(...others)) no(`${tag}: a latecomer does not start level with the last`); }
+    }
+    if (mode !== 'solo' && rnd() < .01) go(E.CLOCK, { t: 'presence', keys: s.players.filter((p, j) => j < 2 || rnd() < .9).map((p) => p.key) });
+    if (rnd() < .003) { go(K(0), { t: 'pause' }, true); now += 60e3; if (s.paused) t0 += 60e3; go(K(0), { t: 'pause' }, true); if (s.paused) no(`${tag}: still stopped`); }
+    if (s.teams.some((t) => t.p < 0 || !Number.isInteger(t.p))) no(`${tag}: strange points`);
+    if (s.phase === 'end') {
+      if (!second) {
+        secs[mode].push((now - t0) / 1000); games++;
+        const e = E.view(s, K(0)).q; e.paint.forEach((x) => paint.add(x.k)); if (e.paint.length !== s.teams.length) no(`${tag}: a car without a saying`);
+        if (mode === 'solo') { if (!E.tape(e.tape)) no(`${tag}: the challenge link does not work: ${e.tape}`); break; }
+        if (!s.ends) no(`${tag}: no next game`); second = true; done = s.road;
+        if (rnd() < .3) { go(K(1), { t: 'wait' }); now += 120e3; go(E.CLOCK, { t: 'tick' }); if (s.phase !== 'end') no(`${tag}: it went on although somebody said stop`); break; }
+      }
+    } else if (second) { if (s.road !== done + 1 || s.phase !== 'intro' || s.teams.some((t) => t.p)) no(`${tag}: the next game does not start fresh`); break; }
+    now += 200 + rnd() * 500; const w = E.nextWake(s); if (w !== null && now >= w) go(E.CLOCK, { t: 'tick' });
+    if (w === null && !s.paused && s.phase !== 'end') { no(`${tag}: nothing will ever happen in ${at}`); break; }
   }
-  ok(s.phase === 'end', 'never ended ' + s.phase); games++; mins.push((now - t0) / 6e4); final.push([n, solo ? 'solo' : s.mode, ...s.teams.map((t) => t.p).sort((a, b) => b - a).slice(0, 4)]);
-  { const P = E.view(s, 'k0').q.paint; ok(P.length === s.teams.length, 'paint'); P.forEach((x) => { paints[x.k] = (paints[x.k] ?? 0) + 1; }); }
-  tops[E.view(s, 'k0').q.top] = (tops[E.view(s, 'k0').q.top] ?? 0) + 1;
-  // A challenge link holds the whole game: the same rounds, the same questions, in the same order and the same gears.
-  if (solo) { const v = E.view(s, 'k0'), z = E.step(E.step(E.create(5, 0, 'z', { solo: true }), 'z', { t: 'join', name: 'Z' }, 0).state, 'z', { t: 'start', tape: v.q.tape }, 0); ok(!z.error, 'tape refused ' + z.error); let y = z.state, t = 0; for (let i = 0; i < 9000 && y.phase !== 'end'; i++) { if (y.phase === 'score') y = E.step(y, 'z', { t: 'next' }, t).state; t = E.nextWake(y) ?? t; y = E.step(y, E.CLOCK, { t: 'tick' }, t).state; } ok(E.view(y, 'z').q.tape === v.q.tape, `the challenge differs: ${v.q.tape} / ${E.view(y, 'z').q.tape}`); }
+  if (s.phase === 'lobby') no(`${tag}: never started`);
+  halabi += [...s.seen.c.map((i) => CARDS[i].g), ...s.seen.p.map((i) => PROMPTS[i].g), ...s.seen.v.map((i) => VERSUS[i].g)].filter((x) => x === 'h').length;
 }
-ok(fasts.filter((x) => x[0] < .1).every((x) => x[1] >= 27) && fasts.filter((x) => x[0] > .9).every((x) => x[1] <= 3), 'quick is not worth more');
-const avg = (a) => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1); const W = waves.filter(Boolean);
-console.log(games, 'games,', bad, 'problems, minutes', avg(mins), 'longest', Math.max(...mins).toFixed(1), '| survival waves', avg(W), 'max', Math.max(...W), '| robs', robs, '| saved by vote', saves, '|', JSON.stringify(final.slice(0, 5)), '| rounds', JSON.stringify(kinds), '| highest gear', JSON.stringify(tops), '| bans seen', bans, '| painted', JSON.stringify(paints));
-process.exitCode = bad ? 1 : 0;
+// A friend with the same link gets the same questions.
+{ const t = '1.2.3.4.5.6.7.8.9.a.b.c.d', run = (seed) => { let now = 1, s = E.create(seed, now, K(0), { solo: true }); const go = (k, m) => { s = E.step(s, k, m, now).state; }; go(K(0), { t: 'join', name: 'A' }); go(K(0), { t: 'start', tape: t }); for (let i = 0; i < 300 && s.phase !== 'end'; i++) { now = E.nextWake(s); go(E.CLOCK, { t: 'tick' }); } return E.view(s, K(0)).q.tape; }; if (run(1) !== t || run(2) !== t) no(`a challenge changes the questions: ${run(1)}`); }
+for (const t of ['', 'x', '1.2', 'zzz.zzz.zzz.zzz.zzz.zzz.zzz.zzz.zzz.zzz.zzz.zzz.zzz', null, {}]) if (E.tape(t)) no(`a broken link is accepted: ${t}`);
+const avg = (a) => (a.length ? `${Math.floor(a.reduce((x, y) => x + y, 0) / a.length / 60)}:${String(Math.round(a.reduce((x, y) => x + y, 0) / a.length % 60)).padStart(2, '0')}` : '-');
+console.log(`${games} games; minutes each ${avg(secs.each)}, pairs ${avg(secs.pairs)}, solo ${avg(secs.solo)}; rounds ${[...kinds].filter(Boolean)}; ${robs} robberies, ${thrown} of ${extras} checks threw something out, ${late} latecomers, ${(halabi / games).toFixed(1)} Halabi questions a game; painted ${[...paint]}`);
+console.log(bad ? `${bad} problems` : 'all good'); process.exit(bad ? 1 : 0);

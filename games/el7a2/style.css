@@ -4,9 +4,10 @@
 @font-face{font-family:Plate;font-weight:800;src:url(cairo-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+FB50-FEFF}
 @font-face{font-family:Lalezar;src:url(lalezar-latin.woff2) format('woff2');font-display:swap;unicode-range:U+0000-05FF,U+2000-206F}
 @font-face{font-family:Lalezar;src:url(lalezar-arabic.woff2) format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
-:root{color-scheme:light;--ink:#16181c;--plate:#f7f7f4;--bg:#49b3f0;--h:100dvh;--t:1}
+:root{color-scheme:only light;--ink:#16181c;--plate:#f7f7f4;--bg:#49b3f0;--h:100dvh;--t:1}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html{background:var(--bg)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 21px/1.2 Plate,"Arial Narrow",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;transition:background .35s}
 #shell{position:fixed;inset:0 0 auto;top:var(--top,0);height:var(--h);max-width:560px;margin:auto;display:flex;flex-direction:column}
 main{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));overflow:hidden auto;overflow-x:clip}
@@ -35,20 +36,16 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 /* a number plate: a coloured strip, then the number */
 .plate{background:var(--plate);border:4px solid var(--ink);border-radius:14px;overflow:hidden;text-align:center;flex:none}
 .plate small{display:flex;justify-content:space-between;background:var(--c,#49b3f0);border-bottom:4px solid var(--ink);padding:2px 16px;font-size:22px;font-weight:800;line-height:1.3}
-.plate div{display:grid;grid-template-columns:2fr 3fr;font-weight:800;line-height:1}
-.plate div span+span{border-left:4px solid var(--ink)}
 /* the name of the game is a number plate */
 .logo{--c:#ffd02b;transform:rotate(-4deg);width:96%;align-self:center;border-width:6px;border-radius:20px;letter-spacing:0;animation:drop .4s cubic-bezier(.5,0,.9,.6) backwards;--r:-4deg}
 .logo small{font-size:26px;padding:3px 22px;border-bottom-width:6px}
 .logo strong{display:block;font-size:min(31vw,168px);line-height:.92;padding:0 0 .09em;letter-spacing:-.01em}
 .logo i{font-style:normal;color:#d0231a}
-.logo .under{display:grid;grid-template-columns:2fr 3fr;border-top:6px solid var(--ink);font-size:min(10vw,54px);line-height:1;white-space:nowrap}
-.logo .under b{padding:.02em 0 .3em}.logo .under b+b{border-left:6px solid var(--ink)}
 .intro .plate{transform:rotate(-2deg);--c:#ffd02b;animation:drop .34s cubic-bezier(.5,0,.9,.6)}
 @keyframes drop{0%{transform:rotate(7deg) scale(2.6);opacity:0}45%{opacity:1}100%{transform:rotate(var(--r,-2deg)) scale(1)}}
-.intro .plate span{font-size:min(11vw,58px);padding:.06em 0 .3em;white-space:nowrap}
-.intro .plate small span{font-size:22px;padding:0;border:0}
-.intro .plate div{grid-template-columns:1fr 3fr}
+.intro .plate strong{display:block;font-size:min(17vw,92px);line-height:1;padding:.04em .1em .14em;white-space:nowrap}
+.say{font-size:30px;line-height:1.1}.say b{font-size:1.12em}
+.eg{background:rgb(255 255 255/.45);border-radius:12px;padding:9px 12px 11px;display:grid;gap:7px;flex:none}.eg p{font-size:21px}.eg p::before{content:"Like this: "}.eg .chips{font-size:21px}
 @keyframes slam{from{transform:rotate(5deg) scale(1.5);opacity:0}}
 /* the same plate, small: a team, or one answer */
 .tag{display:inline-flex;align-items:stretch;max-width:100%;background:var(--plate);border:2.5px solid var(--ink);border-radius:8px;overflow:hidden;font-weight:800;line-height:1.08;text-align:start;vertical-align:middle}
@@ -86,14 +83,9 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 @keyframes pop{from{transform:scale(.5)}}
 
 .q{font-size:clamp(28px,8vw,42px);line-height:1;font-weight:800;text-wrap:balance;flex:none}
-.left i{flex:none;width:58px;font-style:normal;line-height:1}
-.left{display:flex;gap:5px;flex:none;font-size:18px;align-items:center}
-.left span{flex:1;background:rgb(255 255 255/.5);border-radius:6px;padding:2px 0 3px;text-align:center;line-height:1.05}
-.left span b{display:block;font-size:22px}
-.left .none{opacity:.35}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden auto;flex:0 1 auto;min-height:0;font-size:20px}
 .chips .tag{animation:pop .25s cubic-bezier(.2,1.6,.4,1)}
-.play .chips{flex:1 1 0;min-height:76px}.play .stand{order:1}
+.play .chips{flex:1 1 0;min-height:76px}
 .chips.still{flex:none}.play .chips.still{flex:1 1 0;min-height:0;overflow:hidden auto}.chips.still .tag{animation:none}
 .tag.plain::before{display:none}
 .show .chips.still .tag.plain{animation:turn .3s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i,0) * 70ms + .7s)}
@@ -102,10 +94,9 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 /* typing */
 #bar{flex:none;display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:var(--ink)}
 #bar[hidden]{display:none}
-#bar.ghost{height:0;padding:0;opacity:0;overflow:hidden}
+#bar.early button{opacity:.35}
 #bar input{flex:1;height:54px;padding:0 14px;background:#fff;font-size:26px;font-weight:600}
 #bar input::placeholder{color:#686d75;opacity:1}
-#bar input[hidden]{display:none}
 #bar button{flex:none;padding:0 18px;background:#ffd02b;font-weight:800;font-size:24px}
 #bar.shake input{animation:shake .25s}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
@@ -117,8 +108,7 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 .tight h1{font-size:clamp(38px,12vw,56px)}
 .tight .lead{font-size:21px}
 .tight .play .chips{min-height:36px}.tight .note{position:sticky;bottom:0;background:var(--bg)}
-.tight .left b{display:inline;font-size:18px}.tight .left span{padding:1px 0 2px;font-size:17px}
-.tight .q.ar{font-size:clamp(20px,5.8vw,26px)}
+.tight .eg,.tight .intro .lead:first-child{display:none}.tight .intro .plate strong{font-size:min(12vw,56px)}.tight .say{font-size:23px}
 .tight #bar{padding-block:6px}
 .tight #bar input{height:48px}
 
@@ -136,50 +126,22 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 .pick:disabled{cursor:default}
 .wide{grid-template-columns:1fr}
 
-/* packs */
-h3{margin:0;font-size:26px;font-weight:800;line-height:1.05}
-.packs{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
-.pack{display:flex;width:100%;min-height:76px;padding:0;background:var(--plate);border:3px solid var(--ink);border-radius:10px;overflow:hidden;text-align:start;font-size:17px;line-height:1.1;flex:none}
-.pack::before{content:"";flex:none;width:14px;background:var(--c,#fff);border-inline-end:3px solid var(--ink)}
-.pack>span{padding:7px 9px 8px;align-self:center;text-wrap:balance}
-.pack b{display:block;font-size:23px;line-height:1;margin-bottom:3px}
-.pack.on{background:var(--ink);color:#fff}
-.pack:active{transform:translateY(2px)}
-.pack.all{min-height:62px}
-.g0{--c:#ffd02b}.g1{--c:#ff6b5b}.g2{--c:#7fd058}
-.from{font-size:25px;margin-top:-6px}
-.from b{display:inline-block;background:var(--plate);border:3px solid var(--ink);border-radius:8px;padding:1px 10px 3px;margin-inline-start:4px}
-
 /* rounds */
-.gap{display:inline-block;width:2.6em;height:.78em;margin-inline:.08em;vertical-align:-.06em;border:4px dashed var(--ink);border-radius:8px;background:rgb(255 255 255/.55)}
-.q mark{background:var(--ink);color:#fff;border-radius:8px;padding:0 .2em .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.q.ar{font-size:clamp(24px,6.8vw,36px);line-height:1.25}
-.hint{font-size:28px;font-weight:800;letter-spacing:.1em;text-align:center;overflow-wrap:anywhere}
-.ans{font-size:clamp(34px,10.5vw,58px);line-height:.95;font-weight:800;text-align:center;text-wrap:balance}
 .rows{display:grid;gap:6px;flex:none}
 .rows li{display:flex;align-items:center;gap:8px;background:rgb(255 255 255/.5);border-radius:10px;padding:5px 8px;font-size:21px;line-height:1.05}
 .rows li>b{margin-inline-start:auto;font-size:24px;white-space:nowrap}
 .rows li>b,.tag>b,.pick>b{flex:none}
 .rows li.win{background:#fff}
-.rows li.true{position:sticky;top:0;bottom:0;z-index:1;background:var(--ink);color:#fff;font-size:30px;font-weight:800;justify-content:space-between}
 .rows.many li{font-size:18px;padding:3px 6px}.rows.many li>b{font-size:19px}.rows.many .tag{font-size:17px}
 .words{flex:1;overflow-wrap:anywhere}
 .said{display:grid!important;grid-template-columns:1fr auto;justify-items:start}.said .words{grid-row:2;grid-column:1/-1;font-size:24px;font-weight:800;padding:2px 2px 4px}.said>b{grid-row:1;grid-column:2}
 .many .said{grid-template-columns:minmax(0,1.1fr) 1fr auto}.many .said .words{grid-row:1;grid-column:2;font-size:18px;padding:0}.many .said>b{grid-column:3}
 .words em{font-style:normal;font-weight:800;font-size:1.25em;padding:0 4px}
-.stand{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
-.stand .tag{font-size:19px;width:100%}
-.stand .in{background:var(--ink);color:#fff}
-.stand .out{opacity:.35;text-decoration:line-through}
 
-.ask{background:var(--plate);border:4px solid var(--ink);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
-.ask p{font-size:25px;line-height:1.05}
-.ask .big.soft{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
-.ask .big.on{background:#ffd02b;color:var(--ink);box-shadow:inset 0 0 0 4px var(--ink)}
-.ask.good{background:#fff}.ask.bad{background:var(--ink);color:#fff}.ask.bad .tag{color:var(--ink)}
-.ask .stamp{font-size:52px;font-weight:800;animation:slam .35s cubic-bezier(.2,1.5,.4,1)}
-.votes{display:flex;gap:4px;min-height:18px;align-items:center;font-size:18px}
-.votes{flex-wrap:wrap}.votes>span:not(.car){margin-inline:auto 4px}.votes>span:first-child{margin-inline:0 4px}.votes .car{position:static;width:34px;transition:none}
+.judge li{padding:7px 8px;font-size:18px;gap:10px}.judge .words{font-size:25px;font-weight:800;line-height:1.05}.judge .tag{flex:0 1 auto;max-width:42%}
+.judge .no{flex:none;min-width:66px;min-height:48px;padding:0 12px;background:var(--plate);border:3px solid var(--ink);font-size:24px;font-weight:800}.judge .no.on{background:#d0231a;color:#fff}.judge .no i{font-style:normal}
+.judge .gone .words{text-decoration:line-through;text-decoration-thickness:3px;opacity:.55}.judge li>b{min-width:66px;text-align:center;font-size:19px}
+.q.small{font-size:24px}.tag.thrown{opacity:.45;text-decoration:line-through}.note.tip{font-size:19px;font-weight:600;opacity:.8}
 
 /* Road 90 */
 .road{background:#3b3f46;border:4px solid var(--ink);border-radius:14px;overflow:hidden;flex:none;position:relative;color:#fff}
@@ -201,8 +163,6 @@ h3{margin:0;font-size:26px;font-weight:800;line-height:1.05}
 @keyframes drive{to{left:calc(100% + 20px)}}
 .took{font-size:min(34vw,170px);line-height:.85;font-weight:800;text-align:center}
 .center{text-align:center}
-.awards li{display:block;background:rgb(255 255 255/.5);border-radius:10px;padding:7px 12px;font-size:21px}
-.awards b{font-size:23px}
 #toast{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 12px auto;max-width:520px;margin:auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px 16px;font-size:22px;font-weight:800;text-align:center;transform:translateY(-140%);visibility:hidden;transition:transform .2s,visibility .2s;pointer-events:none;box-shadow:0 0 0 3px #fff}
 #toast.on{transform:none;visibility:visible}
 .sheet{position:fixed;inset:0;background:rgb(22 24 28/.6);display:flex;align-items:flex-end;z-index:5}
@@ -214,7 +174,8 @@ h3{margin:0;font-size:26px;font-weight:800;line-height:1.05}
 @media(max-height:220px){.play .time,.play .dots,.play .row,.play .left{display:none}.play .top{position:absolute;right:16px;top:6px}main.play{padding-right:90px}}
 /* the cars are alive */
 .ride{display:block;width:100%;overflow:visible}
-.ride .body{animation:idle .5s ease-in-out infinite alternate}
+/* only a few at a time: sixty things that never stop are too much for some phones */
+.home .ride .body,.rider .body,.live .body,.lane .me .body,.solo-car .body,.duel .body{animation:idle .5s ease-in-out infinite alternate}
 @keyframes idle{to{transform:translateY(-1.3px)}}
 .ride rect,.ride path,.ride circle,.ride ellipse{stroke:var(--ink);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
 .ride .b,.ride .c{fill:var(--c)}.ride .b{stroke-width:4}.ride .c{stroke-width:2.6}
@@ -224,21 +185,21 @@ h3{margin:0;font-size:26px;font-weight:800;line-height:1.05}
 .ride .ribbon{fill:none;stroke:#fff;stroke-width:3}.ride .fringe{fill:none;stroke:#ff5f4f;stroke-width:5;stroke-dasharray:.1 7.6}
 .ride .bread{fill:#e9b872;stroke-width:2.2}.ride .bulb{stroke-width:2}.ride .steam{fill:none;stroke:#fff;stroke-width:3;opacity:.8}.ride .flame{fill:#ffb52b;stroke-width:2}
 .ride .wheel circle{fill:#f7f7f4;stroke-width:5.5}.ride .wheel path{stroke-width:2.2;opacity:.6}.ride .spoked circle{fill:none;stroke-width:4}.ride .spoked path{stroke-width:1.6;opacity:1}
-.ride .eyes ellipse{fill:#fff;stroke-width:2.8}.ride .pupil circle{fill:var(--ink);stroke:none}.eyes .pupil{animation:look 5.2s infinite}
+.ride .eyes ellipse{fill:#fff;stroke-width:2.8}.ride .pupil circle{fill:var(--ink);stroke:none}.home .pupil,.rider .pupil,.live .pupil,.lane .me .pupil{animation:look 5.2s infinite}
 .ride .eyes .glad,.ride .eyes .dead,.ride .eyes .brow{fill:none;stroke-width:4;display:none}
-.eyes .open{animation:blink2 3.7s infinite}
+.home .open,.rider .open,.live .open,.lane .me .open{animation:blink2 3.7s infinite}
 @keyframes blink2{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
 @keyframes look{0%,38%{transform:none}42%,60%{transform:translateX(-3.4px)}64%,100%{transform:none}}
 .happy .eyes .open,.dead .eyes .open{display:none}.ride.happy .eyes .glad,.ride.dead .eyes .dead{display:block}
-.scared .eyes .pupil circle{r:1.9px}.scared .body{animation:shiver .14s linear infinite}
+.scared .eyes .pupil circle{r:1.9px}.wide .scared .body{animation:shiver .14s linear infinite}
 .hot .rider .pupil circle{r:1.9px}
 .ride.sad .eyes .brow{display:block;transform:scaleX(-1)}.sad .eyes .pupil{transform:translateY(2px);animation:none}.sad .body{animation-duration:1.4s}
-.ride.angry .eyes .brow{display:block}.angry .body{animation:shiver .16s linear infinite}
+.ride.angry .eyes .brow{display:block}
 .sleep .eyes .open{transform:scaleY(.16);animation:none}.sleep .body{animation-duration:1.6s}
 .dead .body{animation:none;transform:rotate(-4deg)}
-.driving .wheel,.home .wheel,.rider .wheel,.rev .wheel,.duel .a .wheel{animation:roll .5s linear infinite}
+.driving:not(.nine):not(.crowd) .wheel,.home .wheel,.rider .wheel,.rev .wheel,.duel .a .wheel{animation:roll .5s linear infinite}
 @keyframes roll{to{transform:rotate(360deg)}}
-.driving .car svg{animation:bump .22s ease-in-out infinite alternate}
+.driving:not(.nine):not(.crowd) .car svg{animation:bump .22s ease-in-out infinite alternate}
 @keyframes bump{to{transform:translateY(-3px) rotate(-1.5deg)}}
 .lane .me{cursor:pointer}
 .seat{position:relative;display:block;min-height:84px;padding:7px 10px 6px;font-size:20px}
@@ -266,14 +227,7 @@ h3{margin:0;font-size:26px;font-weight:800;line-height:1.05}
 @keyframes ram{from{transform:translateX(-90vw)}}
 @keyframes hitback{from{transform:none}30%{transform:translateX(38px) rotate(9deg)}100%{transform:none}}
 
-/* the road sign, the gears, the man with the whistle */
-.sign{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1767b1;color:#fff;border:4px solid var(--ink);box-shadow:inset 0 0 0 3px #fff;border-radius:14px;padding:9px 14px 10px;animation:swing .7s cubic-bezier(.3,1.6,.5,1)}
-@keyframes swing{from{transform:perspective(500px) rotateX(-85deg);transform-origin:top}to{transform-origin:top}}
-.sign small{display:block;font-size:17px;opacity:.9}.sign strong{display:block;font-size:27px;line-height:1.05}.sign strong+strong{font-size:22px;line-height:1.35;text-align:left}
-.stick{flex:none;width:92px;overflow:visible}.stick path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
-.stick text{fill:#fff;font:800 11px Plate;text-anchor:middle;opacity:.7}.stick .on{fill:#ffd02b;opacity:1}
-.knob{fill:#ffd02b;stroke:var(--ink);stroke-width:3.5;transform:translate(var(--X),var(--Y));animation:shift .7s .45s cubic-bezier(.4,0,.3,1) backwards}
-@keyframes shift{0%{transform:translate(var(--x),var(--y))}30%{transform:translate(var(--x),32px)}62%{transform:translate(var(--X),32px)}100%{transform:translate(var(--X),var(--Y))}}
+/* the man with the whistle */
 .voice{display:flex;align-items:center;gap:10px;flex:none}
 .host{overflow:visible}
 .host path{stroke:var(--ink);stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round}
@@ -311,17 +265,12 @@ body:not([data-light=""])[data-light] .lights{display:grid}
 .or{justify-self:center;margin:-15px 0;z-index:1;font-style:normal;font-weight:800;font-size:26px;line-height:1.5;background:var(--ink);color:#fff;border-radius:50px;padding:1px 18px 4px}
 .bets{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:32px}.bets .car{width:50px}
 .fact{text-align:center}
-.ban{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:18px;flex:none}.ban b{background:#d0231a;color:#fff;border-radius:6px;padding:1px 8px 3px}.ban s{text-decoration-thickness:2.5px}
 .run{background:var(--ink);color:#ffd02b;border-radius:8px;padding:2px 9px 4px;font-size:20px}
-.crash{display:flex;gap:4px;justify-content:center}.crash .car{width:96px;flex:0 1 96px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 .fly{position:fixed;left:0;top:0;z-index:9;pointer-events:none;background:var(--plate);border:4px solid var(--ink);border-radius:12px;padding:2px 14px 6px;font-size:44px;font-weight:800;line-height:1;will-change:transform}
 .fly.t3{background:#ffd02b}.fly.t4{background:var(--ink);color:#ffd02b;font-size:58px}
 .flash{position:fixed;inset:0;pointer-events:none;z-index:7}
-.tight .voice,.tight .sign .stick,.tight .worth{display:none}.tight .rider{width:36px}.tight .side{font-size:clamp(26px,7.5vw,36px)}
-/* what makes an answer worth more */
-.worth{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none}
-.worth li{background:var(--plate);border:3px solid var(--ink);border-radius:10px;padding:4px 6px 6px;text-align:center;font-size:18px;line-height:1.05}.worth b{display:block;font-size:25px}
+.tight .voice{display:none}.tight .rider{width:36px}.tight .side{font-size:clamp(26px,7.5vw,36px)}
 .note small{font-size:18px;font-weight:600;opacity:.8}
 /* how much the clock still adds: it drives in front of your car, and behind it near the end */
 .quick{position:absolute;bottom:-4px;background:var(--ink);border-radius:5px;padding:0 5px 1px;left:calc((1 - var(--t)) * (100% - 40px) + 42px);font-size:17px;font-weight:800;line-height:16px;color:#ffd02b;font-variant-numeric:tabular-nums}
@@ -333,7 +282,6 @@ body:not([data-light=""])[data-light] .lights{display:grid}
 /* the car park */
 .garage{flex:none;margin:0 -16px}.garage p{padding:0 16px 4px}.garage>div{display:flex;gap:6px;overflow:auto hidden;padding:0 16px 4px;scrollbar-width:none}
 .spare{flex:none;width:78px;height:54px;padding:4px 6px 0;background:#3b3f46;border:3px solid var(--ink)}.spare:active{transform:translateY(2px)}
-.stand.cars{display:flex;flex-wrap:wrap;gap:4px}.stand .car{position:static;width:44px;transition:none;border-bottom:4px solid transparent}.stand .car.in{border-color:#fff;background:none}.stand .car.out{opacity:.35}
 /* the back of the car that has your points */
 .behind{position:fixed;inset:0;z-index:4;background:linear-gradient(#49b3f0 0 46%,var(--ink) 46% calc(46% + 5px),#3b3f46 0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;overflow:hidden}
 .behind .lead{background:var(--plate);border:4px solid var(--ink);border-radius:12px;padding:6px 16px 8px;font-size:27px;text-align:center;position:absolute;top:calc(26px + env(safe-area-inset-top));max-width:calc(100% - 32px)}
@@ -344,3 +292,5 @@ figure{margin:0;flex:none;background:linear-gradient(#5b626c 0 78%,#3b3f46 0);bo
 .end>figure,.mid>figure{width:100%;padding:12px 12px 10px}.end>figure>.back,.mid>figure>.back{width:min(78%,300px);margin:auto}
 .backs{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;flex:none}.backs figcaption{font-size:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.home .road button{left:calc(var(--i) * 19%)}}
+/* two columns of names: the colour says which car it is, so the name gets the room */
+.rows.two .car{display:none}.rows.two .tag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}

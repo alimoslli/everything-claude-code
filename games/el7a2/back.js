@@ -83,7 +83,7 @@ export function paint(g, { c, colour, line, ar = '', big = '', small = '', peopl
   // The plate
   round(g, 212, 852, 576, 176, 22); fill(g, PLATE, 14);
   g.save(); round(g, 219, 859, 562, 162, 16); g.clip(); g.fillStyle = '#ffd02b'; g.fillRect(212, 852, 576, 52); g.fillStyle = INK; g.fillRect(212, 900, 576, 9); g.restore();
-  g.fillStyle = INK; g.textBaseline = 'middle'; g.font = '800 34px Plate'; g.textAlign = 'left'; g.direction = 'ltr'; g.fillText('EGYPT', 240, 880); g.font = '800 34px Cairo'; g.textAlign = 'right'; g.fillText('مصر', 760, 876);
+  g.fillStyle = INK; g.textBaseline = 'middle'; g.font = '800 34px Plate'; g.textAlign = 'left'; g.direction = 'ltr'; g.fillText('SHAM', 240, 880); g.textAlign = 'right'; g.fillText('MASR', 760, 880);
   const name = fit(g, big, (z) => `800 ${z}px Plate, Cairo`, small ? 350 : 530, 104, 84), nx = small ? 408 : 500; g.font = `800 ${name.size}px Plate, Cairo`; g.textAlign = 'center'; name.lines.forEach((l, i) => g.fillText(l, nx, 968 + (i - (name.lines.length - 1) / 2) * name.size * 1.06));
   if (small) { g.fillRect(600, 906, 9, 118); const s = fit(g, small, (z) => `800 ${z}px Plate`, 158, 100, 74); g.font = `800 ${s.size}px Plate`; g.fillText(s.lines[0], 694, 968); }
   if (tip) { g.save(); g.translate(tip.x, tip.y); g.rotate(0.5); round(g, -13, -190, 26, 150, 10); fill(g, '#a8622f', 9); round(g, -21, -56, 42, 34, 6); fill(g, '#c3c9d1', 8); path(g, 'M-20-22h40q0 34-20 46-20-12-20-46z', CREAM, 8); g.restore(); }
@@ -91,7 +91,7 @@ export function paint(g, { c, colour, line, ar = '', big = '', small = '', peopl
 }
 /** On the page: a canvas that fills its box and is sharp on every phone. */
 export function show(canvas, x) {
-  const w = canvas.clientWidth || 320, k = Math.min(3, window.devicePixelRatio || 1); const W = Math.round(w * k), H = Math.round(w * 1.15 * k);
+  const w = canvas.clientWidth || 320, k = Math.min(2, window.devicePixelRatio || 1); const W = Math.round(w * k), H = Math.round(w * 1.15 * k);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const g = canvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.scale(W / 1000, W / 1000); paint(g, x);
 }

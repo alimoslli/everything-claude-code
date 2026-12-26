@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
 <title>El7a2!</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="google" content="notranslate">
+<meta name="format-detection" content="telephone=no,date=no,address=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#49b3f0">
-<meta name="description" content="A fast quiz for you and your friends, everyone on their own phone. Type answers before the others do, then take their points.">
+<meta name="description" content="A fast game for you and your friends, everyone on their own phone. Type the answers before they do.">
 <meta property="og:title" content="El7a2! Join the game">
-<meta property="og:description" content="A fast quiz for you and your friends, everyone on their own phone. Type answers before the others do, then take their points.">
+<meta property="og:description" content="A fast game for you and your friends, everyone on their own phone. Type the answers before they do.">
 <meta property="og:image" content="https://el7a2.vercel.app/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
@@ -22,10 +24,6 @@ CanvasRenderingContext2D.prototype.roundRect || (CanvasRenderingContext2D.protot
   this.moveTo(x + a, y); this.arcTo(x + w, y, x + w, y + h, b); this.arcTo(x + w, y + h, x, y + h, c); this.arcTo(x, y + h, x, y, d); this.arcTo(x, y, x + w, y, a); this.closePath();
 });
 </script>
-<script>
-// Challenge links from the first version still open the first version.
-{ const p = new URLSearchParams(location.search); if (p.has('s') && p.has('k')) location.replace('one.html' + location.search); }
-</script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -33,7 +31,6 @@ CanvasRenderingContext2D.prototype.roundRect || (CanvasRenderingContext2D.protot
 <main id="app"></main>
 <form id="bar" hidden autocomplete="off">
 <input id="text" type="text" maxlength="40" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Your answer">
-<input id="num" type="text" inputmode="decimal" maxlength="14" autocomplete="off" enterkeyhint="send" aria-label="Your number" hidden>
 <button>Send</button>
 </form>
 </div>

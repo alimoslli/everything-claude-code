@@ -1,5 +1,5 @@
 /**
- * The ten vehicles, the man who parks them, and the roads they take.
+ * The ten vehicles, and the man who parks them.
  * A vehicle is a side view on a 120 by 72 stage, driving to the right. Classes instead of colours, so that the
  * team's own colour fills it: b body, b2 cream, g glass, k black, w white, y yellow, r red, s skin, t brown, l a line.
  */
@@ -45,19 +45,3 @@ const HAND = {
   pay: '<path class="s" d="M92 78q12-9 25-7 3 3-2 5 5 1 2 5-10 9-20 7-8-4-5-10z"/>', shrug: '<path class="s" d="M84 60q-1-14 6-15 3-6 6 0 6-1 6 4 5 3 1 8-9 12-19 3z"/>', bow: '<path class="s" d="M50 92q-14 1-15-6 1-7 14-5z"/>',
 };
 export const host = (pose = 'call') => { const [d, x, y] = ARM[pose] ?? ARM.call; return `<svg class="host ${pose}" viewBox="0 0 122 104" aria-hidden="true"><path class="shirt" d="M8 106V88q0-18 20-20h22q22 1 22 20v18z"/><path class="vest" d="M17 106V73q5-5 12-5l10 14 11-14q8 0 13 5v33z"/><path class="tape" d="M17 91h46"/>${pose === 'shrug' ? '<path class="arm" d="M14 80Q-2 84-1 66"/><path class="sleeve" d="M14 80Q-2 84-1 66"/>' : ''}<path class="s" d="M30 60h19v11q-9 9-19 0z"/><path class="s" d="M20 32h39v18q-1 17-19.500 17T20 50z"/><path class="s" d="M20 42q-6-2-6 4t7 6M59 42q6-2 6 4t-7 6"/><path class="cap" d="M18 33q-1-24 21-24 21 0 21 21l11 4q2 4-4 4H20q-2 0-2-5z"/><path class="lid" d="M27 45h9M44 45h9"/><g class="look"><circle cx="33" cy="47.500" r="2.200"/><circle cx="50" cy="47.500" r="2.200"/></g><path class="tash" d="M40 54q-7-5-14 3 1 5 14 2 13 3 14-2-7-8-14-3z"/><path class="cord" d="M29 70q10 24 20 0"/><path class="whistle" d="M35 83h11v7H35z"/><g class="reach"><path class="arm" d="${d}"/><path class="sleeve" d="${d}"/>${HAND[pose] ?? HAND.call}</g></svg>`; };
-/** A new trip every game. Six stops: a game alone skips the fifth, and the sixth is always the final. */
-export const ROUTES = [
-  { n: 'Sahel. We said 6.', stops: [['Road 90', 'شارع التسعين'], ['Ring Road', 'الدائري'], ['Rod El Farag', 'محور روض الفرج'], ['Dabaa Road', 'محور الضبعة'], ['El Alamein', 'العلمين'], ['El Sahel', 'الساحل']] },
-  { n: 'Coffee, 5 minutes away', stops: [['Road 90', 'شارع التسعين'], ['The U-turn', 'اليو تيرن'], ['El Banafseg', 'البنفسج'], ['El Narges', 'النرجس'], ['Another U-turn', 'يو تيرن تاني'], ['Road 90, again', 'التسعين تاني']] },
-  { n: 'Lunch at Teta’s', stops: [['Road 90', 'شارع التسعين'], ['Makram Ebeid', 'مكرم عبيد'], ['Abbas El Akkad', 'عباس العقاد'], ['El Merghany', 'الميرغني'], ['Korba', 'الكوربة'], ['Roxy', 'روكسي']] },
-  { n: 'Dahab, in one go', stops: [['Suez Road', 'طريق السويس'], ['Suez Tunnel', 'نفق السويس'], ['Ras Sedr', 'رأس سدر'], ['El Tor', 'الطور'], ['Sharm El Sheikh', 'شرم الشيخ'], ['Dahab', 'دهب']] },
-  { n: 'Koshary, 2 a.m.', stops: [['Road 90', 'شارع التسعين'], ['Salah Salem', 'صلاح سالم'], ['Ramses', 'رمسيس'], ['El Attaba', 'العتبة'], ['Talaat Harb', 'طلعت حرب'], ['Bab El Louk', 'باب اللوق']] },
-  { n: 'October, abroad', stops: [['Road 90', 'شارع التسعين'], ['Ring Road', 'الدائري'], ['El Maadi', 'المعادي'], ['El Mehwar', 'المحور'], ['Sheikh Zayed', 'الشيخ زايد'], ['6th of October', '٦ أكتوبر']] },
-  { n: 'Fish in Alex', stops: [['Ring Road', 'الدائري'], ['Desert Road', 'الصحراوي'], ['Wadi El Natrun', 'وادي النطرون'], ['El Amreya', 'العامرية'], ['The Corniche', 'الكورنيش'], ['Bahary', 'بحري']] },
-  { n: 'Airport. Wrong terminal.', stops: [['Road 90', 'شارع التسعين'], ['El Rehab', 'الرحاب'], ['Suez Road', 'طريق السويس'], ['El Nozha', 'النزهة'], ['Terminal 1', 'مبنى ١'], ['Terminal 3', 'مبنى ٣']] },
-  { n: 'Gouna, 4 in the back', stops: [['Road 90', 'شارع التسعين'], ['El Katameya', 'القطامية'], ['Ain Sokhna', 'العين السخنة'], ['El Zaafarana', 'الزعفرانة'], ['Ras Gharib', 'رأس غارب'], ['El Gouna', 'الجونة']] },
-  { n: 'Zamalek, to park', stops: [['Road 90', 'شارع التسعين'], ['Nasr City', 'مدينة نصر'], ['October Bridge', 'كوبري أكتوبر'], ['The Opera', 'الأوبرا'], ['The Fish Garden', 'جنينة الأسماك'], ['Abu El Feda St.', 'شارع أبو الفدا']] },
-  { n: 'Port Said, to shop', stops: [['Road 90', 'شارع التسعين'], ['El Obour', 'العبور'], ['Ismailia', 'الإسماعيلية'], ['El Qantara', 'القنطرة'], ['Port Said', 'بورسعيد'], ['Port Fouad', 'بورفؤاد']] },
-  { n: 'Pyramids, finally', stops: [['Road 90', 'شارع التسعين'], ['Ring Road', 'الدائري'], ['El Moneeb', 'المنيب'], ['El Maryouteya', 'المريوطية'], ['El Haram Street', 'شارع الهرم'], ['The Pyramids', 'الأهرامات']] },
-  { n: 'Aswan. Don’t ask.', stops: [['Beni Suef', 'بني سويف'], ['El Minya', 'المنيا'], ['Assiut', 'أسيوط'], ['Sohag', 'سوهاج'], ['Luxor', 'الأقصر'], ['Aswan', 'أسوان']] },
-];
