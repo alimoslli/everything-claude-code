@@ -4,10 +4,12 @@ A live party game for 2 to 20 people, everyone on their own phone and everyone f
 
 One tap on Start, and four short rounds go by themselves in about five minutes. Then the next game starts, unless somebody stops it. Friends can join at any moment.
 
-- **El7a2!** Type as many answers as you can. The first person to type one keeps it.
-- **This or that** Tap the right one, fast.
-- **Same brain** Type what you think everyone else is typing.
-- **The final** The first round again, for double points.
+- **Type fast!** Type as many answers as you can. The first person to type one keeps it.
+- **Tap fast!** Two choices, tap the right one.
+- **Match!** Type what you think everyone else is typing.
+- **Double points!** The first round again.
+
+Every screen says one thing. How a round works is shown by a small demo that plays itself, and while people type they only see the question, their own answers, the clock and their points.
 
 Most questions have no right answers. Every answer is worth the same there, it stays in the words of whoever typed it, and when the game does not know it the others can throw it out. The lists in `content` are only used to notice that two people said the same thing, in any spelling. A few questions have real answers, like cities or singers (`REAL` in `content/build.mjs`): only those show what nobody said, and pay more for a rare one. Quick answers get up to 30 on top, and longer ones up to 20. The winner of a round takes 200 points from somebody.
 
@@ -36,7 +38,7 @@ The public site serves everything as one page, so a table full of phones on one 
 - `match.js`: decides whether a typed answer is right. It forgives spelling, Franco numbers and Arabic letters.
 - `server.js`, `api/ws.js`: live rooms. One server owns a room; others pass messages to it through the cache and take over if it stops.
 - `app.js`, `net.js`, `dom.js`, `style.css`: the phone.
-- `cast.js`: the ten vehicles and 3am Fadel who parks them. `voice.js`: what he says. `sayings.js`: what is painted on the backs. `back.js` draws a back and the picture to share.
+- `cast.js`: the ten vehicles and the sayes who ends every round. `sayings.js`: what is painted on the backs. `back.js` draws a back and the picture to share.
 - `fx.js`: everything that flies, falls and shakes. `sound.js`: every sound, made in the browser. Leave `tick`, `count` and `beat` alone.
 - `content/v5/`: the questions, in plain text. `npm run data` builds `data.js` from them, and refuses Arabic script in anything people read.
 

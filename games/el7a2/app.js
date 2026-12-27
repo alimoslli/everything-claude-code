@@ -7,7 +7,6 @@ import { connect, local } from './net.js';
 import qrcode from './qrcode.mjs';
 import { SAY } from './sayings.js';
 import * as snd from './sound.js';
-import { VOICE } from './voice.js';
 
 /** The same as in engine.js, which the first page does not wait for. */
 const ROB = 200;
@@ -19,13 +18,18 @@ const sfx = new Proxy(snd.sfx, { get: (o, k) => o[k] ?? (() => {}) });
 const COLOUR = ['#49b3f0', '#ff9a2e', '#7fd058', '#ff6b5b', '#ffd02b', '#b79bff', '#72d3cb', '#ff9ccb', '#e9dcc3', '#b9c1c8', '#6f9cf5', '#d98a4b', '#b7c64a', '#f0788f', '#f7bd7a', '#a58be8', '#4db89c', '#dc9af0', '#cfa970', '#93a9c0'];
 /** Twenty rides from ten vehicles: the second ten are the same vehicles in other colours. */
 const ride_ = (c) => (c < 10 ? c : (c + 5) % 10);
-/** What a round is called, what to do in one sentence, and what that looks like. */
-const eg = (q, a) => `<div class="eg"><p>${q}</p><div class="chips still">${a.map(([x, c, b]) => `<span class="tag" style="--c:${COLOUR[c]}"><span>${x}</span>${b ? `<b>${b}</b>` : ''}</span>`).join('')}</div></div>`;
+/** A round is called what you do in it. Under the name somebody does it, so nobody has to read or explain a rule. */
+const who_ = (x, c, w, cls) => `<li class="${cls}"><span class="car">${ride(c, cls === 'no' ? 'sad' : 'happy', COLOUR[c])}</span><b>${w}</b><i>${x}</i></li>`;
+const DEMO = {
+  type: `<div class="demo type" aria-hidden="true"><p>A fruit?</p><div class="chips still"><span class="tag mine">Mango</span><span class="tag mine">Battikh</span></div><div class="box"><span>Mango</span><span>Battikh</span></div></div>`,
+  tap: '<div class="demo tap" aria-hidden="true"><p>The sky is…</p><div><b>Blue</b><b>Pink</b></div><i></i></div>',
+  same: `<div class="demo same" aria-hidden="true"><p>A pizza topping?</p><ul>${who_('✓', 0, 'Cheese', 'ok')}${who_('✓', 3, 'Cheese', 'ok')}${who_('✗', 1, 'Olives', 'no')}</ul></div>`,
+};
 const ROUND = {
-  grab: { name: 'El7a2!', say: '<b>Type as many answers as you can.</b> The first person to type one keeps it.', solo: '<b>Type as many answers as you can.</b> Any answer that makes sense is fine.', eg: eg('Name a fruit', [['Mango', 3, ''], ['Battikh', 1, ''], ['Kiwi', 0, '']]) },
-  vs: { name: 'This or that', say: '<b>Tap the right one.</b> Faster is more points.', eg: '' },
-  brain: { name: 'Same brain', say: '<b>Type what you think everyone else is typing.</b> No talking!', team: '<b>Type the same thing as your partner.</b> No talking!', eg: eg('A pizza topping', [['Cheese', 0, ''], ['Cheese', 3, ''], ['Olives', 1, '']]) },
-  final: { name: 'The final', say: '<b>Type as many answers as you can.</b> This time everything is worth double.', eg: '' },
+  grab: { name: 'Type fast!', say: 'If a friend types it first, it’s theirs.', solo: 'Type every answer you can think of.', demo: DEMO.type },
+  vs: { name: 'Tap fast!', say: '', demo: DEMO.tap },
+  brain: { name: 'Match!', say: 'Type what everyone else will type.', team: 'Type what your partner will type.', demo: DEMO.same },
+  final: { name: 'Double!', say: 'Type fast again. Double points!', demo: DEMO.type },
 };
 const ORD = ['1st', '2nd', '3rd'];
 const ord = (n) => ORD[n - 1] ?? `${n}th`;
@@ -65,7 +69,6 @@ const btn = (label, act, { cls = 'big', off = false, k = act, ...data } = {}) =>
 const T = (c) => view.teams.find((t) => t.c === c);
 const names = (c) => { const t = T(c); return t ? t.who.map((w) => `<bdi${w.on ? '' : ' class="off"'}>${esc(w.name)}</bdi>`).join(' &amp; ') || 'Nobody' : 'Nobody'; };
 const tag = (c, extra = '', cls = '') => `<span class="tag ${cls}" style="--c:${COLOUR[c]}"><span>${names(c)}</span>${extra}</span>`;
-const person = (id) => `<bdi>${esc(view.teams.flatMap((t) => t.who).find((w) => w.id === id)?.name ?? '')}</bdi>`;
 const num3 = (n) => Number(n).toLocaleString('en-US');
 const mine = () => view.me?.c;
 const left = () => (view.paused ? view.paused : Math.max(0, view.ends - now()));
@@ -75,15 +78,12 @@ const said = ([k, i]) => { const a = SAY[k]; return a[i % a.length]; };
 const saying = (c) => { const t = T(c), own = SAY.cars[ride_(c)], road = view.road; return t?.line ? said(t.line) : own[(road + (c > 9 ? 1 : 0)) % own.length]; };
 /** The back of a car. It is drawn once it is on the page. */
 const back = (c, { line = saying(c), old = null, small = '', cls = '', move = '' } = {}) => { const t = T(c), x = JSON.stringify({ c: ride_(c), colour: COLOUR[c], ar: line[0], line: line[2], old: old?.[0] ?? '', big: t.who.map((w) => w.name).join(' & '), small, people: t.who.length, move }); return `<canvas class="back ${cls}" role="img" aria-label="${esc(`${line[1]}: ${line[2]}`)}" data-back="${esc(x)}" data-keep="${esc(x)}"></canvas>`; };
-/** What the man with the whistle says. Everybody in a room reads the same line, and it is a different one every round and every game. */
-const fill = (t, x) => esc(t).replace(/\{(\w+)\}/g, (_, k) => x[k] ?? '');
-const line_ = (k, i = 0) => { const a = VOICE[k]; if (!a?.length) return null; const step = [5, 7, 11].find((n) => a.length % n) ?? 1; return a[((view?.road ?? 0) * step + (view?.r ?? 0) + i + 99) % a.length]; };
-const voice = (k, { pose = 'call', i = 0, x = {}, cls = '' } = {}) => { const l = line_(k, i); return l ? `<div class="voice ${cls}" data-k="v-${k}">${host(pose)}<p><b>${fill(l[0], x)}</b>${l[1] ? `<small>${fill(l[1], x)}</small>` : ''}</p></div>` : ''; };
 const num_ = (n, { from = n, sign = '', ms = 500, k = '' } = {}) => `<b data-n="${n}" data-from="${from}" data-ms="${ms}"${sign ? ` data-sign="${sign}"` : ''}${k ? ` data-k="${k}"` : ''} data-keep="${n}">${sign && n > 0 ? sign : ''}${num3(n)}</b>`;
 const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="20" r="2.6"/></svg>';
 const menu = () => `<button type="button" class="dots" data-act="menu" aria-label="Menu">${DOTS}</button>`;
-const clock = () => `<div class="top"><span class="secs" data-secs>${Math.ceil(left() / 1000)}</span><div class="time"><i></i><span class="rider">${view.me ? car(mine()) : ''}</span>${view.phase === 'play' && view.q.fast ? '<span class="quick" data-quick></span>' : ''}</div>${view.phase === 'play' ? `<span class="pts" id="pts">${num_(view.q.pts?.[mine()] ?? 0, { sign: '+', k: `p${view.r}` })}</span>` : ''}${menu()}</div>`;
-const plate = (a) => `<div class="plate"><small><span>SHAM</span><span>MASR</span></small><strong>${a}</strong></div>`;
+/** Only the time, and while you play what you have. Nothing else moves up there. */
+const clock = () => `<div class="top">${['play', 'check', 'rob'].includes(view.phase) ? `<span class="secs" data-secs>${Math.ceil(left() / 1000)}</span>` : '<span></span>'}${view.phase === 'play' ? `<span class="pts" id="pts">${num_(view.q.pts?.[mine()] ?? 0, { sign: '+', k: `p${view.r}` })}</span>` : '<span></span>'}${menu()}</div>`;
+const plate = (a) => `<div class="plate"><small aria-hidden="true"></small><strong>${a}</strong></div>`;
 let qrFor = '', qrSvg = '';
 function qr(code) {
   if (qrFor !== code) {
@@ -102,23 +102,23 @@ function qr(code) {
 const before = {
   home: () => `<div class="mid">
       <h1 class="plate logo" aria-label="El7a2!"><small aria-hidden="true"><span>SHAM</span><span>MASR</span></small><strong aria-hidden="true">El<i>7</i>a<i>2</i>!</strong></h1>
-      <p class="lead">Everyone on their own phone. Type the answers before your friends do.</p></div>
+      <p class="lead">Type it before your friends do.</p></div>
     <div class="road" aria-hidden="true">${ui.street.map((c, i) => `<button type="button" tabindex="-1" data-act="beep" data-c="${c}" style="--i:${i};animation-delay:${-[0, 2.6, 4.9, 1.4, 5.2][i]}s;animation-duration:${[7, 7, 7, 5.6, 5.6][i]}s">${car(c)}</button>`).join('')}</div>
     <div class="foot">${btn('Start a game', 'host')}<div class="two">${btn('I have a code', 'join', { cls: 'big soft' })}${btn('Play alone', 'alone', { cls: 'big soft' })}</div></div>`,
   name: () => `<div class="mid"><h1>Your name?</h1>
       <input id="name" data-k="name" class="field" data-keep="n" value="${esc(ui.name)}" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your name">
-      ${ui.code ? `<p class="lead">Then you’re in, even if they already started.</p>` : ''}</div>
+      </div>
     <div class="foot">${btn(ui.busy ? 'One second…' : ui.code ? 'Join the game' : 'Next', 'enter', { off: ui.busy })}${btn('Back', 'home', { cls: 'link' })}</div>`,
   code: () => `<div class="mid"><h1>Game code?</h1>
       <input id="code" data-k="code" class="field" data-keep="c" value="${esc(ui.code)}" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="The four letters">
-      <p class="lead">Four letters. Ask a friend who’s in the game.</p></div>
+      <p class="lead">Ask a friend who’s in the game.</p></div>
     <div class="foot">${btn('Next', 'code')}${btn('Back', 'home', { cls: 'link' })}</div>`,
   alone: () => {
     const best = load(BEST, 0);
-    return `<div class="mid"><h1>Play alone</h1><p class="lead">Five short rounds, about 4 minutes. Then send your score to a friend.</p>${ui.stale ? '<p class="lead">That challenge was from the old questions. Start a new one!</p>' : ''}${best ? `<p class="lead">Your best is <b>${num3(best)}</b>.</p>` : ''}${voice('solo', { i: ui.street[0] })}</div>
+    return `<div class="mid"><h1>Play alone</h1><p class="lead">It takes about 4 minutes.</p>${ui.stale ? '<p class="lead">That challenge was from the old questions. Start a new one!</p>' : ''}${best ? `<p class="lead">Your best is <b>${num3(best)}</b>.</p>` : ''}</div>
     <div class="foot">${btn('Play', 'random')}${btn('Back', 'home', { cls: 'link' })}</div>`;
   },
-  dare: () => `<div class="mid"><h1>${esc(dare.name)} got ${num3(dare.score)}</h1><p class="lead">Can you beat that? You get the same questions. It takes about 4 minutes.</p></div>
+  dare: () => `<div class="mid"><h1>${esc(dare.name)} got ${num3(dare.score)}</h1><p class="lead">Same questions. Can you beat that?</p></div>
     <div class="foot">${btn(`Beat ${esc(dare.name)}`, 'accept')}${btn('Not now', 'home', { cls: 'link' })}</div>`,
   gone: () => `<div class="mid"><h1>Oops</h1><p class="lead">${esc(ui.why)}</p></div><div class="foot">${ui.again ? btn('Back to the game', 'again') : ''}${btn('Home', 'home', { cls: 'big soft' })}</div>`,
   wait: () => '<div class="mid"><h1>One second…</h1></div>',
@@ -128,18 +128,16 @@ const before = {
 function lobby() {
   const me = view.me, all = view.teams.flatMap((t) => t.who), n = all.length, pairs = view.mode === 'pairs';
   const empty = COLOUR.map((_, c) => c).filter((c) => !T(c) && (!pairs || c < 10)), free = pairs ? empty[0] : undefined, ready = view.teams.length > 1;
-  const last = [...all].sort((a, b) => b.id - a.id)[0];
   return `<div class="row"><h2>${n < 2 ? 'Invite your friends' : `${n} players`}</h2>${menu()}</div>
     ${ui.qr ? qr(ui.room) : `<div class="plate code"><small><span>GAME CODE</span></small><strong>${[...ui.room].map((x) => `<span>${x}</span>`).join('')}</strong></div>`}
     <div class="two">${btn('Send the link', 'share', { cls: n < 2 ? 'big' : 'big soft' })}${btn(ui.qr ? 'Show the code' : 'Show a QR code', 'qr', { cls: 'big soft' })}</div>
-    ${n > 1 && n < 9 && !pairs ? voice('join', { i: n, x: { name: esc(last.name) } }) : ''}
-    ${pairs ? '<p>Teams of two. <b>Tap a team to move to it.</b></p>' : ''}
+    ${pairs ? '<p><b>Tap a team to move to it.</b></p>' : ''}
     ${ui.garage && !pairs && me ? `<div class="garage"><p><b>Pick your car</b></p><div>${empty.map((c) => btn(car(c, 'sleep'), 'sit', { cls: 'spare', k: `e${c}`, c, 'aria-label': 0 }).replace(' data-aria-label="0"', ` aria-label="${NAMES[ride_(c)]}"`)).join('')}</div></div>` : ''}
     <ul class="seats bays">${view.teams.map((t) => { const us = t.c === me?.c; return `<li data-k="t${t.c}">${btn(`<span class="car${us ? ' live' : ''}" data-c="${t.c}">${car(t.c, t.who.some((w) => w.on) ? '' : 'sleep')}</span><span>${names(t.c)}<small>${pairs && t.who.length === 1 ? 'needs a partner' : us ? 'you' : ''}</small></span>`, us ? 'honk' : 'sit', { cls: `pick seat${us ? ' on' : ''}`, k: `s${t.c}`, c: t.c, off: !pairs && !us }).replace('class="', `style="--c:${COLOUR[t.c]}" class="`)}</li>`; }).join('')}
       ${free !== undefined && me && T(me.c)?.who.length > 1 ? `<li data-k="free">${btn(`<span class="car">${car(free, 'sleep')}</span><span>New team</span>`, 'sit', { cls: 'pick seat free', k: 'sf', c: free }).replace('class="', `style="--c:${COLOUR[free]}" class="`)}</li>` : ''}</ul>
     ${me?.boss ? all.filter((w) => !w.on).map((w) => btn(`${esc(w.name)} isn’t here. Remove them`, 'kick', { cls: 'link', k: `x${w.id}`, id: w.id })).join('') : ''}
     <div class="foot">${pairs ? btn('Mix the teams', 'mix', { cls: 'big soft', off: n < 3 }) : ''}
-      <p class="center">${ready ? 'Friends can still join after you start.' : pairs && n > 1 ? 'You need at least two teams.' : 'You need at least two players.'}</p>
+      ${ready ? '' : `<p class="center">${pairs && n > 1 ? 'You need two teams.' : 'You need one more player.'}</p>`}
       ${btn('Start', 'start', { off: !ready || !me })}</div>`;
 }
 
@@ -147,20 +145,15 @@ function lobby() {
 function intro() {
   const k = view.kind, R = ROUND[k], pairs = view.mode === 'pairs' && !view.solo;
   const say = (view.solo && R.solo) || (pairs && T(mine())?.who.length > 1 && R.team) || R.say;
-  return `${clock()}<div class="mid"><p class="lead">Round ${view.r + 1} of ${view.of}</p>${plate(R.name)}<p class="lead say">${say}</p>${R.eg}${k === 'final' && !view.solo ? voice('final') : ''}</div>
+  return `${clock()}<div class="mid">${plate(R.name)}${R.demo}${say ? `<p class="lead say">${say}</p>` : ''}</div>
     ${view.solo ? `<div class="foot">${btn('Go', 'skip')}</div>` : ''}
     <div class="lights" aria-hidden="true"><div><i></i><i></i><i></i></div></div>`;
 }
 function note() {
   const n = view.me?.note;
-  if (!n) return `<p class="note tip">${view.phase === 'play' && view.kind !== 'brain' && view.kind !== 'vs' ? 'Not sure it counts? Type it anyway.' : ''}</p>`;
-  const t = n.text ? `“${esc(n.text)}”` : '', by = n.t !== undefined && n.t !== mine() ? tag(n.t) : '';
-  const say = {
-    yes: `<span>${esc(n.text ?? '')} <b>+${n.pts}</b></span>${ui.run > 2 ? `<span class="run">${ui.run} in a row!</span>` : `<small>${view.kind === 'final' ? 'double ' : ''}${n.base}${n.fast ? ` + ${n.fast} fast` : ''} + ${n.long} long</small>`}`,
-    extra: `<span>${esc(n.text ?? '')} <b>+${n.pts}</b></span><small>${view.solo ? 'I trust you' : 'Your friends decide after'}</small>`,
-    taken: `${esc(n.text ?? '')}: too late ${by}`, have: `You already have ${esc(n.text ?? '')}`,
-    short: 'Type a bit more', full: `I don’t know ${t}, and you’ve used your ${n.max} wild answers`, sent: 'Sent. You can still change it',
-  }[n.k];
+  if (!n) return `<p class="note tip">${view.kind === 'grab' || view.kind === 'final' ? 'Anything goes. Just type!' : ''}</p>`;
+  const t = n.text ? `“${esc(n.text)}”` : '', good = `<span>${esc(n.text ?? '')} <b>+${n.pts}</b></span>`;
+  const say = { yes: good, extra: good, taken: `<span>${n.t === undefined ? 'Too late!' : `${names(n.t)} said it first!`}</span>`, have: 'You already said that', short: 'Type a bit more', full: `I don’t know ${t}`, sent: '' }[n.k];
   return `<p class="note ${['yes', 'extra'].includes(n.k) ? 'yes' : ''}" data-k="n${n.n}">${say}</p>`;
 }
 const chip = (h, k) => `<span class="tag ${h.t === mine() ? 'mine' : ''}${h.out ? ' thrown' : ''}" data-k="${esc(k ?? h.a)}" style="--c:${COLOUR[h.t]}"><span>${esc(h.a)}</span>${h.p && !h.out ? `<b>${h.p}</b>` : ''}</span>`;
@@ -171,29 +164,23 @@ const said_ = (all) => {
   const most = view.teams.length > 14 ? 9 : 14;
   const by = new Map(); for (const h of all) if (!h.out) by.set(h.t, [...(by.get(h.t) ?? []), h]);
   const out = []; for (let i = 0; out.length < most && [...by.values()].some((l) => l[i]); i++) for (const l of by.values()) if (l[i] && out.length < most) out.push(l[i]);
-  return out.length ? `<p><b>You said</b></p><div class="chips still">${out.map((h, i) => `<span class="tag" data-k="y${i}" style="--i:${i};--c:${COLOUR[h.t]}"><span>${esc(h.a)}</span></span>`).join('')}</div>` : '';
+  return out.length ? `<div class="chips still">${out.map((h, i) => `<span class="tag" data-k="y${i}" style="--i:${i};--c:${COLOUR[h.t]}"><span>${esc(h.a)}</span></span>`).join('')}</div>` : '';
 };
-/** Teams and what they made this round, best first. */
-const made = (pts) => {
-  const t = [...view.teams].map((x) => ({ c: x.c, n: pts[x.c] ?? 0 })).sort((a, b) => b.n - a.n), top = t[0]?.n;
-  return `<ul class="rows ${t.length > 6 ? 'many two' : ''}">${t.map((x) => `<li data-k="m${x.c}" class="${x.n && x.n === top ? 'win' : ''}"><span class="car">${car(x.c, x.n && x.n === top ? 'happy' : x.n ? '' : 'sad')}</span>${tag(x.c)}${x.n ? num_(x.n, { from: 0, sign: '+', ms: 700 }) : '<b>0</b>'}</li>`).join('')}</ul>`;
-};
-const count = (q, t) => `<p class="row"><span><b>${t}</b></span><span>${q.i + 1} of ${q.count}</span></p>`;
 const BAS = () => `<div class="bas" aria-hidden="true">${host('stop')}<b>BAS.</b></div>`;
 
 const play = {
+  // Only your own answers. What the others typed comes afterwards, all at once.
   list() {
-    const q = view.q, all = [...q.hits, ...q.extra];
-    return `${clock()}<p class="q">${esc(q.q)}</p>${chips(all)}${note()}`;
+    const q = view.q, own = [...q.hits, ...q.extra].filter((h) => h.t === mine());
+    return `${clock()}<p class="q">${esc(q.q)}</p><div class="chips">${own.reverse().map((h) => chip({ ...h, p: 0 })).join('')}</div>${note()}`;
   },
   brain() {
-    const q = view.q, us = T(mine())?.who ?? [], here = view.teams.flatMap((t) => t.who).filter((w) => w.on);
-    return `${clock()}${count(q, us.length < 2 ? 'Match everyone. No talking!' : 'Match your partner. No talking!')}<p class="q">${esc(q.q)}</p>
-      ${q.mine ? `<p class="lead">You said <b>${esc(q.mine)}</b></p>` : ''}<p>${us.length < 2 ? `${here.filter((w) => q.done.includes(w.id)).length} of ${here.length} have answered` : us.filter((w) => w.id !== view.me?.id).map((w) => `${esc(w.name)} ${q.done.includes(w.id) ? 'has answered.' : 'is thinking…'}`).join(' ')}</p>${note()}`;
+    const q = view.q;
+    return `${clock()}<p class="q">${esc(q.q)}</p>${q.mine ? `<div class="chips"><span class="tag mine">${esc(q.mine)}</span></div>` : ''}${note()}`;
   },
   vs() {
     const q = view.q;
-    return `${clock()}${count(q, 'Tap the right one')}<p class="q">${esc(q.q)}</p>${sides(q)}<p class="note">${q.mine === null ? '' : view.solo || q.by === view.me?.id ? 'Locked in.' : `${person(q.by)} tapped for your team.`}</p>`;
+    return `${clock()}<p class="q">${esc(q.q)}</p>${sides(q)}`;
   },
 };
 const sides = (q, done) => `<div class="vs" data-k="vs${view.r}.${q.i}">${q.two.map((x, i) => `${btn(`<span>${esc(x)}</span>${done ? `<span class="bets">${q.res.filter((b) => b.v === i).map((b) => `<span class="car">${car(b.t, b.ok ? 'happy' : 'sad')}</span>`).join('')}</span>` : ''}`, 'side', { cls: `side s${i}${q.mine === i ? ' on' : ''}${done ? (q.right === i ? ' right' : ' wrong') : ''}`, k: `s${i}`, i, off: done || q.mine !== null || !view.me })}`).join('<i class="or">or</i>')}</div>`;
@@ -202,31 +189,36 @@ play.grab = play.final = play.list;
 /** The answers the game does not know. They count, unless most of the others say no. */
 function check() {
   const q = view.q, some = q.extra.some((x) => x.mine), open_ = q.extra.some((x) => x.t !== mine());
-  return `${clock()}${BAS()}<h2>Do these count?</h2><p><b>Tap No on the bad ones.</b> If most of you say no, it’s out.</p>
+  return `${clock()}${BAS()}<h2>Do these count?</h2><p><b>Tap No on the bad ones.</b></p>
     <ul class="rows judge">${q.extra.map((x, i) => `<li data-k="x${i}" class="${x.out ? 'gone' : ''}"><span class="words">${esc(x.a)}</span>${tag(x.t)}${x.t === mine() || !view.me ? `<b>${x.no ? `${x.no} no` : 'yours'}</b>` : btn(x.no ? `No <i>${x.no}</i>` : 'No', 'no', { cls: `no${x.mine ? ' on' : ''}`, k: `no${i}`, i, on: x.mine ? '' : 1 }).replace('class="', `aria-pressed="${!!x.mine}" class="`)}</li>`).join('')}</ul>
-    <div class="foot">${view.me && !q.fine ? btn(!open_ ? 'OK' : some ? 'Done' : 'All good', 'fine') : `<p class="lead center">${q.done} of ${q.on} are done</p>`}</div>`;
+    <div class="foot">${view.me && !q.fine ? btn(!open_ ? 'OK' : some ? 'Done' : 'All good', 'fine') : '<p class="lead center">Waiting for the others…</p>'}</div>`;
 }
 const show = {
   list() {
     const q = view.q, own = [...q.hits, ...q.extra].filter((x) => x.t === mine());
-    return `${clock()}${view.solo || !q.extra.length ? BAS() : ''}<p class="q small">${esc(q.q)}</p>${view.solo ? `<h2>+${q.pts[mine()] ?? 0}</h2>${chips(own, 'still')}` : made(q.pts)}
-      ${!view.solo && !q.missed.length ? said_([...q.hits, ...q.extra]) : missed(q.missed)}${view.solo ? `<div class="foot">${btn('Next', 'skip')}</div>` : ''}`;
+    if (view.solo) return `${clock()}${BAS()}<h1>+${q.pts[mine()] ?? 0}</h1>${chips(own, 'still')}${missed(q.missed)}<div class="foot">${btn('Next', 'skip')}</div>`;
+    const top = Math.max(0, ...Object.values(q.pts)), best = top ? view.teams.filter((t) => q.pts[t.c] === top) : [];
+    return `${clock()}${q.extra.length ? '' : BAS()}<h1 class="best">${best.length === 1 ? (best[0].c === mine() ? 'You won this one!' : `${names(best[0].c)} won this one!`) : best.length ? 'It’s a draw!' : 'Nobody got any!'}</h1>
+      <p class="q small">${esc(q.q)}</p>${said_([...q.hits, ...q.extra])}${missed(q.missed.slice(0, 5))}`;
   },
   brain() {
-    const q = view.q, res = [...q.res].sort((a, b) => (b.t === mine()) - (a.t === mine()) || b.pts - a.pts);
-    return `${clock()}${count(q, 'Who matched?')}<p class="q">${esc(q.q)}</p><ul class="rows ${res.length > 2 ? 'many' : ''}">${res.map((r) => `<li data-k="b${r.t}" class="said ${r.pts ? 'win' : ''}">${tag(r.t)}<span class="words">${r.words.length ? r.words.map((w) => esc(w.text)).join(` <em>${r.pts ? '=' : '≠'}</em> `) : 'nothing'}</span><b>${r.pts ? `+${r.pts}` : '0'}</b></li>`).join('')}</ul>`;
+    const q = view.q, us = q.res.find((r) => r.t === mine()), top = `${clock()}<h1 class="best">${us?.pts ? `Match! +${us.pts}` : 'No match!'}</h1><p class="q small">${esc(q.q)}</p>`;
+    // Partners: what the two of them said. Everyone for themselves: one row for each answer, the biggest crowd first.
+    if (q.res.some((r) => r.words.length > 1)) return `${top}<ul class="rows">${[...q.res].sort((a, b) => b.pts - a.pts).map((r) => `<li data-k="b${r.t}" class="said ${r.pts ? 'win' : ''}">${tag(r.t)}<span class="words">${r.words.map((w) => esc(w.text)).join(` <em>${r.pts ? '=' : '≠'}</em> `) || '…'}</span></li>`).join('')}</ul>`;
+    const by = new Map(); for (const r of q.res) if (r.words.length) by.set(r.g ?? r.t, [...(by.get(r.g ?? r.t) ?? []), r]);
+    return `${top}<ul class="rows crowds">${[...by].sort((a, b) => b[1].length - a[1].length).map(([g, l]) => `<li data-k="g${g}" class="${l.length > 1 ? 'win' : ''}"><b>${esc(l[0].words[0].text)}</b><span class="people">${l.map((r) => `<i style="--c:${COLOUR[r.t]}" class="${r.t === mine() ? 'me' : ''}">${names(r.t)}</i>`).join('')}</span></li>`).join('')}</ul>`;
   },
   vs() {
     const q = view.q, us = q.res.find((x) => x.t === mine());
-    return `${clock()}${count(q, us?.ok ? `Yes! +${us.pts}` : us ? 'Nope!' : view.me ? 'Too slow!' : '')}<p class="q">${esc(q.q)}</p>${sides(q, true)}<p class="lead fact">${esc(q.note)}</p>`;
+    return `${clock()}<h1 class="best">${us?.ok ? `Yes! +${us.pts}` : us ? 'Nope!' : 'Too slow!'}</h1><p class="q small">${esc(q.q)}</p>${sides(q, true)}`;
   },
 };
 show.grab = show.final = show.list;
 
 function rob() {
-  const { by, tie } = view.q.rob;
-  if (by !== mine()) return `${clock()}<div class="mid"><div class="solo-car rev">${car(by, 'angry')}</div><div>${tag(by, '', 'big-tag')}</div><h1>won the round</h1><p class="lead">They’re taking ${ROB} points from somebody. <b>Don’t let it be you!</b></p></div>`;
-  return `${clock()}<h1>You won!</h1><p class="lead">${tie ? 'It was a draw, and you have fewer points. ' : ''}<b>Take ${ROB} points from:</b></p><ul class="seats ${view.teams.length > 5 ? '' : 'wide'}">${[...view.teams].filter((t) => t.c !== by).sort((a, b) => b.p - a.p).map((t) => `<li data-k="r${t.c}">${btn(`<span class="car">${car(t.c, t.p ? 'scared' : 'sleep')}</span><span>${names(t.c)}</span><b>${t.p}</b>`, 'rob', { cls: 'pick row1', k: `r${t.c}`, c: t.c, off: !t.p }).replace('class="', `style="--c:${COLOUR[t.c]}" class="`)}</li>`).join('')}</ul>`;
+  const { by } = view.q.rob;
+  if (by !== mine()) return `${clock()}<div class="mid"><div class="solo-car rev">${car(by, 'angry')}</div><div>${tag(by, '', 'big-tag')}</div><h1>is choosing who to rob…</h1></div>`;
+  return `${clock()}<h1>Take ${ROB} points from:</h1><ul class="seats ${view.teams.length > 5 ? '' : 'wide'}">${[...view.teams].filter((t) => t.c !== by).sort((a, b) => b.p - a.p).map((t) => `<li data-k="r${t.c}">${btn(`<span class="car">${car(t.c, t.p ? 'scared' : 'sleep')}</span><span>${names(t.c)}</span><b>${t.p}</b>`, 'rob', { cls: 'pick row1', k: `r${t.c}`, c: t.c, off: !t.p }).replace('class="', `style="--c:${COLOUR[t.c]}" class="`)}</li>`).join('')}</ul>`;
 }
 /** Their car's own saying one time, and something every car says when it leaves with your points the next. */
 const leaving = (c) => (T(c).line || view.r % 2 === 0 ? saying(c) : said(['took', view.road + view.r]));
@@ -234,31 +226,23 @@ const leaving = (c) => (T(c).line || view.r % 2 === 0 ? saying(c) : said(['took'
 function robbed() {
   const { by, from, n } = view.q.rob;
   if (from === mine()) return `<div class="behind"><p class="lead"><b>${names(by)} took ${n} from you</b></p>${back(by, { line: leaving(by), small: `+${n}`, cls: 'gone' })}</div>`;
-  return `${clock()}<div class="mid"><div class="road duel"><span class="car a" id="thief">${car(by, 'happy')}</span><span class="car b" id="victim">${car(from, 'sad')}</span></div><div>${tag(by, '', 'big-tag')}</div><p class="lead">took</p><p class="took">${num_(n, { from: 0, ms: 900, k: 'took' })}</p><p class="lead">from</p><div>${tag(from, '', 'big-tag')}</div></div>`;
+  return `${clock()}<div class="mid"><div class="road duel"><span class="car a" id="thief">${car(by, 'happy')}</span><span class="car b" id="victim">${car(from, 'sad')}</span></div><h1 class="stolen">${tag(by)} took ${num_(n, { from: 0, ms: 900, k: 'took' })} from ${tag(from)}</h1></div>`;
 }
 
 function road(final) {
   const t = [...view.teams].sort((a, b) => b.p - a.p), max = Math.max(400, ...t.map((x) => Math.max(x.p, x.was))) * 1.04, go = ui.moved === view.r || final;
   const mood = (x, i) => (final ? (x.p === t[0].p ? 'happy' : i === t.length - 1 ? 'sad' : '') : x.p > x.was ? 'happy' : x.p < x.was ? 'sad' : '');
-  return `<div class="road ${ui.driving ? 'driving' : ''} ${t.length > 12 ? 'crowd' : t.length > 8 ? 'nine' : t.length > 5 ? 'six' : t.length < 5 ? 'four' : ''}">${t.map((x, i) => `<div class="lane" data-k="l${x.c}"><p><span>${names(x.c)}</span><b>${!final && x.p !== x.was ? `<i>${x.p > x.was ? '+' : '−'}${Math.abs(x.p - x.was)}</i> ` : ''}${num_(go ? x.p : x.was, { ms: 1700, k: `n${x.c}` })}</b></p><div class="car${x.c === mine() ? ' me' : ''}" data-c="${x.c}"${x.c === mine() ? ' data-act="honk"' : ''} style="--x:${((go ? x.p : x.was) / max).toFixed(4)}">${car(x.c, go ? mood(x, i) : '')}</div></div>`).join('')}</div>`;
+  return `<div class="road ${ui.driving ? 'driving' : ''} ${t.length > 12 ? 'crowd' : t.length > 8 ? 'nine' : t.length > 5 ? 'six' : t.length < 5 ? 'four' : ''}">${t.map((x, i) => `<div class="lane" data-k="l${x.c}"><p><span>${names(x.c)}</span><b>${num_(go ? x.p : x.was, { ms: 1700, k: `n${x.c}` })}</b></p><div class="car${x.c === mine() ? ' me' : ''}" data-c="${x.c}"${x.c === mine() ? ' data-act="honk"' : ''} style="--x:${((go ? x.p : x.was) / max).toFixed(4)}">${car(x.c, go ? mood(x, i) : '')}</div></div>`).join('')}</div>`;
 }
-function score() {
-  const t = [...view.teams].sort((a, b) => b.p - a.p), us = t.find((x) => x.c === mine()), up = us && t.filter((x) => x.p > us.p), ahead = up?.at(-1), tied = us && t.filter((x) => x.p === us.p).length > 1;
-  return `<div class="row"><h2>After round ${view.r + 1}</h2>${menu()}</div>${road()}
-    <p class="lead">${!us ? '' : !ahead ? (tied ? 'It’s a draw for 1st place.' : `You’re in front by ${us.p - (t[1]?.p ?? 0)}.`) : `You’re ${ord(up.length + 1)}, ${ahead.p - us.p} behind ${names(ahead.c)}.`}</p>
-    <div class="foot"><p class="lead center">Next: <b>${ROUND[view.next].name}</b> in <b data-secs>${Math.ceil(left() / 1000)}</b></p></div>`;
-}
-/** Why somebody got this saying on the back. */
-const WHY = {
-  win: () => 'Won the game', lose: () => 'Came last', took: (x) => `Took ${x} from the others`, robbed: (x) => `Lost ${x} to the others`, rare: (x) => `Found “${x}”`, match: (x) => `Matched ${x} times`, vote: (x) => (x > 1 ? `${x} answers we didn’t have` : 'An answer we didn’t have'), wrong: (x) => `${x} wrong answers`, slow: (x) => `Too late ${x} times`, comeback: (x) => `Came back from ${ord(x)}`, any: () => '',
-};
-const painted = (c, o = {}) => { const p = view.q.paint.find((x) => x.c === c), t = T(c); return `<figure data-k="b${c}">${back(c, { old: p.had ? said(p.had) : SAY.cars[ride_(c)][view.road % SAY.cars[ride_(c)].length], small: num3(t.p), ...o })}${WHY[p.k](p.x) && !view.solo ? `<figcaption>${esc(WHY[p.k](p.x))}</figcaption>` : ''}</figure>`; };
+const score = () => { const n = view.of - view.r - 1; return `<div class="row"><h1>${n > 1 ? `${n} rounds left` : 'Last round next!'}</h1>${menu()}</div>${road()}`; };
+const painted = (c, o = {}, note_ = '') => { const p = view.q.paint.find((x) => x.c === c), t = T(c); return `<figure data-k="b${c}">${back(c, { old: p.had ? said(p.had) : SAY.cars[ride_(c)][view.road % SAY.cars[ride_(c)].length], small: num3(t.p), ...o })}${note_ ? `<figcaption>${note_}</figcaption>` : ''}</figure>`; };
 function end() {
   const t = [...view.teams].sort((a, b) => b.p - a.p), win = t.filter((x) => x.p === t[0].p), us = T(mine());
   if (view.solo) return aloneEnd(t[0].p);
-  return `<div class="row"><p class="lead">${win.length > 1 ? 'A draw!' : win[0].who.length > 1 ? 'The winners' : 'The winner'}</p>${menu()}</div>${win.map((x) => `<div class="champ"><span class="car dance">${car(x.c, 'happy')}</span>${tag(x.c, '', 'big-tag')}</div>`).join('')}${win.some((x) => x.c === mine()) || !view.me ? voice('win', { pose: 'bow', x: { team: names(win[0].c) } }) : voice('lose', { pose: 'shrug', x: { team: names(win[0].c) } })}
-    ${us ? `${painted(us.c, { move: 'paint' })}${btn('Send this to the group', 'picture', { cls: 'big soft' })}` : ''}${road(true)}
-    <div class="backs">${t.filter((x) => x.c !== us?.c).map((x) => painted(x.c)).join('')}</div>
+  const place = (x) => ord(t.filter((y) => y.p > x.p).length + 1);
+  return `<div class="row"><h1>${win.length > 1 ? 'It’s a draw!' : win[0].c === mine() ? 'You won!' : `${names(win[0].c)} won!`}</h1>${menu()}</div>
+    ${us ? `${painted(us.c, { move: 'paint' }, `You came ${place(us)}`)}${btn('Send this to the group', 'picture', { cls: 'big soft' })}` : ''}
+    <div class="backs">${t.filter((x) => x.c !== us?.c).map((x) => painted(x.c, {}, place(x))).join('')}</div>
     <div class="foot">${view.ends ? `<div class="two">${btn('Stop here', 'wait', { cls: 'big soft' })}${btn(`Next game <span data-secs>${Math.ceil(left() / 1000)}</span>`, 'start')}</div>` : `${btn('Play again', 'start', { off: view.teams.length < 2 })}`}</div>`;
 }
 function aloneEnd(p) {
@@ -346,7 +330,7 @@ function typing() {
   bar.hidden = !open && !early;
   bar.classList.toggle('early', early);
   if (bar.hidden && document.activeElement === text) text.blur();
-  text.placeholder = view?.paused ? 'The clock is stopped' : p === 'intro' ? 'Tap here to get ready' : early ? 'Next one…' : k === 'brain' ? 'What will they say?' : 'Type here';
+  text.placeholder = view?.paused ? 'The clock is stopped' : p === 'intro' ? 'Tap here' : early ? 'Next one…' : 'Type here';
   document.body.classList.toggle('typing', open || early);
 }
 let lastSec = -1;
@@ -354,7 +338,6 @@ function beatClock() {
   if (!view?.ends) return;
   const l = left(), s = Math.ceil(l / 1000);
   root.style.setProperty('--t', Math.min(1, l / view.len).toFixed(4));
-  if (view.phase === 'play' && view.q.fast) { const e = document.querySelector('[data-quick]'), n = Math.ceil(view.q.fast * Math.min(1, l / view.len)) * (view.kind === 'final' ? 2 : 1); if (e) { e.textContent = `+${n}`; e.classList.toggle('back', l / view.len < 0.45); } }
   if (s === lastSec) return;
   lastSec = s;
   if (view.paused) document.body.dataset.light = '';
@@ -419,8 +402,7 @@ function scene(old, v) {
     const t = n.k === 'extra' ? 1 : worth(n), pts = $('pts');
     fx.fly(`+${n.pts}`, bar, pts, `t${t}`).then(() => { fx.hop(pts, 1.4); fx.burst(pts, { n: 4 + t * 4, power: 0.5 + t * 0.12, colours: ['#fff', '#ffd02b', '#16181c'] }); });
     if (t > 2) fx.burst(bar, { n: 10 + t * 5, up: 260, wide: 120, colours: ['#fff', '#ffd02b'] });
-    if (t === 4) { fx.flash('#ffd02b', 0.55); fx.burst(bar, { k: 'star', n: 9, up: 420, wide: 130, colours: ['#ffd02b', '#fff'] }); ui.rare = n.text ?? ''; }
-    fx.hop(el('.rider svg'), 1);
+    if (t === 4) { fx.flash('#ffd02b', 0.55); fx.burst(bar, { k: 'star', n: 9, up: 420, wide: 130, colours: ['#ffd02b', '#fff'] }); }
   }
   // Somebody else in my team scored.
   else if (!turned && v.phase === 'play' && (v.q.pts?.[c] ?? 0) > (old.q?.pts?.[c] ?? 0)) fx.hop($('pts'), 1.2);
@@ -432,22 +414,17 @@ function scene(old, v) {
   }
   if (!turned) return;
   if (v.phase === 'intro') soon(230, () => { fx.jolt(app, 7); const p = fx.at(el('.plate')); if (p) for (const x of [p.x - p.w / 2, p.x + p.w / 2]) fx.burst({ x, y: p.y + p.h / 2 }, { k: 'smoke', n: 8, colours: ['#fff'], size: 2, power: 0.6 }); });
-  // Said afterwards, so it never covers the clock while people type.
-  if (v.phase === 'intro') ui.rare = '';
-  if (v.phase === 'show' && ui.rare) { const answer = esc(ui.rare); ui.rare = ''; soon(1600, () => say_('rare', { answer })); }
   if (v.phase === 'show') {
     const us = v.q.res?.find((x) => x.t === c);
     if (v.kind === 'vs' && us?.ok) fx.burst(el('.side.right'), { n: 26, power: 1.2, colours: ['#fff', '#ffd02b', mineColour] });
     if (v.kind === 'vs' && us && !us.ok) fx.jolt(app, 6);
     if (v.kind === 'brain' && us?.pts) fx.burst(el('.said.win'), { k: 'paper', n: 50, up: 300, wide: 140, colours: [mineColour, '#fff', '#ffd02b'] });
-    if (['grab', 'final'].includes(v.kind)) { soon(500, () => { if ((v.q.pts[c] ?? 0) && v.q.pts[c] === Math.max(...Object.values(v.q.pts))) fx.burst(el('.rows .win'), { k: 'paper', n: 46, up: 260, wide: 140, colours: [mineColour, '#fff', '#ffd02b'] }); }); }
+    if (['grab', 'final'].includes(v.kind)) soon(500, () => { if ((v.q.pts[c] ?? 0) && v.q.pts[c] === Math.max(...Object.values(v.q.pts))) fx.burst(el('.best'), { k: 'paper', n: 46, up: 260, wide: 140, colours: [mineColour, '#fff', '#ffd02b'] }); });
   }
   if (v.phase === 'robbed' && v.q.rob.from === c) { soon(330, () => fx.jolt(app, 12)); soon(3300, () => fx.burst(el('.behind .back'), { k: 'smoke', n: 26, wide: 120, size: 2.4, colours: ['#3b3f46', '#7b828c', '#fff'] })); } else if (v.phase === 'robbed') { soon(560, () => { fx.jolt(app, 10); fx.burst($('victim'), { k: 'star', n: 7, up: 200 }); fx.pour($('victim'), $('thief'), 16, (i) => { sfx.coin(i); fx.hop(el('#thief svg'), 0.35); }); }); }
   if (v.phase === 'score') soon(500, () => { ui.moved = v.r; ui.driving = true; sfx.race(1900); render(); soon(1900, () => { ui.driving = false; render(); const top = el('.lane .car'); fx.burst(top, { n: 16, colours: ['#fff', '#ffd02b'] }); }); });
   if (v.phase === 'end') { const w = [...v.teams].sort((a, b) => b.p - a.p)[0]; fx.rain([COLOUR[w.c], '#fff', '#ffd02b', '#16181c'], v.solo ? 1.2 : 3.5); }
 }
-/** One line from the host over the game, for a moment. */
-function say_(k, x) { const l = line_(k, ui.run); if (l) tell(fill(l[0], x).replace(/&#39;/g, '’').replace(/&amp;/g, '&')); }
 function shake() { bar.classList.remove('shake'); void bar.offsetWidth; bar.classList.add('shake'); }
 let toastId = 0;
 function tell(t, stay) { toast.textContent = t; toast.classList.add('on'); clearTimeout(toastId); if (!stay) toastId = setTimeout(() => toast.classList.remove('on'), 2600); }

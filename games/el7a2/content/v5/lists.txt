@@ -263,3 +263,135 @@ LIST Name something a Halabi tante posts on WhatsApp or Facebook
 50 Fake news = news, akhbar, اخبار ; Forwarded videos = forwards, videos, funny videos ; Crying emojis = emojis, hearts, emoji ; Old photos of Aleppo = aleppo photos, 7alab photos, citadel, old photos ; Sad songs = song, songs, اغاني ; Travel photos = travel, airport, beach photo, سفر ; Grandchildren = grandson, baby photos, babies, 7afeed, احفاد
 75 Things for sale = selling clothes, selling, clothes, abayas ; Cats = cat, kittens ; Your baby photos = embarrassing photos, your old photos ; Blurry photos = blurry, dark photo ; A question for everybody = questions, asking for a doctor, asking for help ; Dress for the wedding = her dress, dress, فستان ; Miss you messages = miss you, eshtaktellak, اشتقت
 100 Candy Crush invites = candy crush, game invites, games ; Her new curtains = curtains, new sofa, furniture, house ; Lost cat = lost phone, lost ; A photo of the TV = tv, series, mosalsal, مسلسل ; Coffee cup reading = fortune, fenjan, horoscope, abraj, ابراج ; Exam results = results, graduation, school marks, تخرج
+
+# Stereotypes: the joke is in the question, the friends bring the answers.
+
+LIST Name something a Halabi tante does at a wedding
+10 Dance = dancing, dabke, tor2os, belly dance, رقص ; Zalghouta = zaghareet, zalagheet, zalghet, زلغوطة ; Gossip = talk about people, 7aki, judge ; Eat = food, akel, اكل ; Show her gold = gold, dahab, jewellery, ذهب
+25 Cry = crying, tebki, بكي ; Film everything = film, video, record, take videos ; Judge the bride = criticise the bride, the dress, talk about the bride ; Steal the flowers = take the flowers, flowers, ward, ورد ; Take food home = put food in her bag, leftovers, food in a bag, zip bag ; Look for a bride = find a wife for her son, matchmaking, 3arous la ebna, عروس لابني
+50 Complain about the food = complain, the food is bad ; Dance on the table = table ; Throw money = money, masari, نقوط ; Push people = push, fight, khena2a ; Shout = scream, yell, صريخ ; Take selfies = selfie, photos, pictures ; Wear white = white dress
+75 Take off her shoes = shoes, barefoot, heels off, shi7ata ; Fix her makeup = makeup, lipstick, 7omra ; Ask who paid = ask the price, how much did it cost, 2addeish ; Bring all her kids = kids, bring kids, wlada ; Hit the kids = slap a kid ; Compare = compare with her daughter's wedding
+
+LIST Name something a Halabi says to get a discount
+10 Too expensive = expensive, ghali, ktir ghali, غالي ; I'm a customer = zboun, customer, ana zbounak, زبون ; Khayyo = khayo, خيو ; Last price? = last price, a5er kalam, akher se3r, آخر كلام ; I'll go next door = next shop, i saw it cheaper, ar5as, cheaper, ارخص
+25 I'm leaving = bye, walk away, i will leave, khalas mashi ; That's all I have = no money, ma ma3i, i only have this, ما معي ; I'll buy two = two, tnen, i'll take more ; I'm from Aleppo = ana 7alabi, 7alabi, انا حلبي ; For my sake = mshan khatri, kermali, كرمالي, sha5nak ; It's broken = there's a hole, old, bad quality, scratch
+50 I'll bring my friends = i'll bring customers, jeblak zbayen ; We are brothers = brother, akhi, bro, اخي ; I know your boss = i know the owner, your father ; My uncle has a shop = my father is a trader, tajer, تاجر ; God, that price = shu hal se3r, what is this price ; It's for my mother = my mama, for mama
+75 I'm sick = tired, mared ; I'm a student = student, taleb ; I'll pay cash = cash, now ; Keep the change = ma3lesh ; You are robbing me = thief, 7arami, robbery, حرامي ; In Aleppo it's half = in aleppo it's cheaper, b 7alab
+
+LIST Name something a Halabi complains about in a restaurant
+10 The food = akel, food is bad, taste, اكل ; The price = expensive, bill, ghali, 7sab, غالي ; The kibbeh = kebbe, كبة ; Small portions = small, portion, not enough, sghir ; The service = waiter, slow, late, garson
+25 The bread = khebez, cold bread, خبز ; The meat = la7me, kabab, لحمة ; Cold food = cold, bared, بارد ; No salt = salt, male7, ملح ; Mama cooks it better = my mama's is better, mama, at home it's better ; Not spicy = spices, no pepper, flfol
+50 The mhammara = m7ammara, mhamara, محمرة ; The table = seat, place, chairs ; The AC = cold, hot, takyeef ; The music = loud, noise ; The water = pay for water, may, مي ; The salad = tabbouleh, fattoush, salata ; The oil = too oily, zeit, زيت
+75 The plates = plates, dirty plates, small plates ; Parking = sayes, valet ; The tea = shay, coffee, 2ahwe ; The menu = english menu, qr menu ; Service charge = tax, tips, service
+
+LIST Name something a Halabi does on a plane
+10 Eat = food, akel, اكل ; Clap = clapping, clap at landing, zaffe, زقفة ; Stand up early = stand up, get up before it stops ; Talk loud = loud, shout, voice ; Bring too many bags = bags, luggage, 10 bags, shnat, شنط
+25 Bring kibbeh = kebbe, food from home, كبة ; Fight about seats = change seats, seats, sit next to family ; Take the blanket = steal the blanket, blanket, 7ram ; Talk to everybody = make friends, talk, chat ; Take off his shoes = shoes, shi7ata, feet, صباط ; Sleep = snore, noom, نوم
+50 Call mama = phone, call, mobile ; Ask for more food = second meal, more food, extra meal ; Take photos = window photo, selfie, video ; Sell something = sell, do business, tejara, بيع ; Haggle with the crew = haggle, duty free, discount ; Drink coffee = coffee, tea, 2ahwe, shay
+75 Take the spoons = steal the cutlery, cutlery, spoon, fork ; Flirt with the hostess = flirt, hostess, mdife ; Panic = scared, cry, khayef ; Walk around = walk, tmasha ; Smoke in the toilet = smoke, dokhan
+
+LIST Name something a Halabi mama asks the groom
+10 Do you have a house? = house, apartment, beit, 3andak beit, بيت ; What's your job? = job, work, salary, shoghl, شغل ; How much gold? = gold, dahab, ذهب ; Who's your family? = family, whose son, ebn min, father, ابن مين ; Do you have a car? = car, siyara, سيارة
+25 How much is the dowry? = dowry, mahr, mahar, مهر ; Do you smoke? = smoke, dokhan, argile ; How old are you? = age, 2addeish 3omrak, عمر ; Did you study? = study, university, degree, shahade, شهادة ; Where's the wedding? = wedding, hall, sale ; Where will you live? = live near me, close to me, travel, passport
+50 Do you like kibbeh? = kibbeh, kebbe, did you eat, كبة ; Were you married before? = married, ex, engaged before ; Will your mother live with you? = your mama, 7amaye, mother in law ; Can you cook? = cook, kitchen ; How many kids? = kids, wlad ; Do you have money? = money, bank, masari, مصاري
+75 Are you Halabi? = from aleppo, 7alabi, where are you from, حلبي ; Who does your hair? = hair, are you bald ; Do you snore? = snore, sleep ; Do you have a brother? = brother for her sister, brothers ; Show me your phone = phone
+
+LIST Name something a Halabi guy does to look rich
+10 Wear gold = gold chain, gold, dahab, chain, سنسال ; Drive a big car = car, mercedes, rent a car, سيارة ; Wear a big watch = watch, rolex, fake rolex, se3a, ساعة ; Wear brands = gucci, fake gucci, brands, designer ; Pay for everybody = pay the bill, 3azime, 7sab
+25 Too much perfume = perfume, 3eter, عطر ; Car key on the table = keys, car keys, mafati7 ; Two phones = phone, new iphone, iphone, موبايل ; Talk about business = business, shoghl, tejara, deals ; Suit = wear a suit, ta2em, طقم ; Gel = hair, haircut, slick hair ; Shisha = argile, cigar, seegar
+50 Tight shirt = shirt, open shirt, open buttons, 2amis ; Sunglasses inside = sunglasses, naddara, نظارة ; Take photos with cars = photos, instagram, pictures ; Pointy shoes = shoes, sbat, صباط ; Show his cash = cash, money, masari, مصاري ; Travel photos = travel, dubai, airport
+75 Speak English = english, french, speak french ; Buy a horse = horse, 7san ; Tip the waiter = tip, tips, ba2shish ; Call the waiter by name = waiter, i know the owner ; Lie = kezeb, كذب
+
+LIST Name something a Halabi will never admit
+10 He's wrong = wrong, his mistake, ghaltan, غلطان ; Shami food is better = damascus is better, shami, sham, الشام ; The price he paid = he paid too much, expensive, price, he got ripped off ; He's broke = broke, no money, mefles, مفلس ; Her age = age, 3omra, عمر
+25 He's stingy = stingy, bakhil, بخيل ; The gold is fake = fake gold, fake, fake bag ; He's on a diet = diet, fat, regime ; He bought the food = food from outside, she didn't cook it, ordered it ; He's scared of his mama = mama, scared of his wife, his wife, مرتو
+50 He's lost = lost, da3et ; He's jealous = jealousy, ghayran ; He's tired = tired, ta3ban ; He has an accent = accent, lahje, لهجة ; The kibbeh is burnt = bad kibbeh, kibbeh, kebbe ; He cried = crying, cry ; He's full = full, shab3an, شبعان
+75 Nose job = botox, filler, plastic surgery ; He dyes his hair = hair dye, hair, bald ; He can't sing = singing, voice ; He lost at cards = lost, tarneeb, trix ; He's not from the city = village, from the countryside, day3a
+
+LIST Name something Halabi tantes gossip about
+10 The bride = 3arous, wedding, brides, عروس ; Divorce = divorced, tala2, طلاق ; Money = who is rich, masari, salary, مصاري ; Her daughter in law = kenne, kente, daughter in law, كنة ; The neighbours = neighbour, neighbors, jeran, جيران
+25 Who got fat = weight, fat, diet, nas7et ; Who's not married = not married, 3anes, marriage, jawaz ; Clothes = dress, outfit, lebes, لبس ; Cooking = her cooking, kibbeh, food, tabkh, طبخ ; Nose jobs = nose, filler, botox, surgery ; Gold = her gold, dahab, jewellery
+50 Other tantes = her sister, her friend, tante ; Husbands = husband, jozi, zawj, جوز ; The kids = kids, wlad, grades ; A dirty house = clean, dirty, house, beit, وسخ ; Who travelled = travel, germany, turkey, safar ; Cheating = affairs, second wife, khiyane, خيانة
+75 Who didn't call = didn't visit, didn't say hi, ma 7aketni ; Prices = the market, souk, ghala, أسعار ; Doctors = doctor, sick, diseases ; Series = mosalsal, tv, turkish series, مسلسل ; Hair = hair colour, blonde, sha3er
+
+LIST Name something a Halabi packs for the beach
+10 Kibbeh = kebbe, كبة ; Argile = shisha, arguile, اركيلة ; Watermelon = battikh, batikh, بطيخ ; The whole family = family, everybody, el 3eile, العيلة ; Barbecue = bbq, mangal, shawi, manaal, منقل
+25 Tea = shay, teapot, ebri2, شاي ; Mate = matte, متة ; Pots of food = food, tanjara, yabra2, ma7shi, طنجرة ; Speaker = music, songs, سبيكر ; Plastic chairs = chairs, karasi, table, كراسي ; Gold = her gold, dahab, jewellery
+50 Carpet = sejjade, 7asire, mat, blanket, حصيرة ; Cards = shadde, tarneeb, شدة ; Coffee = 2ahwe, rakwe, قهوة ; Nuts = bzer, mwale7, bizr, بزر ; Jeans = shirt, long clothes, suit ; Makeup = mascara, lipstick
+75 Fridge = cooler, ice box, ice ; Knife = sekkine, سكينة ; Perfume = 3eter ; Pillow = m5adde, mkhadde, مخدة ; Tent = khayme, umbrella, shamsiye ; Generator = moualled
+
+LIST Name something a Halabi will fight you over
+10 Paying the bill = the bill, bill, 7sab, who pays, حساب ; Kibbeh = kebbe, كبة ; Aleppo = 7alab, his city, حلب ; Food = akel, best food, اكل ; Money = 5 pounds, price, masari, مصاري
+25 Parking = parking spot, car, the road ; Halab or Sham = sham, damascus, shami, شام ; Football = tabe, team, kora, طابة ; Politics = siyase, سياسة ; His mama = mama, mother, his family ; Recipes = recipe, how to make kibbeh, how to make mhammara ; Cards = tarneeb, trix, شدة
+50 The accent = his accent, lahje, esh, لهجة ; Girls = his girlfriend, his sister, a girl ; The last piece = last piece, last bite ; The AC = ac, takyeef ; Seat = his chair, front seat, place ; The remote = tv, remote
+75 Nothing = anything, everything, wala shi, ولا شي ; Tea = shay, sugar ; Cats = cat, bsayne ; The queue = line, his turn, دور ; Gold = dahab, price of gold
+
+LIST Name something a Halabi does in a hotel
+10 Eat the whole buffet = buffet, breakfast, eat, open buffet, بوفيه ; Take the soap = soap, shampoo, steal shampoo, صابون ; Take the towels = towels, steal towels, manshaf, مناشف ; Ask for a discount = haggle, discount, 5asem ; Complain = complain about the room, bad room
+25 Take food in a bag = food in her bag, breakfast in a bag, sandwiches for lunch ; Cook in the room = cook, make tea, kibbeh, cook kibbeh ; Ten people in one room = ten people, family in one room, hide people ; Wear pyjamas downstairs = pyjamas, pijama, shi7ata, بيجاما ; Argile on the balcony = argile, shisha, balcony ; Swim in clothes = swim, pool, clothes in the pool
+50 Bring his own food = own food, food from outside ; Wash clothes in the sink = wash clothes, laundry, ghasil ; Steal the slippers = slippers, robe ; Make friends = talk to everybody, know the staff, reception ; Take photos = lobby photos, selfie, photos ; Use the free wifi = wifi, net
+75 Clean the room = clean before the cleaner, tidy ; Check the bed = check for bugs, sheets ; Dance = party, dabke ; Shout from the balcony = shout, loud ; Ask for more pillows = pillows, blankets
+
+LIST Name something Halabis always have too much of
+10 Gold = dahab, jewellery, ذهب ; Kibbeh = kebbe, كبة ; Food = akel, اكل ; Kids = children, wlad, اولاد ; Makeup = makiaj, مكياج ; Perfume = 3eter, عطر
+25 Cousins = family, relatives, 2arayeb, قرايب ; Oil = zeit, samne, ghee, سمنة, زيت ; Money = masari, مصاري ; Opinions = talk, talking, 7aki, words, حكي ; Pistachios = fosto2, fostok, nuts, فستق ; Sugar = 7elo, sweets, حلو ; Chandeliers = tarayya, lights, ثريا
+50 Guests = visitors, dyouf, ضيوف ; Confidence = ego, pride, ghrour, ثقة ; Pots = tanajer, plates, طناجر ; Bags = shnat, luggage, شنط ; Furniture = sofas, chairs, farsh ; Drama = fights, problems, mashakel, مشاكل
+75 Cushions = pillows, mkhaddat ; Meat = la7me, لحمة ; Shoes = sbat, heels ; Voice notes = voice notes, whatsapp ; Hair spray = hair, gel, hairspray ; Time = free time, wa2et
+
+LIST Name the most Halabi excuse for being late
+10 I was eating = eating, food, lunch, ghada, akel, غدا ; Traffic = za7me, زحمة ; Mama = my mama, mama called ; Guests came = guests, dyouf, visitors, ضيوف ; I was sleeping = sleeping, sleep, nayem, نايم
+25 The kibbeh wasn't ready = kibbeh, kebbe, cooking, كبة ; I had a customer = customer, zboun, the shop, shoghl, work, زبون ; My wife = getting ready, makeup, she was getting dressed, مرتي ; Haggling = the price, the taxi driver, taxi ; The hairdresser = hair, barber, 7alla2, حلاق
+50 I'm on my way = on my way, bel tari2, 5 minutes, بالطريق ; Ironing my shirt = iron, shirt, shower, 7ammam ; A wedding = wedding, 3ers, عرس ; Who's late? = i'm not late, you're early ; Looking for parking = parking, car, siyara
+75 The gold shop = gold, sa2gha ; Coffee = 2ahwe, tea, shay ; I met someone = i met a friend, talking to the neighbour, neighbour ; I forgot = forgot, nsit, نسيت ; Funeral = 3aza
+
+GROUP s
+
+LIST Name something only a Shami would say
+10 Tekram 3aynak = tekram, 3ala 3aini, تكرم عينك ; 7abibi = habibi, 7ayati, حبيبي ; Yalla shu = shu, shlonak, شو ; To2borni = to2berni, تقبرني ; Ana men el Sham = ana shami, sham, الشام
+25 Tfaddal = tfadal, tfaddalo, تفضل ; Ya 3omri = 3omri, عمري ; Bab el 7ara = bab el hara, باب الحارة ; La2 la2 bala mzayade = mou meshan shi, مو مشان شي ; Our food is the best = sham food, best food, halab food is heavy ; Eh wallah = wallah, والله
+50 Ebn 3amme = ebn 3ammi, عكيد ; Sho hal 7aki = 7aki, shu hal 7aki, شو هالحكي ; We invented it = we made it first, it's from damascus ; Jasmine = yasmin, yasmine, ياسمين ; Next time stay for lunch = stay for lunch, come eat, ghada
+75 Khalti = khalto, خالتي ; Allah y3afik = ya3tik el 3afye, 3afye, يعطيك العافية ; It's too spicy = spicy, 7ad ; Homsi jokes = joke about homs, nokte 7omsiye
+
+LIST Name something only a Homsi would do
+10 Tell a joke = jokes, nokte, نكتة ; Get lost = lost, da3, ضايع ; Laugh at himself = laugh, laugh alone, yed7ak, ضحك ; Wear it inside out = clothes inside out, wrong shoes, two different shoes ; Drink mate = mate, matte, متة
+25 Push a pull door = push the door, pull door, door, باب ; Answer the remote = remote, wrong phone ; Forget his name = forget, forget his kids, nesi, نسي ; Wear a jacket in summer = jacket in summer, winter clothes, jacket ; Call himself = call his own phone, call his number
+50 Argue with the GPS = gps, maps, google maps ; Wave at the TV = tv, talk to the tv ; Put water in the oven = burn water, boil ice, burn tea ; Go on the wrong day = wrong day, come tomorrow, come early ; Clap alone = clap ; Take the lift down one floor = lift, elevator, stairs
+75 Park on a roundabout = park, parking ; Buy one shoe = one shoe, shoe ; Haggle up = pay more, pay twice ; Look for his glasses on his head = glasses, phone in his hand ; Marry a Halabi = marry
+
+LIST Name something normal for Arabs that shocks Americans
+10 Slippers as a weapon = shebsheb, shi7ata, slipper, mama hitting, شحاطة ; Kissing hello = kisses, kiss, bawse, بوسة ; Marrying a cousin = cousin, cousins, ebn 3amme ; Too much food = food, eating a lot, feeding guests ; Being loud = loud, shouting, screaming
+25 Living with your parents = live with parents, parents, live at home ; Fighting for the bill = the bill, pay the bill, 7sab ; Bidet = shattafe, shattaf, water in the toilet, شطافة ; Late dinners = eat late, dinner at midnight, stay up late ; Arriving late = late, being late, time ; Eating with your hands = hands, eat with hands, one plate
+50 Shisha with grandma = shisha, argile, kids and shisha ; Visiting with no call = visit without calling, visitors, guests ; Haggling = haggle, bargain, fasil ; Driving = traffic, honking, no lanes, no seatbelt ; Men holding hands = hold hands, men kissing ; Huge weddings = wedding, 500 guests, 3ers, shooting ; Tea all day = tea, shay, coffee, mate
+75 Asking your salary = salary, personal questions, ask your weight ; Power cuts = electricity, kahraba ; Kids awake at 1 am = kids up late, no bedtime ; Many siblings = 8 kids, siblings, big families ; Sheep in the street = sheep, donkey, animals
+
+LIST Name something a Syrian does at an open buffet
+10 Fill the plate = big plate, mountain of food, full plate, too much food ; Take it home = food in a bag, tissue, hide food, put food in the bag ; Go back five times = go again, second plate, third plate, again ; Start with dessert = dessert, sweets, 7elo, حلو ; Complain = say mama's is better, mama's is better, bad food
+25 Eat before paying = skip lunch, don't eat all day, come hungry, starve ; Take only meat = meat, la7me, chicken, shrimp ; Take for the whole table = bring for everybody, plates for everybody ; Cut the queue = push, skip the line, queue ; Leave bread = no bread, bread is for the poor, khebez, no rice
+50 Open his trousers = open the button, belt, trousers ; Taste everything = try everything, taste ; Drink tea after = tea, shay, coffee ; Count the money = get my money's worth, calculate, value ; Take photos = photo, picture, story ; Ask for hummus = hummus, ask for bread
+75 Sleep after = sleep, nap ; Mix everything = mix sweet and salty, mix ; Eat with his hands = hands ; Make a sandwich = sandwich, sandwiches ; Fight over the last one = fight, last piece
+
+LIST Name something you only hear from a Lebanese
+10 Hi kifak ça va = kifak, ca va, hi kifak, kifik, كيفك ; Bonjour = merci, french, bonsoir ; Habibi come to Dubai = habibi, 7abibi, حبيبي ; Yalla bye = yalla, bye, يلا ; Hayda = haida, هيدا
+25 Kaslik = beirut, jounieh, بيروت ; Chou = shu, chou hayda, شو ; We ski and swim = ski and swim on the same day, ski, beach and snow ; Our hummus = hummus is lebanese, tabbouleh is ours, hummus ; The generator = moteur, ishtirak, electricity, اشتراك ; Dollar = the dollar, lira, دولار
+50 I know the owner = wasta, i know someone, واسطة ; Pardon = excuse-moi, please ; Fairuz = fairouz, فيروز ; Botox = nose job, surgery, tajmil ; Khalas khayye = khayye, خيي ; Party tonight = party, sahra, club
+75 My cousin in Brazil = brazil, my cousin in canada, abroad ; Khod = khod w 3ti ; Trop = trop beau, tres ; Nescafe = nescafe, café ; Manoushe = man2oushe, manakish, منقوشة
+
+LIST Name something a Syrian guy does after one month at the gym
+10 Mirror selfie = selfie, photo, mirror, post a photo, story ; Tight shirt = tight t shirt, tight clothes, small shirt, tishirt ; Give advice = coach people, advice, coach, trainer ; Protein = protein shake, creatine, whey, بروتين ; Flex = show his muscles, muscles, biceps, 3adalat, عضلات
+25 Walk like a fridge = walk wide, open his arms, walk weird, wings ; Quit = stop, stop going, leave, بطل ; Count chicken = chicken and rice, chicken, eggs, بيض ; Take his shirt off = no shirt, shirtless, topless ; Look for a fight = fight, khena2a ; Text his ex = ex, text girls, girls
+50 Say no to mama's food = diet, no bread, refuse food, regime ; Skip leg day = legs, no legs, skip legs ; Weigh himself = scale, weight, mizan ; Sunglasses = sunglasses, cap ; Post quotes = quotes, motivation, captions ; Steroids = needles, injections, هرمونات
+75 Lift his sister = lift people, carry everything, carry the gas ; Buy gloves = gloves, belt, gym bag ; Complain of pain = pain, sore, back pain ; Tattoo = tattoos ; Smoke outside = smoke, shisha
+
+LIST Name something a Syrian mama does when guests are coming
+10 Clean everything = clean, cleaning, tanzif, ta3zil, تنضيف ; Shout = scream, stress, panic, صريخ ; Cook for 50 people = cook, food, tabkh, طبخ ; Hide the mess = hide things, throw everything in one room, tidy ; Close the salon = open the salon, salon, صالون
+25 Good plates = good glasses, take out the good plates, plates ; Perfume the house = bakhour, air freshener, perfume, بخور ; Send you to the shop = shop, buy cola, dekkane, bring ice, دكانة ; Get dressed = change clothes, makeup, hair ; Warn the kids = threaten the kids, behave, warn, look ; Make coffee = coffee, 2ahwe, قهوة
+50 Say the house is dirty = sorry for the mess, apologise ; Hide the sweets = hide the chocolate, count the sweets ; Mop the balcony = wash the balcony, wash the stairs, shatf, شطف ; Call her sister = call teta, phone ; New towels = towels, soap, bathroom ; Cut fruit = fruit, fawake, فواكه
+75 Wake you up = wake everybody up, wake ; Hide the laundry = laundry, clothes, ghasil ; Say they're early = why are they early, curse them ; Lock a room = lock the door, lock ; Fight with baba = baba, fight
+
+GROUP e
+
+LIST Name something Egyptians do that Syrians can't get used to
+10 Honking = honk, horn, beep, زمور ; Being late = late, 5 minutes, no time ; Foul every morning = foul, ful, beans, فول ; Driving = traffic, crossing the street, crazy driving ; Jokes about everything = jokes, laugh, nokat, نكت
+25 Calling you basha = basha, ya basha, bash mohandes, باشا ; Sugar in tea = tea, sugar, shai, شاي ; Asking for tips = tips, ba2shish, kol sana wenta tayeb ; Koshary = pasta with rice, koshari, كشري ; Mloukhiye like soup = molokheya, mlou5iye, ملوخية ; Saying g = gim, g not j, the g
+50 Sayes = parking man, سايس ; Speaking fast = talking, accent, fast ; Rice with everything = roz, ma7shi, رز ; Loud weddings = weddings, mahraganat, fara7, مهرجانات ; Calling you Syrian = ya soori, soori, shawarma jokes ; Bukra = bokra, inshallah, بكرة
+75 Stuffed pigeon = 7amam, pigeon, حمام ; Fesikh = salty fish, feseekh, renga, فسيخ ; Sleeping late = stay up late, sahar ; Batata carts = sweet potato ; Directions = wrong directions, 3ala tool, asking for directions

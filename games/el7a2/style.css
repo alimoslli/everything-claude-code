@@ -35,7 +35,7 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 
 /* a number plate: a coloured strip, then the number */
 .plate{background:var(--plate);border:4px solid var(--ink);border-radius:14px;overflow:hidden;text-align:center;flex:none}
-.plate small{display:flex;justify-content:space-between;background:var(--c,#49b3f0);border-bottom:4px solid var(--ink);padding:2px 16px;font-size:22px;font-weight:800;line-height:1.3}
+.plate small:empty{min-height:20px}.plate small{display:flex;justify-content:space-between;background:var(--c,#49b3f0);border-bottom:4px solid var(--ink);padding:2px 16px;font-size:22px;font-weight:800;line-height:1.3}
 /* the name of the game is a number plate */
 .logo{--c:#ffd02b;transform:rotate(-4deg);width:96%;align-self:center;border-width:6px;border-radius:20px;letter-spacing:0;animation:drop .4s cubic-bezier(.5,0,.9,.6) backwards;--r:-4deg}
 .logo small{font-size:26px;padding:3px 22px;border-bottom-width:6px}
@@ -45,7 +45,30 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 @keyframes drop{0%{transform:rotate(7deg) scale(2.6);opacity:0}45%{opacity:1}100%{transform:rotate(var(--r,-2deg)) scale(1)}}
 .intro .plate strong{display:block;font-size:min(17vw,92px);line-height:1;padding:.04em .1em .14em;white-space:nowrap}
 .say{font-size:30px;line-height:1.1}.say b{font-size:1.12em}
-.eg{background:rgb(255 255 255/.45);border-radius:12px;padding:9px 12px 11px;display:grid;gap:7px;flex:none}.eg p{font-size:21px}.eg p::before{content:"Like this: "}.eg .chips{font-size:21px}
+.demo{position:relative;background:#fff;border:4px solid var(--ink);border-radius:16px;padding:14px 16px 16px;display:grid;gap:12px;flex:none;font-weight:800;font-size:26px;line-height:1.05}
+.demo p{font-size:26px}
+.demo .chips{min-height:38px;font-size:24px;overflow:visible}.demo .tag{padding:2px 4px}.demo .tag::before{display:none}.demo .tag.mine{padding:4px 11px 6px}
+/* Somebody types two answers, and they land. */
+.demo .box{position:relative;height:50px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
+.demo .box span{position:absolute;left:12px;top:9px;overflow:hidden;white-space:nowrap;width:0;border-right:3px solid var(--ink);animation:type1 4s steps(5) infinite}
+.demo .box span+span{animation-name:type2}
+@keyframes type1{0%,6%{width:0;opacity:1}30%,36%{width:2.75em;opacity:1}37%,100%{width:2.75em;opacity:0}}
+@keyframes type2{0%,40%{width:0;opacity:0}42%{width:0;opacity:1}66%,72%{width:3.2em;opacity:1}73%,100%{width:3.2em;opacity:0}}
+.demo.type .tag{animation:land1 4s infinite!important}.demo.type .tag+.tag{animation-name:land2!important}
+@keyframes land1{0%,36%{opacity:0;transform:translateY(46px) scale(.6)}42%{opacity:1;transform:scale(1.12)}46%,96%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes land2{0%,72%{opacity:0;transform:translateY(46px) scale(.6)}78%{opacity:1;transform:scale(1.12)}82%,96%{opacity:1;transform:none}100%{opacity:0}}
+/* A finger finds the right one. */
+.demo.tap>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.demo.tap b{border:3px solid var(--ink);border-radius:12px;padding:22px 6px;text-align:center;background:#ffd02b}.demo.tap b+b{background:var(--plate)}
+.demo.tap b:first-child{animation:right 3s infinite}@keyframes right{0%,46%{background:#ffd02b;box-shadow:none;transform:none}50%{transform:scale(.94)}56%,94%{background:#fff;box-shadow:inset 0 0 0 6px #35b04a;transform:none}100%{background:#ffd02b}}
+.demo.tap i{position:absolute;left:25%;bottom:18px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:rgb(22 24 28/.45);border:3px solid #fff;animation:finger 3s infinite}
+@keyframes finger{0%,12%{transform:translate(110px,60px);opacity:0}20%{opacity:1}44%{transform:none}50%{transform:scale(.75)}58%{transform:none;opacity:1}68%,100%{transform:none;opacity:0}}
+/* Two match, one does not. */
+.demo ul{display:grid;gap:7px}.demo li{display:flex;align-items:center;gap:10px;border-radius:10px;padding:5px 10px;background:#e9ebec}.demo li .car{position:static;transition:none;width:50px;flex:none}.demo li i{margin-inline-start:auto;font-style:normal;font-size:30px}
+.demo li.ok{animation:okay 3.6s infinite}.demo li.ok i{color:#1f8a35;animation:tick 3.6s infinite}.demo li.no i{color:#d0241c;animation:tick 3.6s infinite}
+@keyframes okay{0%,45%{background:#e9ebec}52%,95%{background:#c9efcf}100%{background:#e9ebec}}@keyframes tick{0%,45%{opacity:0;transform:scale(.3)}52%{opacity:1;transform:scale(1.4)}58%,95%{opacity:1;transform:none}100%{opacity:0}}
+.best{font-size:clamp(34px,10.5vw,56px);line-height:1;text-wrap:balance}
+.rows.crowds li{display:grid;gap:5px;padding:9px 12px 10px}.rows.crowds li>b{margin:0;font-size:28px;white-space:normal;overflow-wrap:anywhere}.people{display:flex;flex-wrap:wrap;gap:4px 6px}.people i{font-style:normal;font-size:17px;font-weight:700;background:var(--c);border:2px solid var(--ink);border-radius:7px;padding:1px 7px 2px}.people .me{background:var(--ink);color:#fff}
+.stolen{line-height:1.25}.stolen .tag{font-size:.9em}
 @keyframes slam{from{transform:rotate(5deg) scale(1.5);opacity:0}}
 /* the same plate, small: a team, or one answer */
 .tag{display:inline-flex;align-items:stretch;max-width:100%;background:var(--plate);border:2.5px solid var(--ink);border-radius:8px;overflow:hidden;font-weight:800;line-height:1.08;text-align:start;vertical-align:middle}
@@ -58,16 +81,9 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 .off{opacity:.45}
 
 /* top line while playing */
-.top{display:grid;grid-template-columns:auto 1fr;grid-auto-flow:column;grid-auto-columns:auto;align-items:center;gap:10px;flex:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;min-height:44px}.top .secs{margin-inline-end:auto}.top .pts{margin-inline-start:auto}
 .secs{min-width:58px;height:44px;padding:0 8px;border-radius:8px;background:var(--ink);color:#fff;font-size:32px;font-weight:800;line-height:42px;text-align:center;font-variant-numeric:tabular-nums}
 /* the time is a road, and your car has to get to the flag before it does */
-.time{position:relative;height:16px;border-radius:5px;background:#3b3f46;border:2.5px solid var(--ink);margin-top:14px}
-.time::before{content:"";position:absolute;inset:4.5px 4px auto;border-top:2px dashed rgb(255 255 255/.6)}
-.time::after{content:"";position:absolute;right:2px;top:-19px;width:13px;height:28px;border-left:3px solid var(--ink);background:conic-gradient(var(--ink) 25%,#fff 0 50%,var(--ink) 0 75%,#fff 0) 0 0/7px 7px;background-size:7px 7px;clip-path:polygon(0 0,100% 0,100% 44%,3px 44%,3px 100%,0 100%)}
-.time i{position:absolute;inset:0 auto 0 0;width:calc((1 - var(--t)) * 100%);background:rgb(255 255 255/.28);border-radius:3px 0 0 3px}
-.rider{position:absolute;bottom:0;left:calc((1 - var(--t)) * (100% - 40px) - 4px);width:44px;transition:left .1s linear}
-.rider svg{display:block;width:100%}
-.hot .rider{animation:shiver .12s linear infinite}
 .pts{min-width:44px;text-align:center;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--plate);border:2.5px solid var(--ink);border-radius:8px;padding:2px 7px 4px;line-height:1.1}
 .hot .secs{background:#fff;color:#d0231a;animation:beat 1s cubic-bezier(.2,1.6,.4,1) infinite}
 @keyframes beat{0%{transform:scale(1.28)}30%{transform:scale(1)}}
@@ -82,7 +98,7 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 .note.yes span{animation:pop .3s cubic-bezier(.2,1.7,.4,1)}
 @keyframes pop{from{transform:scale(.5)}}
 
-.q{font-size:clamp(28px,8vw,42px);line-height:1;font-weight:800;text-wrap:balance;flex:none}
+.q{font-size:clamp(32px,9.4vw,48px);line-height:1;font-weight:800;text-wrap:balance;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden auto;flex:0 1 auto;min-height:0;font-size:20px}
 .chips .tag{animation:pop .25s cubic-bezier(.2,1.6,.4,1)}
 .play .chips{flex:1 1 0;min-height:76px}
@@ -108,7 +124,7 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 .tight h1{font-size:clamp(38px,12vw,56px)}
 .tight .lead{font-size:21px}
 .tight .play .chips{min-height:36px}.tight .note{position:sticky;bottom:0;background:var(--bg)}
-.tight .eg,.tight .intro .lead:first-child{display:none}.tight .intro .plate strong{font-size:min(12vw,56px)}.tight .say{font-size:23px}
+.tight .demo{padding:9px 12px}.tight .intro .plate strong{font-size:min(12vw,56px)}.tight .say{font-size:23px}
 .tight #bar{padding-block:6px}
 .tight #bar input{height:48px}
 
@@ -141,7 +157,7 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 .judge li{padding:7px 8px;font-size:18px;gap:10px}.judge .words{font-size:25px;font-weight:800;line-height:1.05}.judge .tag{flex:0 1 auto;max-width:42%}
 .judge .no{flex:none;min-width:66px;min-height:48px;padding:0 12px;background:var(--plate);border:3px solid var(--ink);font-size:24px;font-weight:800}.judge .no.on{background:#d0231a;color:#fff}.judge .no i{font-style:normal}
 .judge .gone .words{text-decoration:line-through;text-decoration-thickness:3px;opacity:.55}.judge li>b{min-width:66px;text-align:center;font-size:19px}
-.q.small{font-size:24px}.tag.thrown{opacity:.45;text-decoration:line-through}.note.tip{font-size:19px;font-weight:600;opacity:.8}
+.q.small{font-size:23px;font-weight:600;line-height:1.1}.tag.thrown{opacity:.45;text-decoration:line-through}.note.tip{font-size:19px;font-weight:600;opacity:.8}
 
 /* Road 90 */
 .road{background:#3b3f46;border:4px solid var(--ink);border-radius:14px;overflow:hidden;flex:none;position:relative;color:#fff}
@@ -171,11 +187,11 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 @keyframes blink{50%{opacity:.4}}
 #said{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* a phone on its side with the keyboard up */
-@media(max-height:220px){.play .time,.play .dots,.play .row,.play .left{display:none}.play .top{position:absolute;right:16px;top:6px}main.play{padding-right:90px}}
+@media(max-height:220px){.play .dots,.play .row,.play .left{display:none}.play .top{position:absolute;right:16px;top:6px}main.play{padding-right:90px}}
 /* the cars are alive */
 .ride{display:block;width:100%;overflow:visible}
 /* only a few at a time: sixty things that never stop are too much for some phones */
-.home .ride .body,.rider .body,.live .body,.lane .me .body,.solo-car .body,.duel .body{animation:idle .5s ease-in-out infinite alternate}
+.home .ride .body,.live .body,.lane .me .body,.solo-car .body,.duel .body{animation:idle .5s ease-in-out infinite alternate}
 @keyframes idle{to{transform:translateY(-1.3px)}}
 .ride rect,.ride path,.ride circle,.ride ellipse{stroke:var(--ink);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
 .ride .b,.ride .c{fill:var(--c)}.ride .b{stroke-width:4}.ride .c{stroke-width:2.6}
@@ -185,19 +201,18 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 .ride .ribbon{fill:none;stroke:#fff;stroke-width:3}.ride .fringe{fill:none;stroke:#ff5f4f;stroke-width:5;stroke-dasharray:.1 7.6}
 .ride .bread{fill:#e9b872;stroke-width:2.2}.ride .bulb{stroke-width:2}.ride .steam{fill:none;stroke:#fff;stroke-width:3;opacity:.8}.ride .flame{fill:#ffb52b;stroke-width:2}
 .ride .wheel circle{fill:#f7f7f4;stroke-width:5.5}.ride .wheel path{stroke-width:2.2;opacity:.6}.ride .spoked circle{fill:none;stroke-width:4}.ride .spoked path{stroke-width:1.6;opacity:1}
-.ride .eyes ellipse{fill:#fff;stroke-width:2.8}.ride .pupil circle{fill:var(--ink);stroke:none}.home .pupil,.rider .pupil,.live .pupil,.lane .me .pupil{animation:look 5.2s infinite}
+.ride .eyes ellipse{fill:#fff;stroke-width:2.8}.ride .pupil circle{fill:var(--ink);stroke:none}.home .pupil,.live .pupil,.lane .me .pupil{animation:look 5.2s infinite}
 .ride .eyes .glad,.ride .eyes .dead,.ride .eyes .brow{fill:none;stroke-width:4;display:none}
-.home .open,.rider .open,.live .open,.lane .me .open{animation:blink2 3.7s infinite}
+.home .open,.live .open,.lane .me .open{animation:blink2 3.7s infinite}
 @keyframes blink2{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
 @keyframes look{0%,38%{transform:none}42%,60%{transform:translateX(-3.4px)}64%,100%{transform:none}}
 .happy .eyes .open,.dead .eyes .open{display:none}.ride.happy .eyes .glad,.ride.dead .eyes .dead{display:block}
 .scared .eyes .pupil circle{r:1.9px}.wide .scared .body{animation:shiver .14s linear infinite}
-.hot .rider .pupil circle{r:1.9px}
 .ride.sad .eyes .brow{display:block;transform:scaleX(-1)}.sad .eyes .pupil{transform:translateY(2px);animation:none}.sad .body{animation-duration:1.4s}
 .ride.angry .eyes .brow{display:block}
 .sleep .eyes .open{transform:scaleY(.16);animation:none}.sleep .body{animation-duration:1.6s}
 .dead .body{animation:none;transform:rotate(-4deg)}
-.driving:not(.nine):not(.crowd) .wheel,.home .wheel,.rider .wheel,.rev .wheel,.duel .a .wheel{animation:roll .5s linear infinite}
+.driving:not(.nine):not(.crowd) .wheel,.home .wheel,.rev .wheel,.duel .a .wheel{animation:roll .5s linear infinite}
 @keyframes roll{to{transform:rotate(360deg)}}
 .driving:not(.nine):not(.crowd) .car svg{animation:bump .22s ease-in-out infinite alternate}
 @keyframes bump{to{transform:translateY(-3px) rotate(-1.5deg)}}
@@ -228,7 +243,6 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 @keyframes hitback{from{transform:none}30%{transform:translateX(38px) rotate(9deg)}100%{transform:none}}
 
 /* the man with the whistle */
-.voice{display:flex;align-items:center;gap:10px;flex:none}
 .host{overflow:visible}
 .host path{stroke:var(--ink);stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round}
 .host .shirt{fill:#e9eef2}.host .vest{fill:#d8f13a}.host .tape{fill:none;stroke:#c3c9d1;stroke-width:7}.host .s{fill:#c98a56}.host .cap{fill:#2f4f86}.host .lid{fill:none;stroke-width:4}.host .look{animation:look 6s infinite}.host .tash{fill:var(--ink);stroke-width:1}
@@ -238,10 +252,6 @@ main>input,.field{height:62px;padding:0 16px;background:#fff;font-size:28px;widt
 .host.call .reach{animation:wave .7s ease-in-out infinite alternate}@keyframes wave{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
 .host.stop .reach,.host.point .reach,.host.pay .reach{animation:reach .5s .1s backwards cubic-bezier(.2,1.7,.4,1)}@keyframes reach{from{transform:rotate(60deg) scale(.6)}}
 .host.shrug .reach{animation:shrug .6s ease-in-out 2 alternate}@keyframes shrug{to{transform:translateY(-6px)}}
-.voice .host{flex:none;width:92px;margin:0 -4px -4px -6px}
-.voice p{position:relative;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:7px 12px 8px;font-size:22px;line-height:1.08;animation:pop .35s .15s backwards cubic-bezier(.2,1.6,.4,1);transform-origin:left}
-.voice p::before{content:"";position:absolute;left:-9px;top:50%;width:12px;height:12px;background:#fff;border:3px solid var(--ink);border-width:0 0 3px 3px;transform:translateY(-50%) rotate(45deg)}
-.voice small{display:block;font-size:17px;opacity:.75;margin-top:2px}
 .lights{pointer-events:none;position:fixed;inset:0;display:none;place-items:center;background:rgb(22 24 28/.55);z-index:4}
 body:not([data-light=""])[data-light] .lights{display:grid}
 .lights div{background:var(--ink);border:5px solid #fff;border-radius:30px;padding:16px;display:grid;gap:14px;animation:drop2 .25s cubic-bezier(.2,1.4,.4,1)}
@@ -264,17 +274,14 @@ body:not([data-light=""])[data-light] .lights{display:grid}
 .side.wrong{background:#b9c1c8;color:rgb(22 24 28/.6);animation:none}.side.wrong>span:first-child{text-decoration:line-through;text-decoration-thickness:4px}
 .or{justify-self:center;margin:-15px 0;z-index:1;font-style:normal;font-weight:800;font-size:26px;line-height:1.5;background:var(--ink);color:#fff;border-radius:50px;padding:1px 18px 4px}
 .bets{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:32px}.bets .car{width:50px}
-.fact{text-align:center}
 .run{background:var(--ink);color:#ffd02b;border-radius:8px;padding:2px 9px 4px;font-size:20px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 .fly{position:fixed;left:0;top:0;z-index:9;pointer-events:none;background:var(--plate);border:4px solid var(--ink);border-radius:12px;padding:2px 14px 6px;font-size:44px;font-weight:800;line-height:1;will-change:transform}
 .fly.t3{background:#ffd02b}.fly.t4{background:var(--ink);color:#ffd02b;font-size:58px}
 .flash{position:fixed;inset:0;pointer-events:none;z-index:7}
-.tight .voice{display:none}.tight .rider{width:36px}.tight .side{font-size:clamp(26px,7.5vw,36px)}
+.tight .side{font-size:clamp(26px,7.5vw,36px)}
 .note small{font-size:18px;font-weight:600;opacity:.8}
 /* how much the clock still adds: it drives in front of your car, and behind it near the end */
-.quick{position:absolute;bottom:-4px;background:var(--ink);border-radius:5px;padding:0 5px 1px;left:calc((1 - var(--t)) * (100% - 40px) + 42px);font-size:17px;font-weight:800;line-height:16px;color:#ffd02b;font-variant-numeric:tabular-nums}
-.quick.back{left:auto;right:calc(100% - (1 - var(--t)) * (100% - 40px) + 6px);width:auto;height:auto}
 /* time up: the palm */
 .bas{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;background:var(--bg);pointer-events:none;animation:palm .65s cubic-bezier(.3,0,.2,1) forwards}
 .bas .host{width:min(62vw,280px)}.bas b{font-size:min(34vw,170px);line-height:.9}
@@ -291,6 +298,6 @@ canvas.back{display:block;width:100%;aspect-ratio:1000/1150}
 figure{margin:0;flex:none;background:linear-gradient(#5b626c 0 78%,#3b3f46 0);border:4px solid var(--ink);border-radius:16px;padding:12px 12px 10px;color:#fff}figcaption{text-align:center;font-size:21px;font-weight:800;line-height:1.05;margin-top:4px;overflow-wrap:anywhere}
 .end>figure,.mid>figure{width:100%;padding:12px 12px 10px}.end>figure>.back,.mid>figure>.back{width:min(78%,300px);margin:auto}
 .backs{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;flex:none}.backs figcaption{font-size:18px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.home .road button{left:calc(var(--i) * 19%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.demo *{animation:none!important}.demo .box,.demo.tap i{display:none}.home .road button{left:calc(var(--i) * 19%)}}
 /* two columns of names: the colour says which car it is, so the name gets the room */
 .rows.two .car{display:none}.rows.two .tag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}

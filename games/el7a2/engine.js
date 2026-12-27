@@ -28,7 +28,7 @@ export const LETTER_PTS = 2;
 const DECK = { c: CARDS, p: PROMPTS, v: VERSUS };
 const FROM = { grab: 'c', final: 'c', brain: 'p', vs: 'v' };
 /** How much of a game is about Aleppo (h), the rest of Syria (s) and life in Egypt (e). What is left is for everybody (w). */
-const SHARE = { c: { h: 0.24, s: 0.32, e: 0.08 }, v: { h: 0.2, s: 0.28 }, p: { h: 0.28, s: 0.25 } };
+const SHARE = { c: { h: 0.3, s: 0.34, e: 0.08 }, v: { h: 0.2, s: 0.28 }, p: { h: 0.45, s: 0.3 } };
 const SOLO = ['grab', 'vs', 'grab', 'vs', 'final'];
 /** A solo game as text, so that a friend gets exactly the same one: the numbers of its questions. */
 export function tape(t) {
@@ -229,6 +229,8 @@ function brainScore(s) {
     if (pts) { pay(s, t.c, pts); t.same += 1; }
     return { t: t.c, words, pts, with: with_ };
   });
+  // Who stands together: g is the first one who said the same.
+  for (const r of q.res) if (r.words.length === 1) r.g = q.res.find((x) => x.words.length === 1 && same(x.words[0].text, r.words[0].text))?.t ?? r.t;
 }
 function vsScore(s) {
   const q = s.q, right = q.flip[q.i] ? 1 : 0;
